@@ -21,7 +21,7 @@ personal-finance app for Egypt**, built with React Native (Expo) + Node/Express 
 | Market/news data | **Free tiers first** + admin-entered local prices; paid providers later |
 | Investment output | **Information only** — odds + explanation + disclaimer; the app never executes trades |
 | Investment assets at start | **Gold (21K/24K EGP)**, **USD/EGP & other FX**, **bank certificates & funds**, **EGX stocks**, **crypto** |
-| Crypto | **Included** (user already uses Binance) — opt-in, with a regulatory/Sharia notice (section 11.2) |
+| Crypto | **Full asset class**, on by default like gold and FX (user decision: crypto is allowed in Egypt; user already uses Binance) |
 
 ---
 
@@ -329,17 +329,15 @@ app tracks the holding and alerts them when the target is hit or the month is ov
   is validated walk-forward on data it wasn't built on; only survivors are switched on. The live
   hit rate is shown in the app.
 - **Regulation.** Investment advice and securities in Egypt are supervised by the **Financial
-  Regulatory Authority (FRA)**; banking, FX and crypto by the **Central Bank of Egypt (CBE)**.
+  Regulatory Authority (FRA)**; banking and FX by the **Central Bank of Egypt (CBE)**.
   Without a licence/partner the app is **information only**, shows a disclaimer, and never trades
   or holds user funds.
 - **FX: official channels only.** Rates and suggestions use bank/CBE rates. The app never refers
   to or facilitates unofficial (parallel-market) exchange.
-- **Crypto notice.** Included as the user decided. Crypto is shown with a clear notice: the CBE's
-  banking law restricts crypto trading/promotion without a licence, and Egypt's Dar al-Ifta has
-  issued an opinion against crypto trading. Crypto is **opt-in**, hidden by default when the
-  faith layer is on (user can still enable it), never suggested with money from goals or the
-  emergency fund, and capped to a small % of safe-to-invest. *(Have a lawyer confirm the current
-  legal position before public launch, since the app recommends crypto timing.)*
+- **Crypto.** A normal asset class, scanned and ranked like gold and FX (user decision). Because
+  prices move much more than gold or certificates, the risk model gives it a higher risk badge and
+  sizes suggestions by the user's risk level; like every market chance, it only uses spare money,
+  never goals or the emergency fund.
 - **Sharia (faith layer on).** Gold bought spot (hand to hand); only Sharia-compliant funds,
   certificates (Islamic banks) and screened stocks are suggested.
 
@@ -398,7 +396,7 @@ for each enabled (strategy, asset):
     odds       = strategy.historical_odds(features)   # p_up, median, p10, p90, n_matches
     news_adj   = news_score(asset, last 7 days)
     net        = expected_return − asset.cost_model(amount)  (also real, after inflation)
-filter  net > 0, odds ≥ threshold, liquidity OK, Sharia/crypto settings, user profile
+filter  net > 0, odds ≥ threshold, liquidity OK, Sharia setting, user profile
 rank    score = w1·probability + w2·net/risk + w3·track_record + w4·news_agreement
               − penalties (volatility, concentration, low liquidity)
 dedupe  one card per asset, strongest reason first
@@ -449,8 +447,8 @@ merge   with the user's personal chances → Chances feed
    honest advice shown is "save in gold monthly".
 
 ### 11.8 Gold example — user flow
-1. Investment profile: risk level, horizon, max % of spare money, allowed asset classes, crypto
-   opt-in, preferred gold form.
+1. Investment profile: risk level, horizon, max % of spare money, allowed asset classes,
+   preferred gold form.
 2. Gold screen: today's price per gram (24K/21K/18K, gold pound), chart, change vs last month,
    signal badge.
 3. Chance card:
@@ -471,7 +469,7 @@ safe_to_invest = cash & bank balances
                − emergency-fund target (must already be met)
                − buffer (1 week of average spending)
 suggested      = min(safe_to_invest × risk_pct, per-chance cap)
-crypto cap     = smaller separate % (default 5–10% of safe_to_invest)
+volatile assets (crypto, small stocks) are sized down by their risk badge
 ```
 
 ### 11.10 Data sources (to evaluate on price, licence, limits)
@@ -509,8 +507,7 @@ opportunities       id, scope ('market'|'personal'), user_id NULL, asset_id NULL
                     n_matches, news_score, net_expected_return, real_expected_return, score,
                     risk_level, reasons JSONB, expires_at
 user_opportunity_state  user_id, opportunity_id, status ('new'|'seen'|'dismissed'|'acted')
-investment_profiles user_id, risk_level, horizon_days, max_pct, crypto_enabled, crypto_max_pct,
-                    allowed_classes[], preferred_gold_form
+investment_profiles user_id, risk_level, horizon_days, max_pct, allowed_classes[], preferred_gold_form
 watchlist           user_id, asset_id
 holdings            id, user_id, account_id, asset_id, quantity, unit ('gram'|'share'|'unit'|
                     'coin'|'ccy'), karat NULL, buy_price_minor, buy_currency, fees_minor,
@@ -573,4 +570,4 @@ apps/worker/
 - EGX data: budget for a licensed data feed, or start with end-of-day data from a cheaper vendor?
 - Nisab and zakat method defaults (gold karat, how stocks/crypto count) — confirm with a scholar /
   Dar al-Ifta guidance.
-- Legal review of crypto and investment-information features before public launch.
+- Legal review of the investment-information features before public launch.
