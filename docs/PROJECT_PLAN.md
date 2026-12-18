@@ -96,6 +96,10 @@ readiness %        = progress through the hawl (days held above nisab / 354)
    (add gold/other assets), result, mark as paid; sadaqah: one-off donation log, monthly sadaqah.
 9. **Settings** — salary/pay day, bills, faith layer on/off, notification prefs, logout.
 
+Also in MVP: the general-finance scenarios in **section 10** (multiple accounts, irregular
+income, debts, sinking funds, emergency fund, multi-currency) and the **Gold investment module in
+section 11** (price tracking, history + news analysis, opportunity alerts, holdings tracker).
+
 ### Phase 2
 - Recurring-charge detection, CSV import, Android SMS parsing.
 - Push notifications (Expo Notifications) for budget alerts and pay day.
@@ -229,24 +233,268 @@ Exact hex values are eyeballed from the PDF; replace with Figma values if availa
 
 ---
 
-## 10. Milestones
+## 10. Missing scenarios: a finance system for *any* person
 
-1. **Scaffold:** monorepo, Docker Postgres, Prisma schema + seed, Express skeleton (health, auth),
-   Expo app with theme + navigation shell.
-2. **Onboarding + Dashboard:** income/bills/goal endpoints, safe-to-spend service (unit-tested),
-   Home screen.
-3. **Transactions + Spending:** add/edit/delete, analytics, budgets + alerts.
-4. **Goals:** CRUD, contributions, auto-save logic + pause rule.
-5. **Zakat & Giving:** profile, assets, calculator, payments, donations.
-6. **Polish:** empty/loading/error states, settings, faith-layer toggle, tests, EAS build.
+The deck covers one happy path: a single salaried customer, one bank account, monthly bills.
+A real personal-finance app has to handle all of the cases below. Each is tagged **MVP** or **P2**.
+
+### 10.1 Who the user is
+| Scenario | What the app must do | |
+|---|---|---|
+| Salaried, fixed pay day | Current design | MVP |
+| **Irregular income** (freelancer, commission, driver, small business) | No fixed pay day. Cycle = calendar month; allowance is based on a *conservative baseline* (e.g. lowest of last 3 months' income) and recalculated whenever income arrives | MVP |
+| **Multiple incomes** (salary + side job + rent received) | `income_sources` table, each with its own amount/frequency/day | MVP |
+| **No income this month** (job loss, unpaid leave, delayed salary) | Safe-to-spend switches to "runway mode": days your savings/emergency fund last at current spend | MVP |
+| Student / allowance from family | Same as irregular income, small amounts | MVP |
+| Household / family (shared expenses, spouse) | Shared wallets with members and per-member spend | P2 |
+
+### 10.2 Where money lives
+| Scenario | What the app must do | |
+|---|---|---|
+| **Multiple accounts / wallets** (bank A, bank B, cash, credit card, e-wallet) | `accounts` table; every transaction belongs to an account; balance per account | MVP |
+| **Transfers between own accounts** | Transaction type `transfer` — never counted as spending or income | MVP |
+| **Credit card** | Spending counts when it happens (not when the card is paid); card bill payment is a transfer; show outstanding balance + due date | MVP |
+| **Cash spending** | Cash wallet, quick add | MVP |
+| **Multi-currency** (expats sending home in EGP, INR, PHP; travel spend in USD/EUR) | Store original amount + currency + FX rate at time of transaction; reporting in base currency (KWD) | MVP for remittance, P2 for full |
+| Refunds / reversals | Transaction type `refund` linked to the original; reduces category spend | MVP |
+| Split bill with friends / "they owe me" | IOU records, settle later | P2 |
+
+### 10.3 What money goes to
+| Scenario | What the app must do | |
+|---|---|---|
+| **Debts & loans** (personal loan, car loan, installments, BNPL) | `debts` table: principal, remaining, monthly instalment, end date. Instalment is a fixed commitment in safe-to-spend. Payoff progress screen | MVP |
+| **Non-monthly bills** (every 2 months, quarterly, yearly: insurance, school fees, residency renewal, car registration) | "Sinking funds": the yearly amount is divided per month and reserved automatically, so the month it's due isn't a shock | MVP |
+| **Subscriptions** | Recurring bills with a "subscriptions" view, total per month, renewal reminders | MVP |
+| **Emergency fund** | Built-in goal suggested at onboarding (target = 3–6 months of essential spend). Protected: investment suggestions never use it | MVP |
+| **Seasonal spikes** (Ramadan, Eid, summer travel, back to school, wedding season) | Seasonal goals pre-filled with a date; "Ramadan is in 6 weeks, last year you spent X" | P2 |
+| Remittance / send home (Maria) | "Send home" goal is reserved *first*, before anything else, in its own currency | MVP |
+
+### 10.4 Edge cases in the safe-to-spend number
+| Scenario | Behaviour |
+|---|---|
+| User overspent → remaining < 0 | Show 0 today + "you're X KWD over; tomorrow's allowance is reduced to Y" (spread the deficit over days left) |
+| Last day of the cycle | days_left = 1, never divide by zero |
+| Pay day falls on 31st / weekend / holiday | Use last valid day of the month; allow "paid early on Thursday" setting |
+| Salary arrives late | Cycle doesn't roll over until the income is actually recorded (or the user confirms) |
+| Big one-off expense (car repair) | Option to "spread over N months" or pay from emergency fund instead of breaking today's number |
+| Mid-month onboarding | First cycle starts today with the user's current balance, not the full salary |
+
+### 10.5 Product-wide
+| Scenario | |
+|---|---|
+| Net worth screen (assets − debts, including gold holdings) | MVP |
+| Monthly report + export (PDF/CSV) | P2 |
+| Notifications: bill due, pay day, budget 80%/100%, goal reached, investment signal | MVP (local) / P2 (push) |
+| Offline add-expense, sync later | P2 |
+| Arabic + RTL | P2 (design for it from day one: no hard-coded left/right) |
+| Security: biometric lock, PIN, hide amounts toggle | MVP |
+| Privacy: export my data, delete my account | MVP |
+| Backup / multi-device sync | MVP (server is source of truth) |
 
 ---
 
-## 11. Open questions
+## 11. Investment module: "Golden Opportunities" (gold first)
+
+### 11.1 The idea
+The system watches the gold price every day. When the price is **lower than usual** (e.g. below
+last month), it asks two questions:
+
+1. **History:** "The last N times gold looked like this, what happened over the next 30 days?"
+2. **News:** "Is today's news pushing gold up or down?"
+
+If both point up, and the expected gain is bigger than the cost of buying and selling, the user
+gets an **opportunity alert**: *buy now, consider selling in ~1 month*. The user can then track
+the gold they bought, and the app tells them when the target is reached or the month is over.
+
+### 11.2 Things we must be honest about (built into the design)
+- **Nobody can know that gold *will* go up.** The system gives a *probability* based on history
+  and news, never a promise. The UI must say "in 18 of 25 similar past cases gold rose", not
+  "gold will rise".
+- **The buy/sell spread can eat the profit.** Retail gold in Kuwait is sold above spot and bought
+  back below it (plus making charges on jewellery). A 3% expected rise is a loss if the round
+  trip costs 4%. Every signal is shown **after** costs. Bullion bars/coins have much lower spread
+  than jewellery; the app recommends bullion for this use case.
+- **Only invest spare money.** Signals are only shown when the user has an emergency fund in
+  place, and the suggested amount comes from "safe to invest" money (section 11.6), never from
+  bills, goals or the emergency fund.
+- **Regulation.** Giving personalised investment advice is regulated (in Kuwait: the Capital
+  Markets Authority). Until there is a licensed partner, the feature is positioned as
+  **market information and education**, with a clear disclaimer, and the app never executes trades.
+- **Sharia (faith layer on).** Gold must be bought and delivered on the spot (hand to hand), with
+  no deferred delivery or credit purchase. The app shows this note and only tracks physical/
+  allocated gold the user actually owns.
+- **Backtest before launch.** The signal is tested on years of past data; the real hit rate is
+  shown in the app ("this signal was right 61% of the time over 2015–2025"). If the backtest
+  shows no edge after costs, we don't ship the signal.
+
+### 11.3 Data we need
+| Data | Detail | Candidate sources (to evaluate: price, licence, limits) |
+|---|---|---|
+| Gold spot price history | Daily XAU/USD, at least 10–20 years | Metals-API, GoldAPI, MetalpriceAPI, LBMA (licensed), Nasdaq Data Link |
+| FX | USD → KWD (and user's other currencies) | Same providers / exchangerate APIs |
+| Local retail prices | KWD per gram for 24K / 22K / 21K / 18K, buy and sell | Kuwaiti gold dealers' published prices (manual/admin-entered at first), or spot × karat purity + configurable premium |
+| Macro indicators (optional) | US interest-rate expectations, USD index, inflation (CPI) | FRED (US Fed data, free) |
+| News | Headlines about gold, Fed, inflation, USD, geopolitics, central-bank buying | NewsAPI, GDELT (free), Finnhub, Marketaux |
+
+KWD price per gram = (XAU/USD ÷ 31.1035) × USD/KWD × purity (24K = 1.000, 22K = 0.916,
+21K = 0.875, 18K = 0.750).
+
+### 11.4 Analysis engine
+Runs as a scheduled job once a day (after market close) and writes results to the database; the
+app only reads results.
+
+**Step 1 — Features for today**
+- Change vs 7 / 30 / 90 days ago (e.g. "−4.2% vs last month")
+- Position vs moving averages (20, 50, 200-day)
+- RSI(14) (oversold/overbought), 30-day volatility
+- Distance from 52-week high/low
+- Month-of-year seasonality (gold has historically had seasonal demand, e.g. Indian wedding /
+  festival season, Chinese New Year)
+- Macro: USD trend, rate-cut expectations (optional)
+
+**Step 2 — Historical pattern matching ("same pattern in history")**
+- Find every past day whose features are close to today's (nearest-neighbour search on the
+  feature vector, or simple rules like "dropped 3–6% over 30 days while above the 200-day average").
+- For each match, look at the return over the **next 30 days**.
+- Output: number of matches, % that went up, median return, worst case (10th percentile),
+  best case (90th percentile).
+
+**Step 3 — News sentiment**
+- Fetch the last 7 days of relevant headlines.
+- Classify each as bullish / bearish / neutral for gold with a short reason
+  (keyword rules first; an LLM classifier for better accuracy).
+- Weight by recency and source reliability → news score from −1 to +1.
+- Store headlines with their label so the user can see *why*.
+
+**Step 4 — Combine into a signal**
+```
+history_score   = P(up in 30d | similar pattern)         from step 2
+news_score      = −1 … +1                                 from step 3
+expected_return = median 30d return of matches, adjusted by news
+net_return      = expected_return − round_trip_cost (spread + making charge)
+
+signal = STRONG_BUY  if history_score ≥ 0.65 and news_score > 0.2 and net_return > threshold
+         BUY         if history_score ≥ 0.58 and news_score ≥ 0   and net_return > 0
+         WAIT        otherwise (or if volatility is extreme)
+         SELL_HINT   for users holding gold when target reached / pattern turns down
+```
+Thresholds are set from the backtest, not by guesswork.
+
+**Step 5 — Backtest (offline, before go-live and monthly after)**
+- Replay the rules over history with no look-ahead (only data available on each day).
+- Metrics: hit rate, average net return after costs, max drawdown, number of signals per year.
+- Compare against "buy every month regardless" (dollar-cost averaging). If the signal doesn't beat
+  that, the honest recommendation is "save in gold monthly" instead.
+
+> Language choice: the engine can start in TypeScript inside the Node worker (the maths above is
+> simple). If we later want heavier models (gradient boosting, time-series models), we add a small
+> Python service (pandas, scikit-learn) that writes to the same Postgres tables.
+
+### 11.5 User flow
+1. **Investment profile (one-time):** risk level (low/medium/high), horizon, max % of spare money
+   to invest, preferred form (bars/coins/jewellery), faith layer on/off. Requires emergency fund ≥
+   1 month of expenses before signals unlock.
+2. **Gold screen:** today's price per gram (24K/22K/21K) in KWD, chart (1M/6M/1Y/5Y), change vs
+   last month, current signal badge (Strong buy / Buy / Wait).
+3. **Opportunity card / alert:**
+   > Gold is **4.2% below** last month. In **25 similar moments** since 2010, it was higher 30 days
+   > later **72%** of the time (median **+3.1%**, worst 10% **−2.4%**). News this week: **mostly
+   > positive** (expected rate cuts, central-bank buying). After an estimated **1.2%** buy/sell cost,
+   > expected net: **+1.9%**. You could invest up to **150 KWD** of spare money.
+   > *Information only, not financial advice.*
+4. **"I bought gold":** user logs grams, karat, price paid, dealer, date → holding created.
+5. **Holding tracker:** current value, profit/loss after sell spread, target price, days held.
+   Alerts: target reached / 30 days passed / signal turned down → "consider selling".
+6. **"I sold":** log sale → realised profit added to income; history of all trades and the
+   signal's real track record for this user.
+7. Gold holdings feed **net worth** and **zakat** (gold is zakatable).
+
+### 11.6 Safe to invest
+```
+safe_to_invest = cash balance
+               − remaining bills + debt instalments this cycle
+               − reserved goal money
+               − emergency fund target (must already be met)
+               − buffer (e.g. 1 week of average spending)
+suggested_amount = min(safe_to_invest × risk_pct, user max per trade)
+```
+
+### 11.7 Later: beyond gold
+Same engine structure for silver, Sharia-compliant funds/sukuk, and stocks. Each asset only needs
+its price feed, its cost model, and its own backtest.
+
+### 11.8 Extra tables
+```
+accounts           id, user_id, name, type ('bank'|'cash'|'card'|'wallet'), currency, balance_fils
+income_sources     id, user_id, name, type ('salary'|'freelance'|'rent'|'other'),
+                   amount_fils, frequency, pay_day NULL, is_variable
+debts              id, user_id, name, lender, principal_fils, remaining_fils,
+                   instalment_fils, due_day, end_date
+sinking_funds      id, user_id, name, yearly_amount_fils, due_date   (or bills.frequency = yearly)
+fx_rates           date, base, quote, rate
+asset_prices       asset ('XAU'), date, close_usd, close_kwd_per_gram_24k, source
+retail_gold_prices date, karat, buy_fils_per_gram, sell_fils_per_gram, dealer
+news_articles      id, published_at, source, title, url, summary
+news_sentiment     article_id, asset, label ('bullish'|'bearish'|'neutral'), score, reason
+market_signals     id, asset, date, signal, history_matches, p_up, median_return,
+                   p10_return, p90_return, news_score, net_expected_return, explanation
+backtest_runs      id, asset, rule_version, period, hit_rate, avg_net_return, max_drawdown
+investment_profiles user_id, risk_level, max_pct, preferred_form, horizon_days
+holdings           id, user_id, asset, grams, karat, buy_price_fils_per_gram, bought_at,
+                   dealer, target_price_fils, status ('open'|'sold')
+holding_sales      id, holding_id, grams, sell_price_fils_per_gram, sold_at
+```
+
+### 11.9 Extra endpoints
+```
+GET  /accounts  POST/PATCH/DELETE ...     GET /net-worth
+GET  /debts     POST/PATCH/DELETE ...
+GET  /invest/profile        PUT /invest/profile
+GET  /invest/gold/price?range=1y          # chart data
+GET  /invest/gold/signal                  # today's signal + explanation + news
+GET  /invest/gold/news                    # labelled headlines
+GET  /invest/safe-to-invest
+GET  /holdings  POST /holdings  POST /holdings/:id/sell
+GET  /invest/track-record                 # backtest + live hit rate
+```
+
+### 11.10 Extra repo parts
+```
+apps/worker/        # scheduled jobs: fetch prices, fetch news, classify, compute signals,
+                    # send alerts (node-cron or BullMQ + Redis)
+apps/worker/backtest/  # CLI to run backtests and save to backtest_runs
+```
+
+---
+
+## 12. Milestones
+
+1. **Scaffold:** monorepo, Docker Postgres, Prisma schema + seed, Express skeleton (health, auth),
+   Expo app with theme + navigation shell.
+2. **Core money model:** accounts, income sources (fixed + irregular), transfers, refunds,
+   multi-currency fields.
+3. **Onboarding + Dashboard:** salary/income, bills, debts, emergency fund, first goal;
+   safe-to-spend service with all edge cases (section 10.4) unit-tested; Home screen.
+4. **Transactions + Spending:** add/edit/delete, analytics, budgets + alerts, subscriptions.
+5. **Goals + sinking funds + debts payoff.**
+6. **Zakat & Giving.**
+7. **Gold data pipeline:** worker, historical price import, daily price + FX, retail price model,
+   Gold screen with chart.
+8. **Gold analysis:** features, pattern matching, backtest CLI → decide thresholds from results.
+9. **News sentiment** + combined signal + opportunity alerts.
+10. **Holdings tracker**, sell alerts, net worth + zakat integration, track record screen.
+11. **Polish:** empty/loading/error states, security (biometric lock), data export/delete, EAS build.
+
+---
+
+## 13. Open questions
 
 - Expo (managed) OK, or do you need bare React Native CLI?
 - Prisma OK, or prefer Knex / raw SQL?
 - Auth: email+password only, or also phone OTP / Google / Apple sign-in?
 - Languages: English only for MVP, or Arabic + RTL from day one?
-- Gold price for nisab: user-entered, or fetch from a live API?
 - Deployment target for the API + DB (Railway, Render, Fly, AWS, Vercel + Neon…)?
+- Gold/news data: OK to start with free tiers (and some manually entered local prices), and pick
+  paid providers later?
+- Investment signals: information-only with disclaimer for now, or is there a licensed partner?
+- Should the investment module target only Kuwait (KWD, local dealers) or other countries too?
