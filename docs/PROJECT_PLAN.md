@@ -97,8 +97,10 @@ readiness %        = progress through the hawl (days held above nisab / 354)
 9. **Settings** — salary/pay day, bills, faith layer on/off, notification prefs, logout.
 
 Also in MVP: the general-finance scenarios in **section 10** (multiple accounts, irregular
-income, debts, sinking funds, emergency fund, multi-currency) and the **Gold investment module in
-section 11** (price tracking, history + news analysis, opportunity alerts, holdings tracker).
+income, debts, sinking funds, emergency fund, multi-currency) and the **Opportunity engine in
+section 11**: personal opportunities for every user, plus market chances starting with gold,
+silver and currencies (history + news analysis, ranked "Chances" feed, holdings tracker).
+More asset classes follow in later phases.
 
 ### Phase 2
 - Recurring-charge detection, CSV import, Android SMS parsing.
@@ -293,10 +295,16 @@ A real personal-finance app has to handle all of the cases below. Each is tagged
 
 ---
 
-## 11. Investment module: "Golden Opportunities" (gold first)
+## 11. Opportunity engine: analyse *all* chances
 
 ### 11.1 The idea
-The system watches the gold price every day. When the price is **lower than usual** (e.g. below
+The system scans **every opportunity it can measure**, across many assets and many kinds of
+patterns, and also inside the user's own spending. Each day it produces one ranked list:
+"Your best chances today", each with odds, expected gain after costs, risk and a plain
+explanation. Gold (below) is the worked example of how one opportunity is found; sections
+11.3–11.6 show how the same method covers everything else.
+
+**Worked example — gold:** the system watches the gold price every day. When the price is **lower than usual** (e.g. below
 last month), it asks two questions:
 
 1. **History:** "The last N times gold looked like this, what happened over the next 30 days?"
@@ -315,7 +323,7 @@ the gold they bought, and the app tells them when the target is reached or the m
   trip costs 4%. Every signal is shown **after** costs. Bullion bars/coins have much lower spread
   than jewellery; the app recommends bullion for this use case.
 - **Only invest spare money.** Signals are only shown when the user has an emergency fund in
-  place, and the suggested amount comes from "safe to invest" money (section 11.6), never from
+  place, and the suggested amount comes from "safe to invest" money (section 11.9), never from
   bills, goals or the emergency fund.
 - **Regulation.** Giving personalised investment advice is regulated (in Kuwait: the Capital
   Markets Authority). Until there is a licensed partner, the feature is positioned as
@@ -323,11 +331,100 @@ the gold they bought, and the app tells them when the target is reached or the m
 - **Sharia (faith layer on).** Gold must be bought and delivered on the spot (hand to hand), with
   no deferred delivery or credit purchase. The app shows this note and only tracks physical/
   allocated gold the user actually owns.
+- **More scanning = more false alarms.** Testing hundreds of patterns on thousands of assets
+  will always find some that "worked" by luck. Every strategy is validated on data it was not
+  built on (out-of-sample / walk-forward), and only strategies that survive are switched on.
 - **Backtest before launch.** The signal is tested on years of past data; the real hit rate is
   shown in the app ("this signal was right 61% of the time over 2015–2025"). If the backtest
   shows no edge after costs, we don't ship the signal.
 
-### 11.3 Data we need
+### 11.3 What "all chances" covers
+
+**A. Asset classes (the market universe)** — each is a plugin with its own price feed, cost
+model, trading hours and Sharia rule.
+
+| Asset class | Examples | Typical chance | Main cost to beat | |
+|---|---|---|---|---|
+| Precious metals | Gold, silver, platinum | Dip below normal, seasonal demand, safe-haven news | Dealer buy/sell spread, making charge | Phase A |
+| **Currencies (FX)** | KWD→EGP, INR, PHP, PKR, LKR, USD, EUR | **Best day to send money home** or to buy travel currency | Exchange-house margin + fee | Phase A |
+| Local stocks | Boursa Kuwait, other GCC markets | Dips in strong companies, dividends, earnings | Brokerage fee, low liquidity | Phase B |
+| Global stocks & ETFs | US/EU stocks, index ETFs | Trend, dip, earnings, sector rotation | Fees, FX conversion | Phase B |
+| Islamic funds & sukuk | Sharia-compliant funds, sukuk | Yield higher than deposits, rate changes | Fund fees, lock-up | Phase B |
+| Deposits / savings products | Term deposits, Islamic savings (murabaha/wakala) | Idle cash earning nothing | Early-withdrawal penalty | Phase A |
+| Commodities | Oil (via ETFs) | Supply news, OPEC decisions | Fees | Phase C |
+| Crypto | BTC, ETH | Trend/dip | Very high volatility; Sharia status disputed → off by default | Phase C (opt-in) |
+| Real estate | Rental yield, REITs | Yield vs price | Huge ticket size, illiquid | Information only |
+
+**B. Strategy library (the kinds of pattern it looks for)** — every strategy runs on every asset
+it applies to, and each one is backtested separately per asset.
+
+| Strategy | What it detects | Example |
+|---|---|---|
+| Dip / mean reversion | Price unusually far below its normal range and historically bounces | Gold −4% vs last month |
+| Trend / momentum | Steady rise with strength, historically continues | Stock breaking a 6-month high on volume |
+| Historical analogues | Today's full picture (moves, volatility, season, macro) matches past days → what followed | "Last 25 times it looked like this…" |
+| Seasonality | Repeating calendar effects | Gold before wedding/festival season; currency before Ramadan/Eid remittance peaks |
+| Event-driven | Scheduled events with a known reaction pattern | Interest-rate decisions, CPI, earnings, OPEC meetings, dividend dates |
+| News & sentiment | Sudden shift in news tone or volume | Wave of positive news on central-bank gold buying |
+| Relative value | One asset cheap vs a related one | Gold/silver ratio at an extreme; stock cheap vs its sector |
+| Volatility | Unusually calm or wild periods | Avoid buying during panic; size smaller when volatile |
+| Yield / carry | Better return for the same risk | Deposit rate at bank B > bank A; sukuk yield > deposit |
+| Timing for conversion | Best moment in the next N days to convert currency | KWD/EGP at a 3-month high → good day to remit |
+
+**C. Personal opportunities (no market risk at all)** — found in the user's own data; often the
+best "chances" for most people.
+
+| Opportunity | Example message |
+|---|---|
+| Unused / duplicate subscriptions | "3 streaming subscriptions, 12 KWD/month, one unused for 60 days" |
+| Bill increase | "Your telecom bill went up 20% vs your 6-month average" |
+| Idle cash | "800 KWD has sat in your current account for 3 months; a savings product could earn ~X" |
+| Surplus this month | "You're 45 KWD under budget — move it to your Hajj goal and arrive 2 months early?" |
+| Debt payoff | "Paying 50 KWD extra on the car loan saves Y in fees/profit and ends it 4 months sooner" |
+| Category overspend | "Dining is 18% faster than usual; trimming 2 KWD/day keeps you on track" |
+| Remittance timing | "KWD→INR is 1.8% better than your usual rate today" |
+| Zakat planning | "Zakat due in 3 months; set aside 35 KWD/month instead of a lump sum" |
+| Price drop on planned purchase | User's wish-list item / flight route got cheaper (Phase C) |
+
+### 11.4 How the engine works for every asset (same pipeline)
+```
+for each asset in universe:
+    fetch prices (+ volume, dividends, FX) → store
+for each news source:
+    fetch headlines → link to assets → label sentiment
+for each (strategy, asset) that is ENABLED (passed backtest):
+    features   = compute(asset history, macro, calendar)
+    raw_signal = strategy.evaluate(features)          # direction, horizon, entry, target, stop
+    odds       = strategy.historical_odds(features)   # p_up, median, p10, p90, n_matches
+    news_adj   = news_score(asset, last 7 days)
+    net        = expected_return − asset.cost_model(amount)
+    → candidate opportunity
+filter: net > 0, odds ≥ threshold, liquidity OK, Sharia OK (if faith layer), allowed by user profile
+rank:   score = w1·probability + w2·net_return/risk + w3·strategy_track_record + w4·news_agreement
+        − penalties (volatility, concentration in assets the user already holds, low liquidity)
+dedupe: one card per asset (strongest reason first, others listed as "also supporting")
+personal opportunities (section C) are computed per user and ranked in the same feed
+```
+- **Per user:** the global market list is filtered by the user's risk level, horizon, allowed
+  asset classes, Sharia setting and **safe-to-invest** amount, then mixed with that user's
+  personal opportunities.
+- **Strategy registry:** each strategy is a module with `appliesTo(asset)`, `evaluate()`,
+  `backtest()`. Adding a new idea = adding a module + passing its backtest.
+- **Universe size:** start small and deep (gold, silver, ~10 currencies, 1–2 index ETFs, a few
+  Sharia funds), then widen. Quality of the odds matters more than the number of assets.
+- **Explanations:** every card stores the numbers *and* the reasons (pattern, matches, headlines)
+  so the user can tap "Why?".
+
+### 11.5 The "Chances" feed (main screen of the module)
+- Ranked cards: asset/personal, action (buy / wait / convert now / move money / cancel), odds,
+  expected net gain in KWD for the suggested amount, horizon ("~30 days"), risk badge, "Why?".
+- Filters: All · Markets · Currencies · My money · Watchlist.
+- Watchlist: user follows assets; alerts when a chance appears on them.
+- Each card → detail: chart, matched history, news list, cost breakdown, "I acted on this" button
+  (creates a holding / logs a conversion / sets up the transfer).
+- Track record screen: per strategy and per asset — how often past alerts were right, after costs.
+
+### 11.6 Worked example — gold: data
 | Data | Detail | Candidate sources (to evaluate: price, licence, limits) |
 |---|---|---|
 | Gold spot price history | Daily XAU/USD, at least 10–20 years | Metals-API, GoldAPI, MetalpriceAPI, LBMA (licensed), Nasdaq Data Link |
@@ -339,7 +436,7 @@ the gold they bought, and the app tells them when the target is reached or the m
 KWD price per gram = (XAU/USD ÷ 31.1035) × USD/KWD × purity (24K = 1.000, 22K = 0.916,
 21K = 0.875, 18K = 0.750).
 
-### 11.4 Analysis engine
+### 11.7 Worked example — gold: analysis
 Runs as a scheduled job once a day (after market close) and writes results to the database; the
 app only reads results.
 
@@ -390,7 +487,7 @@ Thresholds are set from the backtest, not by guesswork.
 > simple). If we later want heavier models (gradient boosting, time-series models), we add a small
 > Python service (pandas, scikit-learn) that writes to the same Postgres tables.
 
-### 11.5 User flow
+### 11.8 Worked example — gold: user flow
 1. **Investment profile (one-time):** risk level (low/medium/high), horizon, max % of spare money
    to invest, preferred form (bars/coins/jewellery), faith layer on/off. Requires emergency fund ≥
    1 month of expenses before signals unlock.
@@ -409,7 +506,7 @@ Thresholds are set from the backtest, not by guesswork.
    signal's real track record for this user.
 7. Gold holdings feed **net worth** and **zakat** (gold is zakatable).
 
-### 11.6 Safe to invest
+### 11.9 Safe to invest (applies to every market opportunity)
 ```
 safe_to_invest = cash balance
                − remaining bills + debt instalments this cycle
@@ -419,11 +516,18 @@ safe_to_invest = cash balance
 suggested_amount = min(safe_to_invest × risk_pct, user max per trade)
 ```
 
-### 11.7 Later: beyond gold
-Same engine structure for silver, Sharia-compliant funds/sukuk, and stocks. Each asset only needs
-its price feed, its cost model, and its own backtest.
+### 11.10 Data sources for the other asset classes
+| Data | Candidate sources (to evaluate) |
+|---|---|
+| FX rates (mid-market) | Central-bank reference rates, exchangerate/FX APIs |
+| Exchange-house remittance rates (what users really get) | Published rates of local exchange companies (scraped or admin-entered), user-reported rate on each remittance |
+| Stocks / ETFs | Boursa Kuwait data feed (licensed), Polygon, Twelve Data, Alpha Vantage, EODHD |
+| Funds / sukuk | Fund providers' NAV pages, exchange data |
+| Deposit / savings rates | Banks' published rates (admin-entered, updated monthly) |
+| Macro & calendar | FRED, central-bank calendars, earnings calendars |
+| Sharia screening | Fund/stock Sharia lists (e.g. AAOIFI-based screening provider or index constituents) |
 
-### 11.8 Extra tables
+### 11.11 Extra tables
 ```
 accounts           id, user_id, name, type ('bank'|'cash'|'card'|'wallet'), currency, balance_fils
 income_sources     id, user_id, name, type ('salary'|'freelance'|'rent'|'other'),
@@ -432,37 +536,59 @@ debts              id, user_id, name, lender, principal_fils, remaining_fils,
                    instalment_fils, due_day, end_date
 sinking_funds      id, user_id, name, yearly_amount_fils, due_date   (or bills.frequency = yearly)
 fx_rates           date, base, quote, rate
-asset_prices       asset ('XAU'), date, close_usd, close_kwd_per_gram_24k, source
+assets             id, symbol, name, class ('metal'|'fx'|'stock'|'etf'|'fund'|'sukuk'|'deposit'|'crypto'),
+                   currency, exchange, sharia_status ('compliant'|'non'|'unknown'), is_active
+asset_prices       asset_id, date, open, high, low, close, volume, source
+asset_cost_models  asset_id, spread_pct, fixed_fee_fils, notes          (per dealer/broker/exchange house)
 retail_gold_prices date, karat, buy_fils_per_gram, sell_fils_per_gram, dealer
+remittance_rates   date, provider, from_ccy, to_ccy, rate, fee_fils
+deposit_rates      provider, product, term_months, rate_pct, sharia, updated_at
+strategies         id, key, version, description, applies_to_classes, is_enabled
 news_articles      id, published_at, source, title, url, summary
 news_sentiment     article_id, asset, label ('bullish'|'bearish'|'neutral'), score, reason
-market_signals     id, asset, date, signal, history_matches, p_up, median_return,
-                   p10_return, p90_return, news_score, net_expected_return, explanation
-backtest_runs      id, asset, rule_version, period, hit_rate, avg_net_return, max_drawdown
-investment_profiles user_id, risk_level, max_pct, preferred_form, horizon_days
-holdings           id, user_id, asset, grams, karat, buy_price_fils_per_gram, bought_at,
-                   dealer, target_price_fils, status ('open'|'sold')
-holding_sales      id, holding_id, grams, sell_price_fils_per_gram, sold_at
+opportunities      id, scope ('market'|'personal'), user_id NULL, asset_id NULL, strategy_id,
+                   date, action, horizon_days, p_up, median_return, p10_return, p90_return,
+                   n_matches, news_score, net_expected_return, score, risk_level,
+                   reasons JSONB, expires_at
+user_opportunity_state  user_id, opportunity_id, status ('new'|'seen'|'dismissed'|'acted')
+backtest_runs      id, strategy_id, asset_id, period, in/out-of-sample, hit_rate,
+                   avg_net_return, max_drawdown, n_signals
+investment_profiles user_id, risk_level, horizon_days, max_pct, allowed_classes[], preferred_gold_form
+watchlist          user_id, asset_id
+holdings           id, user_id, asset_id, quantity, unit ('gram'|'share'|'unit'|'ccy'),
+                   karat NULL, buy_price, buy_currency, bought_at, provider,
+                   target_price NULL, opportunity_id NULL, status ('open'|'closed')
+holding_sales      id, holding_id, quantity, sell_price, sold_at
+remittances        id, user_id, amount_fils, to_ccy, rate, fee_fils, provider, sent_at
 ```
 
-### 11.9 Extra endpoints
+### 11.12 Extra endpoints
 ```
 GET  /accounts  POST/PATCH/DELETE ...     GET /net-worth
 GET  /debts     POST/PATCH/DELETE ...
 GET  /invest/profile        PUT /invest/profile
-GET  /invest/gold/price?range=1y          # chart data
-GET  /invest/gold/signal                  # today's signal + explanation + news
-GET  /invest/gold/news                    # labelled headlines
+GET  /chances?type=all|market|fx|personal  # ranked feed for this user
+GET  /chances/:id                         # detail: chart, matches, news, costs, reasons
+POST /chances/:id/dismiss | /chances/:id/acted
+GET  /assets?class=metal|fx|...           GET /assets/:id/prices?range=1y
+GET  /assets/:id/news                     # labelled headlines
+GET  /watchlist   POST/DELETE /watchlist/:assetId
 GET  /invest/safe-to-invest
 GET  /holdings  POST /holdings  POST /holdings/:id/sell
-GET  /invest/track-record                 # backtest + live hit rate
+GET  /remittances  POST /remittances      # + best-rate hint
+GET  /invest/track-record?strategy&asset  # backtest + live hit rate
 ```
 
-### 11.10 Extra repo parts
+### 11.13 Extra repo parts
 ```
-apps/worker/        # scheduled jobs: fetch prices, fetch news, classify, compute signals,
-                    # send alerts (node-cron or BullMQ + Redis)
-apps/worker/backtest/  # CLI to run backtests and save to backtest_runs
+apps/worker/
+├─ ingest/          # one adapter per data source (prices, FX, remittance, news, rates)
+├─ assets/          # one plugin per asset class: cost model, hours, Sharia rule
+├─ strategies/      # one module per strategy: appliesTo / evaluate / backtest
+├─ personal/        # per-user detectors (subscriptions, idle cash, surplus, debt, remittance)
+├─ ranker/          # scoring, filtering by user profile, dedupe
+├─ backtest/        # CLI: walk-forward backtests → backtest_runs, auto-enable/disable strategies
+└─ jobs.ts          # schedules (BullMQ + Redis): intraday FX, daily close, hourly news
 ```
 
 ---
@@ -478,12 +604,16 @@ apps/worker/backtest/  # CLI to run backtests and save to backtest_runs
 4. **Transactions + Spending:** add/edit/delete, analytics, budgets + alerts, subscriptions.
 5. **Goals + sinking funds + debts payoff.**
 6. **Zakat & Giving.**
-7. **Gold data pipeline:** worker, historical price import, daily price + FX, retail price model,
-   Gold screen with chart.
-8. **Gold analysis:** features, pattern matching, backtest CLI → decide thresholds from results.
-9. **News sentiment** + combined signal + opportunity alerts.
-10. **Holdings tracker**, sell alerts, net worth + zakat integration, track record screen.
-11. **Polish:** empty/loading/error states, security (biometric lock), data export/delete, EAS build.
+7. **Personal opportunities:** subscriptions, idle cash, surplus → goal, debt payoff, overspend
+   pace (no market data needed — fastest value for every user).
+8. **Engine core:** worker, asset/strategy plugin interfaces, ingestion adapters, backtest CLI,
+   ranker, opportunities table, Chances feed screen.
+9. **Phase A assets:** gold & silver (dip, analogues, seasonality) and currencies for remittance
+   timing; news sentiment; holdings + remittance tracking; track record screen.
+10. **Phase B assets:** Sharia funds/sukuk, deposits comparison, GCC/global stocks & ETFs
+    (trend, dip, events, relative value), watchlist alerts.
+11. **Phase C:** commodities, opt-in crypto, purchase-price drops.
+12. **Polish:** empty/loading/error states, security (biometric lock), data export/delete, EAS build.
 
 ---
 
@@ -498,3 +628,5 @@ apps/worker/backtest/  # CLI to run backtests and save to backtest_runs
   paid providers later?
 - Investment signals: information-only with disclaimer for now, or is there a licensed partner?
 - Should the investment module target only Kuwait (KWD, local dealers) or other countries too?
+- Phase order for asset classes OK (metals + currencies first, then funds/stocks, then the rest)?
+- Crypto: include as opt-in later, or leave out completely?
