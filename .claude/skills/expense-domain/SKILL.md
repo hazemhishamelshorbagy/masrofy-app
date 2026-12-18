@@ -17,32 +17,22 @@ description: Domain rules for Masrofy expenses — money representation, currenc
 
 ## Currency
 - Default currency is **EGP**. Use ISO 4217 codes (`EGP`, `USD`, `SAR`, ...).
-- Minor-unit digits come from a table in `src/lib/money`, not hard-coded `/ 100` scattered through the code.
+- Minor-unit digits come from the `currencies.minor_digits` table / the money helpers in `packages/shared`, not hard-coded `/ 100` scattered through the code.
 
-## Expense model
-```ts
-type Expense = {
-  id: string;            // uuid
-  amountMinor: number;   // > 0
-  currency: CurrencyCode;
-  categoryId: string;
-  note?: string;
-  occurredAt: string;    // ISO date-time with offset, when the expense happened
-  createdAt: string;     // ISO, when the record was created
-  updatedAt: string;
-};
-```
-- An expense always has exactly one category. Deleting a category reassigns its expenses to "Other", never deletes them.
-- Income, if added later, is a separate type or a `kind` field — not a negative expense.
+## Transaction model
+The source of truth is the data model in `docs/PROJECT_PLAN.md` §6; types and zod schemas live in `packages/shared`.
+- Every money movement is a `transactions` row with `amount_minor` (always > 0), `currency`, `fx_rate_to_base`, and a `type` (`expense`, `income`, `transfer`, `refund`, `bill`, `goal_transfer`, `investment`). Direction comes from `type`, never from a negative amount.
+- `occurred_at` is when it happened (ISO with offset); keep it separate from creation time.
+- An expense has exactly one category. Deleting a category reassigns its transactions to "Other", never deletes them.
 
 ## Categories
-- Built-in defaults (e.g. Food, Transport, Bills, Shopping, Health, Other) have stable ids and translated names in `ar` and `en`.
+- Default categories (`user_id` NULL) have stable ids and translatable names; the Egypt defaults and bill templates are listed in `docs/PROJECT_PLAN.md`.
 - User categories have a name, icon and color; names are unique per user, case-insensitive.
 
 ## Dates and periods
 - Store timestamps in ISO 8601 with offset; compute "today", "this month" etc. in the device's local time zone.
 - Month boundaries: from the 1st 00:00 local to the 1st of next month, exclusive. If a custom month start day is added, centralise it in one helper.
-- Display dates via locale-aware helpers (Arabic or English, Gregorian calendar).
+- Display dates via locale-aware helpers (English now, Arabic later; Gregorian calendar).
 
 ## Budgets and reports
 - Budgets are per category (or overall) per period, in minor units of one currency.

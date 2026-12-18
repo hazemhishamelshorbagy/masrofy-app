@@ -11,13 +11,15 @@ description: Coding standards for the Masrofy React Native / Expo app (TypeScrip
 - Install native packages with `npx expo install <pkg>` (not `npm install`) so versions match the Expo SDK.
 
 ## Project layout
+The repo is an npm-workspaces monorepo (see `docs/PROJECT_PLAN.md` §5). The mobile app lives in `apps/mobile/`:
 ```
-app/                 # routes only (screens, layouts); keep them thin
-src/components/      # reusable UI, one component per file
-src/features/<name>/ # feature code: components, hooks, api, types
-src/lib/             # pure helpers (money, dates, formatting)
-src/store/           # app state
-src/theme/           # colors, spacing, typography tokens
+apps/mobile/app/                 # routes only (screens, layouts); keep them thin
+apps/mobile/src/components/      # reusable UI, one component per file
+apps/mobile/src/features/<name>/ # feature code: components, hooks, api, types
+apps/mobile/src/lib/             # app-only helpers (dates, formatting)
+apps/mobile/src/store/           # Zustand stores
+apps/mobile/src/theme/           # colors, spacing, typography tokens
+packages/shared/                 # zod schemas, types, money helpers shared with the API
 ```
 - Screens in `app/` compose components from `src/`; business logic lives in hooks or `src/lib`, never inline in JSX.
 - Import with the `@/` alias pointing at `src/`.
@@ -31,20 +33,20 @@ src/theme/           # colors, spacing, typography tokens
 ## Styling
 - Use `StyleSheet.create` (or the chosen styling library, once added) with tokens from `src/theme`; no raw hex colors or magic numbers in components.
 - Support light and dark mode via the theme, not per-component checks.
-- **RTL**: the app targets Arabic and English. Use `start`/`end` (`marginStart`, `paddingEnd`, `textAlign: 'auto'`) instead of `left`/`right`. Mirror directional icons (arrows, chevrons) in RTL.
+- **RTL-ready**: Arabic is planned. Use `start`/`end` (`marginStart`, `paddingEnd`, `textAlign: 'auto'`) instead of `left`/`right`. Mirror directional icons (arrows, chevrons) in RTL.
 - Touch targets at least 44×44; every pressable gets `accessibilityRole` and `accessibilityLabel`.
 
 ## State and data
 - Server/async data: TanStack Query (`useQuery` / `useMutation`) with typed query keys.
 - Local UI state: `useState`/`useReducer`. Shared client state: a small store (e.g. Zustand) in `src/store`.
-- Persisted data goes through one storage module; never call storage APIs directly from components.
+- Persisted data goes through one storage module; tokens and secrets only in `expo-secure-store`. Never call storage APIs directly from components.
 
 ## Forms
 - React Hook Form + Zod schema; infer the TS type from the schema (`z.infer`).
 - Amount inputs use `keyboardType="decimal-pad"` and are parsed with the helpers in the `expense-domain` skill — never `parseFloat` on raw input.
 
 ## Text and i18n
-- No hard-coded user-facing strings; use the i18n `t()` function with keys in both `ar` and `en` files.
+- **English first, RTL-ready**: Arabic comes later without rework. No hard-coded user-facing strings; use the i18n `t()` function with keys in the `en` file (add `ar` when Arabic lands).
 - Format numbers, money and dates through `src/lib` helpers so locale and digits stay consistent.
 
 ## Platform

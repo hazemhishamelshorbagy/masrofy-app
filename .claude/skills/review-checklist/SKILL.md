@@ -19,8 +19,8 @@ Go through each item for the changed code. Report findings as: file:line — pro
 - [ ] Date ranges use the shared period helpers and local time zone.
 
 ## UI, i18n and accessibility
-- [ ] No hard-coded user-facing strings; keys exist in both `ar` and `en`.
-- [ ] Layout uses `start`/`end`, looks right in RTL; directional icons are mirrored.
+- [ ] No hard-coded user-facing strings; keys exist in the `en` file.
+- [ ] Layout uses `start`/`end` (RTL-ready); directional icons can mirror.
 - [ ] Colors and spacing come from theme tokens; works in dark mode.
 - [ ] Pressables have accessibility role and label; targets ≥ 44pt.
 
@@ -30,6 +30,7 @@ Go through each item for the changed code. Report findings as: file:line — pro
 
 ## Tests and hygiene
 - [ ] New logic has unit tests; money/date changes cover the edge cases listed in `expense-domain`.
-- [ ] `npx eslint .` and `npx jest` pass.
+- [ ] `npx eslint .` and `npm test --workspaces` pass.
+- [ ] An Arabic report was written in `docs/reports/` (see `arabic-report`).
 - [ ] No leftover `console.log`, commented-out code, secrets or `.env` files.
 - [ ] Native packages added with `npx expo install`.
