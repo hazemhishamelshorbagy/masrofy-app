@@ -53,8 +53,10 @@ Use these sections, in this order. Skip a section only if it truly has nothing.
 ```
 
 ## Writing rules
-1. **Simple Arabic.** Short sentences. Everyday words. Write as if explaining to a smart friend
-   who is not a programmer.
+1. **Simple Arabic, for a first-time learner.** Short sentences. Everyday words. The reader is
+   learning programming for the first time: explain every step in detail and every concept from
+   zero, never assume prior knowledge. For bigger topics, also add a beginner guide under
+   `docs/learn/` (see `docs/learn/phase-1-explained.md` for the style).
 2. **Explain every technical word** the first time it appears: Arabic explanation first, then the
    English term in brackets — e.g. «قاعدة البيانات (Database): المكان الذي نحفظ فيه كل البيانات
    مثل دفتر كبير منظم». Put all of them in the glossary at the end.
