@@ -1,0 +1,204 @@
+<div dir="rtl">
+
+# إزاي تشغّل مصروفي على جهازك (خطوة بخطوة)
+
+الدليل ده لحد أول مرة يشغّل مشروع. امشي على الخطوات بالترتيب، وما تنطّش خطوة.
+
+> **فكرة سريعة قبل ما نبدأ:** المشروع 3 حاجات شغّالة مع بعض:
+> 1. **قاعدة البيانات (PostgreSQL):** الدفتر اللي بنكتب فيه.
+> 2. **السيرفر (API):** الموظف اللي بيكتب ويقرا من الدفتر.
+> 3. **التطبيق (Mobile):** الزبون اللي بيطلب من الموظف.
+>
+> لازم نشغّلهم بالترتيب ده: الدفتر، وبعده الموظف، وبعده الزبون.
+
+---
+
+## الخطوة 0: البرامج اللي محتاجها (مرة واحدة بس)
+
+| البرنامج | بيعمل إيه | منين |
+|---|---|---|
+| **Node.js 22** | بيشغّل كود JavaScript/TypeScript على جهازك | nodejs.org (اختار LTS 22 أو أحدث) |
+| **Git** | بينزّل المشروع ويتابع التغييرات | git-scm.com |
+| **Docker Desktop** | بيشغّل قاعدة البيانات في "علبة" جاهزة من غير ما تثبّتها | docker.com |
+| **Expo Go** (على الموبايل) | بيفتح التطبيق على موبايلك وإنت بتطوّر | App Store أو Google Play |
+| **VS Code** (اختياري) | محرّر الكود | code.visualstudio.com |
+
+علشان تتأكد إن Node اتثبّت، افتح الـ Terminal (في ويندوز اسمه PowerShell) واكتب:
+
+```bash
+node -v
+```
+
+لازم يطلع رقم بيبدأ بـ `v22` أو أكبر.
+
+---
+
+## الخطوة 1: نزّل المشروع
+
+```bash
+git clone https://github.com/hazemhishamelshorbagy/masrofy-app.git
+```
+
+```bash
+cd masrofy-app
+```
+
+لو الشغل لسه في فرع (branch) ومادخلش `main`، انقل عليه:
+
+```bash
+git checkout feature/project-setup
+```
+
+---
+
+## الخطوة 2: نزّل المكتبات
+
+```bash
+npm install
+```
+
+**بيحصل إيه؟** npm بيقرا قائمة المكتبات اللي المشروع محتاجها وبينزّلها في فولدر اسمه
+`node_modules`. أول مرة هتاخد كام دقيقة. في الآخر بيشغّل `prisma generate`، وده بيجهّز
+"المترجم" بين الكود وقاعدة البيانات.
+
+---
+
+## الخطوة 3: شغّل قاعدة البيانات
+
+افتح Docker Desktop الأول واستنى لحد ما يقول إنه شغّال. بعدها:
+
+```bash
+npm run db:up
+```
+
+**بيحصل إيه؟** Docker بيشغّل علبتين:
+- **PostgreSQL** على البورت 5432، ودي قاعدة البيانات.
+- **Redis** على البورت 6379، وده هنستعمله بعدين.
+
+البورت (Port) زي رقم الشقة في العمارة: كل برنامج له رقم بيستقبل عليه.
+
+---
+
+## الخطوة 4: ملف الإعدادات السرّي (`.env`)
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+(في ويندوز PowerShell بيشتغل نفس الأمر.)
+
+افتح `apps/api/.env` في VS Code. هتلاقي سطر `JWT_ACCESS_SECRET=` فاضي، ولازم تحط فيه كلمة سر
+طويلة. اعمل واحدة بالأمر ده:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+انسخ اللي طلع وحطّه بعد `=`. **الملف ده عمره ما يترفع على GitHub**، والمشروع مانعه أصلاً.
+
+---
+
+## الخطوة 5: اعمل الجداول واملاها
+
+```bash
+npm run db:deploy --workspace @masrofy/api
+```
+
+```bash
+npm run db:seed --workspace @masrofy/api
+```
+
+**بيحصل إيه؟**
+- الأمر الأول بيعمل الجداول.
+- التاني بيملاها بالبيانات الجاهزة. لازم يطلع: `Seeded 8 currencies, 25 categories, 13 bill templates.`
+
+---
+
+## الخطوة 6: شغّل السيرفر
+
+```bash
+npm run dev:api
+```
+
+لازم يطلع: `Masrofy API listening on http://localhost:4000`.
+
+افتح المتصفح على `http://localhost:4000/health`، ولازم تشوف:
+`{"status":"ok","database":"ok"}`.
+
+**سيب الـ Terminal ده مفتوح.** لو قفلته، السيرفر بيقف.
+
+---
+
+## الخطوة 7: شغّل التطبيق
+
+افتح Terminal **تاني** في نفس الفولدر:
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env
+```
+
+```bash
+npm run dev:mobile
+```
+
+هيطلع QR code وقائمة:
+- **`w`:** يفتح التطبيق في المتصفح. أسهل حاجة للتجربة الأولى.
+- **على موبايلك:** افتح Expo Go وصوّر الـ QR code.
+
+### مهم لو بتجرّب على الموبايل
+الموبايل ما يعرفش يعني إيه `localhost`، لأن `localhost` بالنسبة له هو الموبايل نفسه مش الكمبيوتر.
+- اعرف عنوان الكمبيوتر على الشبكة (IP):
+  - **ويندوز:** `ipconfig`.
+  - **ماك:** System Settings ← Wi-Fi ← Details.
+- اكتبه في `apps/mobile/.env`، مثلاً: `EXPO_PUBLIC_API_URL=http://192.168.1.10:4000`.
+- خلّي الموبايل والكمبيوتر على **نفس الواي فاي**.
+- قفل `npm run dev:mobile` وشغّله تاني.
+
+---
+
+## الخطوة 8: جرّب
+
+1. اضغط **Create an account**، واكتب اسمك وإيميل وباسورد (8 حروف على الأقل، فيها حرف ورقم).
+2. هتدخل على الرئيسية وتلاقي "Hi, اسمك".
+3. اتنقّل بين الـ 5 تابات.
+4. من **More** اضغط **Sign out**.
+5. جرّب تدخل بباسورد غلط، ولازم تطلع رسالة "Email or password is incorrect."
+
+| شاشة الدخول | الرئيسية | باسورد غلط |
+|---|---|---|
+| ![sign in](images/milestone-1/sign-in.png) | ![home](images/milestone-1/home.png) | ![wrong password](images/milestone-1/wrong-password.png) |
+
+---
+
+## الخطوة 9: الفحوصات (قبل أي تعديل تبعته)
+
+أول مرة بس، اعمل قاعدة بيانات للاختبارات (عشان الاختبارات ما تلعبش في بياناتك):
+
+```bash
+docker compose exec postgres createdb -U masrofy masrofy_test
+```
+
+بعد كده:
+
+```bash
+npm run typecheck && npm run lint && npm test
+```
+
+- `typecheck`: بيتأكد إن أنواع البيانات مظبوطة، يعني ما بعتّش كلام مكان رقم.
+- `lint`: بيدوّر على أخطاء شائعة وكود مش مرتّب.
+- `test`: بيشغّل الـ 34 اختبار. لازم كلهم ينجحوا.
+
+---
+
+## لو حاجة ما اشتغلتش
+
+| المشكلة | الحل |
+|---|---|
+| `Invalid environment variables` | ملف `apps/api/.env` ناقص أو `JWT_ACCESS_SECRET` قصير (لازم 32 حرف على الأقل) |
+| `/health` بيقول `database: down` | Docker مش شغّال، شغّل `npm run db:up` |
+| `port 5432 is already allocated` | فيه PostgreSQL تاني شغّال على جهازك، اقفله أو غيّر البورت |
+| التطبيق على الموبايل بيقول `Can’t reach the server` | راجع الـ IP في `apps/mobile/.env` وإن الاتنين على نفس الواي فاي |
+| زرار Google مش ظاهر | طبيعي: محتاج مفاتيح Google في `.env`، ودي هنعملها بعدين |
+| عايز تقفل كل حاجة | `Ctrl + C` في كل Terminal، وبعدين `npm run db:down` |
+
+</div>

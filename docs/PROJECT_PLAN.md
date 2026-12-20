@@ -141,7 +141,7 @@ Arabic UI, family/shared wallets, receipt scan.
 ```
 masrofy-app/
 ├─ apps/
-│  ├─ mobile/          # Expo app (app/ = Expo Router screens)
+│  ├─ mobile/          # Expo app (src/app/ = Expo Router screens)
 │  ├─ api/             # Express API (prisma/, src/routes, src/services)
 │  └─ worker/          # data ingestion, strategies, backtests, ranker, alerts (section 11.13)
 ├─ packages/
@@ -546,7 +546,7 @@ apps/worker/
 
 ## 12. Milestones
 
-1. **Scaffold:** monorepo, Docker (Postgres + Redis), Prisma schema + seed (currencies, Egyptian
+1. ✅ **Scaffold** (done 2026-12-20): monorepo, Docker (Postgres + Redis), Prisma schema + seed (currencies, Egyptian
    categories and bill templates), Express skeleton (health, email + Google auth), Expo shell with
    theme, navigation and RTL-safe layout.
 2. **Core money model:** accounts (bank, cash, wallet, Binance, broker), multi-currency

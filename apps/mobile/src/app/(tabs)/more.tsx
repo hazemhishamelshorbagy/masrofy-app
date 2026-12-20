@@ -1,0 +1,28 @@
+import { useMutation } from '@tanstack/react-query';
+
+import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import { Screen } from '@/components/screen';
+import { signOut } from '@/features/auth/api';
+import { useTranslation } from '@/i18n';
+import { config } from '@/lib/config';
+import { useAuthStore } from '@/store/auth-store';
+
+export default function MoreScreen() {
+  const { t } = useTranslation();
+  const email = useAuthStore((s) => s.user?.email ?? '');
+  const logout = useMutation({ mutationFn: signOut });
+
+  return (
+    <Screen edges={['top']}>
+      <AppText variant="title" accessibilityRole="header">
+        {t('more.title')}
+      </AppText>
+      <AppText color="textMuted">{t('more.signedInAs', { email })}</AppText>
+      <Button variant="secondary" label={t('auth.signOut')} loading={logout.isPending} onPress={() => logout.mutate()} />
+      <AppText variant="caption" color="textMuted">
+        {t('more.version', { version: config.version })}
+      </AppText>
+    </Screen>
+  );
+}
