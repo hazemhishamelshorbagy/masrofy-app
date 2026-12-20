@@ -6,22 +6,23 @@ description: Coding standards for the Masrofy React Native / Expo app (TypeScrip
 # React Native / Expo standards for Masrofy
 
 ## Stack
-- Expo (managed workflow) with **Expo Router** for file-based navigation under `app/`.
+- Expo (managed workflow) with **Expo Router** for file-based navigation under `src/app/` (Expo SDK 58 layout).
 - **TypeScript strict mode**. No `any`; use `unknown` and narrow it.
 - Install native packages with `npx expo install <pkg>` (not `npm install`) so versions match the Expo SDK.
 
 ## Project layout
 The repo is an npm-workspaces monorepo (see `docs/PROJECT_PLAN.md` §5). The mobile app lives in `apps/mobile/`:
 ```
-apps/mobile/app/                 # routes only (screens, layouts); keep them thin
+apps/mobile/src/app/             # routes only (screens, layouts); keep them thin
 apps/mobile/src/components/      # reusable UI, one component per file
 apps/mobile/src/features/<name>/ # feature code: components, hooks, api, types
 apps/mobile/src/lib/             # app-only helpers (dates, formatting)
 apps/mobile/src/store/           # Zustand stores
 apps/mobile/src/theme/           # colors, spacing, typography tokens
+apps/mobile/src/i18n/            # t() and the en.ts strings file
 packages/shared/                 # zod schemas, types, money helpers shared with the API
 ```
-- Screens in `app/` compose components from `src/`; business logic lives in hooks or `src/lib`, never inline in JSX.
+- Screens in `src/app/` compose components from `src/`; business logic lives in hooks or `src/lib`, never inline in JSX.
 - Import with the `@/` alias pointing at `src/`.
 
 ## Components

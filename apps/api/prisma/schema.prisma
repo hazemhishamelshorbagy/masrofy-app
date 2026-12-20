@@ -1,0 +1,99 @@
+// Masrofy database schema — Milestone 1 tables.
+// Money is always stored as integer minor units (piasters) + a currency code.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String         @id @default(uuid()) @db.Uuid
+  email             String         @unique
+  passwordHash      String?        @map("password_hash")
+  googleSub         String?        @unique @map("google_sub")
+  name              String
+  baseCurrency      String         @default("EGP") @map("base_currency")
+  faithLayerEnabled Boolean        @default(false) @map("faith_layer_enabled")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  refreshTokens     RefreshToken[]
+  categories        Category[]
+  currency          Currency       @relation(fields: [baseCurrency], references: [code])
+
+  @@map("users")
+}
+
+/// Refresh tokens are stored hashed (SHA-256), never in plain text.
+/// Every login starts a "family"; each refresh replaces the token inside the same family.
+/// If an old (already used) token comes back, the whole family is revoked — it was probably stolen.
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  familyId   String    @map("family_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Currency {
+  code        String @id @db.Char(3)
+  minorDigits Int    @map("minor_digits") @db.SmallInt
+  name        String
+  users       User[]
+
+  @@map("currencies")
+}
+
+enum CategoryKind {
+  expense
+  bill
+  income
+}
+
+/// userId NULL = a default category shared by everyone (stable id like "food").
+model Category {
+  id        String       @id
+  userId    String?      @map("user_id") @db.Uuid
+  name      String
+  icon      String
+  color     String
+  kind      CategoryKind
+  sortOrder Int          @default(0) @map("sort_order")
+  user      User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  billTemplates BillTemplate[]
+
+  @@index([userId])
+  @@map("categories")
+}
+
+enum BillFrequency {
+  monthly
+  bimonthly
+  quarterly
+  yearly
+}
+
+/// Egyptian bill templates the user can switch on (rent, electricity, internet...).
+model BillTemplate {
+  id         String        @id
+  name       String
+  icon       String
+  categoryId String        @map("category_id")
+  frequency  BillFrequency
+  isPrepaid  Boolean       @default(false) @map("is_prepaid")
+  providers  String[]
+  sortOrder  Int           @default(0) @map("sort_order")
+  category   Category      @relation(fields: [categoryId], references: [id])
+
+  @@map("bill_templates")
+}

@@ -5,8 +5,8 @@
 savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
 crypto opportunities, all with honest odds.
 
-> **Status: planning stage.** The product plan, the decisions behind it and Claude's working rules are
-> in place. No app code has been written yet. The first milestone, scaffolding the monorepo, comes next
+> **Status: milestone 1 (scaffold) done.** You can create an account, sign in (email + password, or
+> Google once configured) and move between the five tabs. The money features come next
 > (see [Roadmap](#roadmap)).
 
 ---
@@ -93,48 +93,81 @@ Language: **English first, RTL-ready.** Arabic will be added later without layou
 
 ## Repository layout
 
-Current:
-```
-masrofy-app/
-├─ .claude/skills/   # working rules for Claude (see below)
-├─ docs/
-│  ├─ PROJECT_PLAN.md   # full product + technical plan
-│  └─ reports/          # simple Arabic report after every task
-├─ CLAUDE.md         # instructions Claude follows in this repo
-└─ README.md
-```
-
-Planned (milestone 1):
 ```
 masrofy-app/
 ├─ apps/
-│  ├─ mobile/        # Expo app (app/ = Expo Router screens)
-│  ├─ api/           # Express API (prisma/, src/routes, src/services)
-│  └─ worker/        # data ingestion, strategies, backtests, ranker, alerts
+│  ├─ mobile/          # Expo app (src/app = Expo Router screens, src/features, src/theme…)
+│  └─ api/             # Express API (prisma/ schema + migrations + seed, src/routes, src/services)
 ├─ packages/
-│  └─ shared/        # zod schemas, types, money helpers
-├─ docker-compose.yml  # postgres + redis
-└─ docs/
+│  └─ shared/          # zod schemas, types, money helpers used by both app and API
+├─ docker-compose.yml  # PostgreSQL 16 + Redis 7 for local development
+├─ .claude/skills/     # working rules for Claude
+├─ docs/
+│  ├─ PROJECT_PLAN.md  # full product + technical plan
+│  ├─ learn/           # beginner guides in Arabic
+│  └─ reports/         # simple Arabic report after every task
+└─ CLAUDE.md
 ```
+
+The worker app (`apps/worker/`, for the opportunity engine) comes in a later milestone.
 
 ## Getting started
 
-There is nothing to run yet. Once milestone 1 is in, local setup is planned to be:
+You need **Node.js 22+**, **Docker**, and either the **Expo Go** app on your phone or an
+iOS/Android simulator. Step-by-step instructions in Arabic:
+[`docs/learn/how-to-run.md`](docs/learn/how-to-run.md).
+
+1. Install all packages (app, API and shared, in one go):
+
+   ```bash
+   npm install
+   ```
+
+2. Start PostgreSQL and Redis:
+
+   ```bash
+   npm run db:up
+   ```
+
+3. Create the API settings file, then put a long random value in `JWT_ACCESS_SECRET`:
+
+   ```bash
+   cp apps/api/.env.example apps/api/.env
+   ```
+
+4. Create the database tables and fill the reference data (currencies, categories, bill templates):
+
+   ```bash
+   npm run db:deploy --workspace @masrofy/api && npm run db:seed --workspace @masrofy/api
+   ```
+
+5. Run the API (http://localhost:4000/health should answer `ok`):
+
+   ```bash
+   npm run dev:api
+   ```
+
+6. In a second terminal, run the app (press `w` for web, `a` for Android, `i` for iOS):
+
+   ```bash
+   cp apps/mobile/.env.example apps/mobile/.env
+   ```
+
+   ```bash
+   npm run dev:mobile
+   ```
+
+Checks that must pass before every commit:
 
 ```bash
-npm install
+npm run typecheck && npm run lint && npm test
 ```
+
+The API tests need PostgreSQL running and a `masrofy_test` database. Create it once with:
 
 ```bash
-docker compose up -d
+docker compose exec postgres createdb -U masrofy masrofy_test
 ```
-
-```bash
-npm run dev
-```
-
-You will need Node.js (LTS), Docker, and the Expo Go app or an iOS/Android simulator. This
-section will be updated with exact commands when the scaffold lands.
 
 ## Roadmap
 
