@@ -153,6 +153,18 @@ npm run dev:mobile
 - اكتبه في `apps/mobile/.env`، مثلاً: `EXPO_PUBLIC_API_URL=http://192.168.1.10:4000`.
 - خلّي الموبايل والكمبيوتر على **نفس الواي فاي**.
 - قفل `npm run dev:mobile` وشغّله تاني.
+- **لو الكمبيوتر متوصّل بـ Hotspot الآيفون:** الـ IP هيبدأ بـ `172.20.10.` (مثلاً `172.20.10.2`).
+  ده كويس، لأن الاتنين كده على نفس الشبكة.
+- **اختبار سريع:** افتح Safari على الموبايل على `http://<IP>:4000/health`. لو ظهر `ok` يبقى الموبايل
+  شايف السيرفر. لو الصفحة فضلت تحمّل، افتح **Allow an app through Windows Firewall** وعلّم على
+  **Node.js**.
+
+### على الآيفون: لازم حساب Expo
+Expo Go على iOS بيرفض يفتح المشروع لو مش داخل بحساب، وبيقول
+`You need to be signed in to Expo Go and Expo CLI`. الحل مرة واحدة بس:
+1. اعمل حساب مجاني على expo.dev/signup.
+2. على الكمبيوتر شغّل `npx expo login`.
+3. في تطبيق Expo Go ادخل **Profile** واعمل **Log in** بنفس الحساب.
 
 ---
 
@@ -196,6 +208,8 @@ npm run typecheck && npm run lint && npm test
 |---|---|
 | `Invalid environment variables` | ملف `apps/api/.env` ناقص أو `JWT_ACCESS_SECRET` قصير (لازم 32 حرف على الأقل) |
 | `/health` بيقول `database: down` | Docker مش شغّال، شغّل `npm run db:up` |
+| تثبيت Docker بيقول `Virtual Machine Platform ... not enabled` | شغّل `wsl --install` في PowerShell كأدمن، واعمل Restart، وثبّت تاني واختار **WSL 2** |
+| تثبيت Docker بيقول إن Docker VMM مش مدعوم | اختار **WSL 2** بدل **Docker VMM** |
 | `port 5432 is already allocated` | فيه PostgreSQL تاني شغّال على جهازك، اقفله أو غيّر البورت |
 | التطبيق على الموبايل بيقول `Can’t reach the server` | راجع الـ IP في `apps/mobile/.env` وإن الاتنين على نفس الواي فاي |
 | زرار Google مش ظاهر | طبيعي: محتاج مفاتيح Google في `.env`، ودي هنعملها بعدين |
