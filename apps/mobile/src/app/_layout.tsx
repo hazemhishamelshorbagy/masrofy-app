@@ -37,8 +37,12 @@ export default function RootLayout() {
   if (!ready) return null;
 
   const navTheme = DefaultTheme;
+  // A solid header background: without one, iOS 26 draws a transparent "glass" header
+  // and the screen content starts underneath it.
   const withHeader = {
     headerShown: true,
+    headerStyle: { backgroundColor: colors.background },
+    headerShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal' as const,
     headerTintColor: colors.primary,
     headerTitleStyle: { fontFamily: fonts.semibold, color: colors.text },
