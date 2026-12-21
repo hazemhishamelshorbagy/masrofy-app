@@ -14,7 +14,12 @@ type Props = {
 export function Screen({ children, keyboard = false, edges = ['top', 'bottom'] }: Props) {
   const { colors } = useTheme();
   const content = (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    // "automatic": on iOS, if the native top bar covers the page (iOS 26 draws screens under it),
+    // the scroll view moves its content down below the bar. Where nothing covers it, this adds nothing.
+    <ScrollView
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   );
