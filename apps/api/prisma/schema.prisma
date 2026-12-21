@@ -22,6 +22,9 @@ model User {
   updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz
   refreshTokens     RefreshToken[]
   categories        Category[]
+  accounts          Account[]
+  transactions      Transaction[]
+  fxRates           FxRate[]
   currency          Currency       @relation(fields: [baseCurrency], references: [code])
 
   @@map("users")
@@ -31,14 +34,14 @@ model User {
 /// Every login starts a "family"; each refresh replaces the token inside the same family.
 /// If an old (already used) token comes back, the whole family is revoked — it was probably stolen.
 model RefreshToken {
-  id         String    @id @default(uuid()) @db.Uuid
-  userId     String    @map("user_id") @db.Uuid
-  familyId   String    @map("family_id") @db.Uuid
-  tokenHash  String    @unique @map("token_hash")
-  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
-  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([familyId])
@@ -46,10 +49,11 @@ model RefreshToken {
 }
 
 model Currency {
-  code        String @id @db.Char(3)
-  minorDigits Int    @map("minor_digits") @db.SmallInt
+  code        String    @id @db.Char(3)
+  minorDigits Int       @map("minor_digits") @db.SmallInt
   name        String
   users       User[]
+  accounts    Account[]
 
   @@map("currencies")
 }
@@ -62,15 +66,16 @@ enum CategoryKind {
 
 /// userId NULL = a default category shared by everyone (stable id like "food").
 model Category {
-  id        String       @id
-  userId    String?      @map("user_id") @db.Uuid
-  name      String
-  icon      String
-  color     String
-  kind      CategoryKind
-  sortOrder Int          @default(0) @map("sort_order")
-  user      User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String         @id
+  userId        String?        @map("user_id") @db.Uuid
+  name          String
+  icon          String
+  color         String
+  kind          CategoryKind
+  sortOrder     Int            @default(0) @map("sort_order")
+  user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   billTemplates BillTemplate[]
+  transactions  Transaction[]
 
   @@index([userId])
   @@map("categories")
@@ -96,4 +101,108 @@ model BillTemplate {
   category   Category      @relation(fields: [categoryId], references: [id])
 
   @@map("bill_templates")
+}
+
+// ─── Milestone 2: core money model ────────────────────────────────────────────
+
+enum AccountType {
+  bank
+  cash
+  wallet
+  card
+  crypto_exchange
+  broker
+}
+
+/// Where money lives: a bank account, cash, a mobile wallet, a credit card, Binance, a broker.
+/// The balance is NOT stored: it is opening balance + all transactions, so it can never drift.
+model Account {
+  id                  String        @id @default(uuid()) @db.Uuid
+  userId              String        @map("user_id") @db.Uuid
+  name                String
+  type                AccountType
+  provider            String?
+  currency            String        @db.Char(3)
+  /// Can be negative, e.g. a credit card that already has a debt.
+  openingBalanceMinor BigInt        @default(0) @map("opening_balance_minor")
+  isArchived          Boolean       @default(false) @map("is_archived")
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currencyRef         Currency      @relation(fields: [currency], references: [code])
+  transactions        Transaction[] @relation("fromAccount")
+  incomingTransfers   Transaction[] @relation("toAccount")
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+enum TransactionType {
+  expense
+  income
+  transfer
+  refund
+}
+
+/// Every money movement. amount_minor is always > 0; the direction comes from `type`.
+/// A transfer is ONE row: money leaves `account_id` and `to_amount_minor` arrives in `to_account_id`.
+/// A refund points at the expense it gives money back for (`refund_of_id`).
+model Transaction {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @map("user_id") @db.Uuid
+  accountId       String          @map("account_id") @db.Uuid
+  type            TransactionType
+  amountMinor     BigInt          @map("amount_minor")
+  currency        String          @db.Char(3)
+  /// 1 unit of `currency` = this many units of the user's base currency, on that day.
+  fxRateToBase    Decimal?        @map("fx_rate_to_base") @db.Decimal(22, 10)
+  /// The amount in the base currency (EGP), for totals. Null for transfers.
+  baseAmountMinor BigInt?         @map("base_amount_minor")
+  categoryId      String?         @map("category_id")
+  merchant        String?
+  note            String?
+  occurredAt      DateTime        @map("occurred_at") @db.Timestamptz
+  toAccountId     String?         @map("to_account_id") @db.Uuid
+  toAmountMinor   BigInt?         @map("to_amount_minor")
+  refundOfId      String?         @map("refund_of_id") @db.Uuid
+  source          String          @default("manual")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account         Account         @relation("fromAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  toAccount       Account?        @relation("toAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
+  category        Category?       @relation(fields: [categoryId], references: [id])
+  refundOf        Transaction?    @relation("refunds", fields: [refundOfId], references: [id], onDelete: Restrict)
+  refunds         Transaction[]   @relation("refunds")
+
+  @@index([userId, occurredAt(sort: Desc), id(sort: Desc)])
+  @@index([accountId])
+  @@index([toAccountId])
+  @@index([refundOfId])
+  @@map("transactions")
+}
+
+enum FxSource {
+  cbe
+  bank
+  provider
+  manual
+}
+
+/// Exchange rates. user_id NULL = an official rate for everyone (filled by the worker later);
+/// otherwise a rate the user typed. 1 `base` = `rate` × `quote`.
+model FxRate {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  base      String   @db.Char(3)
+  quote     String   @db.Char(3)
+  rate      Decimal  @db.Decimal(22, 10)
+  date      DateTime @db.Date
+  source    FxSource
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([base, quote, date(sort: Desc)])
+  @@index([userId])
+  @@map("fx_rates")
 }

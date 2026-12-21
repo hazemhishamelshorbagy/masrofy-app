@@ -29,6 +29,7 @@ export type ColorTokens = {
   gold: string;
   heroStart: string;
   heroEnd: string;
+  shadow: string;
 };
 
 /** The app uses the light theme only (product decision 2026-12-21: no dark mode). */
@@ -48,4 +49,5 @@ export const lightColors: ColorTokens = {
   gold: palette.gold,
   heroStart: palette.brandDark,
   heroEnd: palette.brandDeep,
+  shadow: palette.black,
 };

@@ -1,0 +1,50 @@
+import type { CurrencyCode, Transaction } from '@masrofy/shared';
+import { DEFAULT_CURRENCY } from '@masrofy/shared';
+import { router } from 'expo-router';
+import { ActivityIndicator } from 'react-native';
+
+import { EmptyState } from '@/components/empty-state';
+import { Button } from '@/components/button';
+import { useAccounts } from '@/features/accounts/api';
+import { useCategories } from '@/features/reference/api';
+import { useTranslation } from '@/i18n';
+import { useAuthStore } from '@/store/auth-store';
+
+import { useSaveTransaction } from './api';
+import { TransactionForm } from './transaction-form';
+import { useMoneyErrorMessage } from './use-money-error';
+
+type Props = { existing?: Transaction; refundOf?: Transaction };
+
+/** Loads what the form needs (accounts, categories) and saves. Used by add, edit and refund. */
+export function TransactionEditor({ existing, refundOf }: Props) {
+  const { t } = useTranslation();
+  const accounts = useAccounts();
+  const categories = useCategories();
+  const save = useSaveTransaction(existing?.id);
+  const errorMessage = useMoneyErrorMessage();
+  const baseCurrency = (useAuthStore((s) => s.user?.baseCurrency) ?? DEFAULT_CURRENCY) as CurrencyCode;
+
+  if (!accounts.data || !categories.data) return <ActivityIndicator />;
+  if (accounts.data.length === 0) {
+    return (
+      <>
+        <EmptyState icon="wallet-outline" title={t('transactions.errors.noAccounts')} message={t('accounts.empty')} />
+        <Button label={t('accounts.add')} onPress={() => router.replace('/accounts/new')} />
+      </>
+    );
+  }
+
+  return (
+    <TransactionForm
+      accounts={accounts.data}
+      categories={categories.data}
+      baseCurrency={baseCurrency}
+      existing={existing}
+      refundOf={refundOf}
+      saving={save.isPending}
+      error={errorMessage(save.error)}
+      onSubmit={(input) => save.mutate(input, { onSuccess: () => router.back() })}
+    />
+  );
+}

@@ -1,0 +1,174 @@
+import type { Account, CurrencyCode, Transaction, TransactionInput } from '@masrofy/shared';
+import { minorDigits } from '@masrofy/shared';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import { ChipSelect } from '@/components/chip-select';
+import { TextField } from '@/components/text-field';
+import type { Category } from '@/features/reference/api';
+import { useTranslation } from '@/i18n';
+import { localDayIso, minorToInput, nowIso, shortDate } from '@/lib/format';
+import { spacing } from '@/theme';
+
+import { buildTransactionInput, type DraftErrors, type DraftValues, type Kind } from './build-input';
+
+type Props = {
+  accounts: Account[];
+  categories: Category[];
+  baseCurrency: CurrencyCode;
+  existing?: Transaction;
+  refundOf?: Transaction;
+  saving: boolean;
+  error?: string;
+  onSubmit: (input: TransactionInput) => void;
+};
+
+function initialValues(today: string, existing?: Transaction, refundOf?: Transaction, accounts: Account[] = []): DraftValues {
+  const digits = existing ? minorDigits(existing.currency as CurrencyCode) : 2;
+  return {
+    kind: refundOf ? 'refund' : (existing?.type ?? 'expense'),
+    amount: existing ? minorToInput(existing.amountMinor, digits) : '',
+    accountId: existing?.accountId ?? (refundOf ? refundOf.accountId : accounts[0]?.id),
+    toAccountId: existing?.toAccountId ?? undefined,
+    toAmount: existing?.toAmountMinor && existing.toCurrency
+      ? minorToInput(existing.toAmountMinor, minorDigits(existing.toCurrency as CurrencyCode))
+      : '',
+    categoryId: existing?.categoryId ?? undefined,
+    merchant: existing?.merchant ?? '',
+    note: existing?.note ?? '',
+    rate: existing?.fxRateToBase && existing.fxRateToBase !== '1' ? existing.fxRateToBase : '',
+    occurredAt: existing?.occurredAt ?? today,
+  };
+}
+
+export function TransactionForm({ accounts, categories, baseCurrency, existing, refundOf, saving, error, onSubmit }: Props) {
+  const { t } = useTranslation();
+  // Fixed once when the form opens, so the "Today" chip stays selected.
+  const [today] = useState(() => nowIso());
+  const [yesterday] = useState(() => localDayIso(1));
+  const [v, setV] = useState<DraftValues>(() => initialValues(today, existing, refundOf, accounts));
+  const [errors, setErrors] = useState<DraftErrors>({});
+  // Editing a field clears its error message right away.
+  const set = <K extends keyof DraftValues>(key: K, value: DraftValues[K]) => {
+    setV((old) => ({ ...old, [key]: value }));
+    setErrors((old) => (key in old ? { ...old, [key]: undefined } : old));
+  };
+
+  const isRefund = v.kind === 'refund';
+  const refundOfId = refundOf?.id ?? existing?.refundOfId ?? undefined;
+  const refundCurrency = refundOf?.currency ?? (existing?.type === 'refund' ? existing.currency : undefined);
+  const usable = refundCurrency ? accounts.filter((a) => a.currency === refundCurrency) : accounts;
+  const account = accounts.find((a) => a.id === v.accountId);
+  const toAccount = accounts.find((a) => a.id === v.toAccountId);
+  const accountOptions = usable.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency}` }));
+  const wantedKinds = v.kind === 'income' ? ['income'] : ['expense', 'bill'];
+  const categoryOptions = categories.filter((c) => wantedKinds.includes(c.kind)).map((c) => ({ value: c.id, label: c.name }));
+  const days = [
+    { value: today, label: t('common.today') },
+    { value: yesterday, label: t('common.yesterday') },
+    ...(existing ? [{ value: existing.occurredAt, label: shortDate(existing.occurredAt) }] : []),
+  ];
+  const err = (key: keyof DraftErrors) => (errors[key] ? t(errors[key]) : undefined);
+
+  const submit = () => {
+    const result = buildTransactionInput(v, {
+      accountCurrency: account?.currency as CurrencyCode | undefined,
+      toAccountCurrency: toAccount?.currency as CurrencyCode | undefined,
+      baseCurrency,
+      refundOfId,
+    });
+    setErrors(result.errors ?? {});
+    if (result.input) onSubmit(result.input);
+  };
+
+  return (
+    <View style={styles.form}>
+      {isRefund ? (
+        <AppText color="textMuted">
+          {refundOf
+            ? t('transactions.refundOf', { what: refundOf.merchant ?? shortDate(refundOf.occurredAt) })
+            : t('transactions.types.refund')}
+        </AppText>
+      ) : (
+        <ChipSelect<Kind>
+          options={(['expense', 'income', 'transfer'] as const).map((k) => ({ value: k, label: t(`transactions.types.${k}`) }))}
+          value={v.kind}
+          onChange={(k) => set('kind', k)}
+        />
+      )}
+      <TextField
+        label={account ? `${t('transactions.amount')} (${account.currency})` : t('transactions.amount')}
+        value={v.amount}
+        onChangeText={(x) => set('amount', x)}
+        keyboardType="decimal-pad"
+        placeholder="0"
+        error={err('amount')}
+      />
+      <ChipSelect
+        label={v.kind === 'transfer' ? t('transactions.fromAccount') : t('transactions.account')}
+        options={accountOptions}
+        value={v.accountId}
+        onChange={(id) => set('accountId', id)}
+        error={err('accountId')}
+      />
+      {v.kind === 'transfer' ? (
+        <>
+          <ChipSelect
+            label={t('transactions.toAccount')}
+            options={accountOptions.filter((o) => o.value !== v.accountId)}
+            value={v.toAccountId}
+            onChange={(id) => set('toAccountId', id)}
+            error={err('toAccountId')}
+          />
+          {toAccount && account && toAccount.currency !== account.currency ? (
+            <TextField
+              label={t('transactions.toAmount', { currency: toAccount.currency })}
+              value={v.toAmount}
+              onChangeText={(x) => set('toAmount', x)}
+              keyboardType="decimal-pad"
+              error={err('toAmount')}
+            />
+          ) : null}
+        </>
+      ) : null}
+      {v.kind === 'expense' || v.kind === 'income' ? (
+        <>
+          <ChipSelect
+            label={t('transactions.category')}
+            options={categoryOptions}
+            value={v.categoryId}
+            onChange={(id) => set('categoryId', id)}
+            error={err('categoryId')}
+          />
+          {account && account.currency !== baseCurrency ? (
+            <TextField
+              label={t('transactions.fxRate', { from: account.currency, to: baseCurrency })}
+              hint={t('transactions.fxRateHint')}
+              value={v.rate}
+              onChangeText={(x) => set('rate', x)}
+              keyboardType="decimal-pad"
+              error={err('rate')}
+            />
+          ) : null}
+          <TextField
+            label={t('common.optional', { label: t('transactions.merchant') })}
+            value={v.merchant}
+            onChangeText={(x) => set('merchant', x)}
+          />
+        </>
+      ) : null}
+      <ChipSelect label={t('transactions.date')} options={days} value={v.occurredAt} onChange={(d) => set('occurredAt', d)} />
+      <TextField label={t('common.optional', { label: t('transactions.note') })} value={v.note} onChangeText={(x) => set('note', x)} />
+      {error ? (
+        <AppText color="danger" accessibilityRole="alert">
+          {error}
+        </AppText>
+      ) : null}
+      <Button label={t('common.save')} loading={saving} onPress={submit} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ form: { gap: spacing(4) } });

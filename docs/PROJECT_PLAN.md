@@ -159,17 +159,21 @@ users             id, email, password_hash NULL, google_sub NULL, name, base_cur
                   faith_layer_enabled, created_at
 refresh_tokens    id, user_id, token_hash, expires_at, revoked_at
 currencies        code, minor_digits, name
-fx_rates          date, base, quote, rate, source ('cbe'|'bank'|'provider')
+fx_rates          user_id NULL (NULL = official), date, base, quote, rate (exact decimal),
+                  source ('cbe'|'bank'|'provider'|'manual')
 accounts          id, user_id, name, type ('bank'|'cash'|'wallet'|'card'|'crypto_exchange'|'broker'),
-                  provider, currency, balance_minor
+                  provider, currency, opening_balance_minor (can be < 0 for card debt), is_archived
+                  -- balance is computed: opening + income + refunds − expenses ± transfers
 income_sources    id, user_id, name, type ('salary'|'freelance'|'rent'|'remittance'|'other'),
                   amount_minor, currency, frequency, pay_day NULL, is_variable
 categories        id, user_id NULL (NULL = default), name, icon, kind ('expense'|'bill'|'income')
 bills             id, user_id, name, provider, amount_minor, frequency ('monthly'|'bimonthly'|
                   'quarterly'|'yearly'), due_day, category_id, is_prepaid, is_active
-transactions      id, user_id, account_id, amount_minor, currency, fx_rate_to_base,
-                  type ('expense'|'income'|'transfer'|'refund'|'bill'|'goal_transfer'|'investment'),
-                  category_id, merchant, note, occurred_at, linked_transaction_id NULL,
+transactions      id, user_id, account_id, amount_minor (> 0), currency, fx_rate_to_base,
+                  base_amount_minor, type ('expense'|'income'|'transfer'|'refund'; later 'bill'|
+                  'goal_transfer'|'investment'), category_id, merchant, note, occurred_at,
+                  to_account_id + to_amount_minor (transfers: ONE row, can cross currencies),
+                  refund_of_id (refund → the expense it returns money for),
                   source ('manual'|'sms'|'import')
 budgets           id, user_id, period_start, total_limit_minor NULL, notify_80, notify_exceed
 budget_category_limits  budget_id, category_id, limit_minor
@@ -196,12 +200,12 @@ Indexes: `transactions(user_id, occurred_at DESC)`, `fx_rates(base, quote, date)
 ```
 POST /auth/register | /auth/login | /auth/google | /auth/refresh | /auth/logout
 GET  /me   PATCH /me
-CRUD /accounts           GET /net-worth
+CRUD /accounts           GET /net-worth          GET|POST /fx-rates
 CRUD /income-sources
 CRUD /bills              GET /bills/templates        # Egyptian templates
 CRUD /debts              CRUD /gameyas               CRUD /sinking-funds
 GET  /dashboard          # safe-to-spend, budget %, zakat summary, top chances, recent txns
-CRUD /transactions       ?from&to&account&category&cursor
+CRUD /transactions       ?from&to&accountId&categoryId&type&cursor   (PUT replaces)
 GET  /analytics/spending?month=2026-12
 GET  /budgets/current    PUT /budgets/current
 CRUD /goals              POST /goals/:id/contributions
@@ -550,7 +554,7 @@ apps/worker/
 1. ✅ **Scaffold** (done 2026-12-20): monorepo, Docker (Postgres + Redis), Prisma schema + seed (currencies, Egyptian
    categories and bill templates), Express skeleton (health, email + Google auth), Expo shell with
    theme, navigation and RTL-safe layout.
-2. **Core money model:** accounts (bank, cash, wallet, Binance, broker), multi-currency
+2. ✅ **Core money model** (done 2026-12-21): accounts (bank, cash, wallet, Binance, broker), multi-currency
    transactions, transfers, refunds, FX rates.
 3. **Onboarding + dashboard:** incomes (fixed/irregular/foreign), bills, installments, gam'eya,
    emergency fund, first goal; safe-to-spend with all edge cases unit-tested.
