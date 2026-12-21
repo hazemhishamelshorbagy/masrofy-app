@@ -4,3 +4,6 @@ export * from './fx';
 export * from './auth';
 export * from './accounts';
 export * from './transactions';
+export * from './dates';
+export * from './plan';
+export * from './safe-to-spend';

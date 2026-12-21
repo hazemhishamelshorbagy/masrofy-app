@@ -74,9 +74,23 @@ monthly_allowance   = Σ expected income this cycle
 spent_this_cycle    = Σ variable expenses since cycle start (not bills, transfers, goal moves)
 remaining           = monthly_allowance − spent_this_cycle
 days_left           = days until next pay day, including today (≥ 1)
-safe_to_spend_today = max(0, remaining / days_left)
+daily               = max(0, (allowance − spent before today) / days_left)
+safe_to_spend_today = max(0, daily − spent today)          # the big number on Home
 ```
-Example: allowance 9,000 EGP, 15 days left → 600 EGP/day.
+Example: allowance 9,000 EGP, 15 days left → 600 EGP/day. Spend 200 today → 400 left today,
+and tomorrow's daily amount is spread again from what remains.
+
+Built in milestone 3 as a pure function (`packages/shared/src/safe-to-spend.ts`, unit-tested):
+- Main pay day = the biggest fixed income. Bills paid less often than monthly are reserved as
+  amount ÷ months (a yearly 12,000 bill reserves 1,000 a cycle).
+- Spending = expenses in `expense` categories minus their refunds; bills, installments and
+  transfers are not counted (already reserved). Dates are Cairo dates.
+- First cycle after onboarding starts from the bank + cash + wallet balance at that moment and
+  reserves only bills/installments whose due day is still ahead; goals start next cycle.
+- Irregular income: the user's careful estimate until 3 months of history exist, then the lowest
+  of the last 3 months — or more, if more already arrived this month.
+- No income at all → runway mode: spread the money you have until month end, and show how many
+  days it lasts at the last 90 days' average spending.
 
 - Cycle = pay day → next pay day for salaried users; calendar month for irregular income.
 - If safe-to-spend falls below a floor the user sets (e.g. 150 EGP/day), goal auto-saves pause
@@ -156,7 +170,8 @@ masrofy-app/
 
 ```
 users             id, email, password_hash NULL, google_sub NULL, name, base_currency ('EGP'),
-                  faith_layer_enabled, created_at
+                  faith_layer_enabled, onboarded_at NULL, starting_balance_minor NULL,
+                  safe_to_spend_floor_minor NULL, created_at
 refresh_tokens    id, user_id, token_hash, expires_at, revoked_at
 currencies        code, minor_digits, name
 fx_rates          user_id NULL (NULL = official), date, base, quote, rate (exact decimal),
@@ -164,11 +179,13 @@ fx_rates          user_id NULL (NULL = official), date, base, quote, rate (exact
 accounts          id, user_id, name, type ('bank'|'cash'|'wallet'|'card'|'crypto_exchange'|'broker'),
                   provider, currency, opening_balance_minor (can be < 0 for card debt), is_archived
                   -- balance is computed: opening + income + refunds − expenses ± transfers
-income_sources    id, user_id, name, type ('salary'|'freelance'|'rent'|'remittance'|'other'),
-                  amount_minor, currency, frequency, pay_day NULL, is_variable
+income_sources    id, user_id, name, type ('salary'|'freelance'|'rent'|'remittance'|'pension'|'other'),
+                  amount_minor (per month), currency, pay_day NULL (NULL = no fixed day),
+                  is_variable, paid_early_on_weekend
 categories        id, user_id NULL (NULL = default), name, icon, kind ('expense'|'bill'|'income')
-bills             id, user_id, name, provider, amount_minor, frequency ('monthly'|'bimonthly'|
-                  'quarterly'|'yearly'), due_day, category_id, is_prepaid, is_active
+bills             id, user_id, template_id NULL, name, provider, amount_minor (one payment),
+                  frequency ('monthly'|'bimonthly'|'quarterly'|'yearly'), due_day, category_id,
+                  is_prepaid, is_active
 transactions      id, user_id, account_id, amount_minor (> 0), currency, fx_rate_to_base,
                   base_amount_minor, type ('expense'|'income'|'transfer'|'refund'; later 'bill'|
                   'goal_transfer'|'investment'), category_id, merchant, note, occurred_at,
@@ -178,13 +195,13 @@ transactions      id, user_id, account_id, amount_minor (> 0), currency, fx_rate
 budgets           id, user_id, period_start, total_limit_minor NULL, notify_80, notify_exceed
 budget_category_limits  budget_id, category_id, limit_minor
 goals             id, user_id, type ('car'|'wedding'|'travel'|'hajj_umrah'|'home'|'education'|
-                  'emergency'|'other'), name, target_minor, currency, target_date,
-                  auto_save_minor NULL, is_active
+                  'emergency'|'other'), name, target_minor, target_date NULL,
+                  auto_save_minor NULL, is_active      -- emergency fund = a goal of type 'emergency'
 goal_contributions id, goal_id, amount_minor, occurred_at, source ('auto'|'manual')
 debts             id, user_id, name, lender, kind ('loan'|'installment'|'bnpl'|'credit_card'|
-                  'personal'), principal_minor, remaining_minor, instalment_minor, due_day, end_date
-gameyas           id, user_id, name, members_count, monthly_minor, start_month,
-                  my_turn_month, status
+                  'personal'), remaining_minor, instalment_minor, due_day, end_date NULL
+gameyas           id, user_id, name, members_count, monthly_minor, start_month ('YYYY-MM'),
+                  my_turn_month ('YYYY-MM')
 sinking_funds     id, user_id, name, yearly_minor, due_date
 zakat_profiles    user_id, nisab_karat, hawl_start_date, method_settings JSONB
 zakat_assets      id, user_id, kind, label, value_minor, currency
@@ -199,19 +216,20 @@ Indexes: `transactions(user_id, occurred_at DESC)`, `fx_rates(base, quote, date)
 
 ```
 POST /auth/register | /auth/login | /auth/google | /auth/refresh | /auth/logout
-GET  /me   PATCH /me
+GET  /me   PATCH /me     # PATCH: name, safeToSpendFloorMinor
 CRUD /accounts           GET /net-worth          GET|POST /fx-rates
-CRUD /income-sources
-CRUD /bills              GET /bills/templates        # Egyptian templates
+GET  /plan               # incomes, bills, debts, gameyas, goals at once
+CRUD /income-sources     # plan parts: GET / · POST / · PUT /:id (replace) · DELETE /:id
+CRUD /bills              GET /reference/bill-templates   # Egyptian templates
 CRUD /debts              CRUD /gameyas               CRUD /sinking-funds
-GET  /dashboard          # safe-to-spend, budget %, zakat summary, top chances, recent txns
+GET  /dashboard          # safe-to-spend (+ later: budget %, zakat summary, top chances)
 CRUD /transactions       ?from&to&accountId&categoryId&type&cursor   (PUT replaces)
 GET  /analytics/spending?month=2026-12
 GET  /budgets/current    PUT /budgets/current
 CRUD /goals              POST /goals/:id/contributions
 GET  /zakat  PUT /zakat/profile  CRUD /zakat/assets  POST /zakat/calculate  POST /zakat/payments
 CRUD /donations
-POST /onboarding/complete
+POST /onboarding/complete   # { cashBalanceMinor? } → creates "Cash" if no accounts; sets onboarded_at
 (+ opportunity-engine endpoints, section 11.12)
 ```
 
@@ -556,7 +574,7 @@ apps/worker/
    theme, navigation and RTL-safe layout.
 2. ✅ **Core money model** (done 2026-12-21): accounts (bank, cash, wallet, Binance, broker), multi-currency
    transactions, transfers, refunds, FX rates.
-3. **Onboarding + dashboard:** incomes (fixed/irregular/foreign), bills, installments, gam'eya,
+3. ✅ **Onboarding + dashboard** (done 2026-12-21): incomes (fixed/irregular/foreign), bills, installments, gam'eya,
    emergency fund, first goal; safe-to-spend with all edge cases unit-tested.
 4. **Transactions, analytics, budgets, subscriptions.**
 5. **Goals, sinking funds, debt payoff, inflation view.**

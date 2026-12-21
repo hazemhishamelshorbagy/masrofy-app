@@ -22,6 +22,7 @@ export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
   const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
   const status = useAuthStore((s) => s.status);
+  const onboarded = useAuthStore((s) => Boolean(s.user?.onboardedAt));
   const { colors } = useTheme();
   const { t } = useTranslation();
 
@@ -53,14 +54,22 @@ export default function RootLayout() {
         value={{ ...navTheme, colors: { ...navTheme.colors, primary: colors.primary, background: colors.background } }}>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false }}>
-          {/* Signed in → the tabs. Signed out → only the sign-in / sign-up screens. */}
-          <Stack.Protected guard={status === 'signedIn'}>
+          {/* Signed in and set up → the tabs. Signed in, new → onboarding first. Signed out → sign-in / sign-up. */}
+          <Stack.Protected guard={status === 'signedIn' && onboarded}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="plan/index" options={{ ...withHeader, title: t('plan.title') }} />
             <Stack.Screen name="accounts/index" options={{ ...withHeader, title: t('accounts.title') }} />
             <Stack.Screen name="accounts/new" options={{ ...withHeader, title: t('accounts.add') }} />
             <Stack.Screen name="accounts/[id]" options={{ ...withHeader, title: t('accounts.edit') }} />
             <Stack.Screen name="transactions/new" options={{ ...withHeader, title: t('transactions.add') }} />
             <Stack.Screen name="transactions/[id]" options={{ ...withHeader, title: t('transactions.edit') }} />
+          </Stack.Protected>
+          <Stack.Protected guard={status === 'signedIn' && !onboarded}>
+            <Stack.Screen name="onboarding/index" />
+          </Stack.Protected>
+          {/* Plan forms are used both in onboarding and later from "My monthly plan". */}
+          <Stack.Protected guard={status === 'signedIn'}>
+            <Stack.Screen name="plan/[kind]/[id]" options={{ ...withHeader, title: '' }} />
           </Stack.Protected>
           <Stack.Protected guard={status !== 'signedIn'}>
             <Stack.Screen name="(auth)" />

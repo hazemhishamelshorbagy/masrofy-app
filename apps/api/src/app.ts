@@ -9,14 +9,18 @@ import { errorHandler, notFound } from './middleware/error-handler';
 import { requireAuth } from './middleware/require-auth';
 import { accountsRouter, netWorthRouter } from './routes/accounts';
 import { authRouter } from './routes/auth';
+import { dashboardRouter, onboardingRouter } from './routes/dashboard';
 import { fxRatesRouter } from './routes/fx-rates';
 import { healthRouter } from './routes/health';
 import { meRouter } from './routes/me';
+import { planRouter, planRouters } from './routes/plan';
 import { referenceRouter } from './routes/reference';
 import { transactionsRouter } from './routes/transactions';
 import { createAccountService } from './services/account-service';
 import { createAuthService } from './services/auth-service';
+import { type Clock, createDashboardService } from './services/dashboard-service';
 import { createFxService } from './services/fx-service';
+import { createPlanService } from './services/plan-service';
 import { createTransactionService } from './services/transaction-service';
 
 type AppDeps = {
@@ -24,10 +28,12 @@ type AppDeps = {
   prisma: PrismaClient;
   /** Tests pass a fake; otherwise built from GOOGLE_CLIENT_IDS. */
   googleVerifier?: GoogleVerifier | null;
+  /** "Now". Tests pass a fixed date so "safe to spend today" is predictable. */
+  clock?: Clock;
 };
 
 /** Builds the Express app without starting it, so tests can call it directly. */
-export function createApp({ env, prisma, googleVerifier }: AppDeps): Express {
+export function createApp({ env, prisma, googleVerifier, clock = () => new Date() }: AppDeps): Express {
   const app = express();
   const verifier = googleVerifier === undefined ? createGoogleVerifier(env.GOOGLE_CLIENT_IDS) : googleVerifier;
   const auth = createAuthService({ prisma, env, googleVerifier: verifier });
@@ -35,6 +41,9 @@ export function createApp({ env, prisma, googleVerifier }: AppDeps): Express {
   const fx = createFxService(prisma);
   const accounts = createAccountService(prisma, fx);
   const transactions = createTransactionService(prisma, accounts);
+  const plan = createPlanService(prisma);
+  const dashboard = createDashboardService({ prisma, accounts, fx, plan, clock });
+  const planRoutes = planRouters(plan);
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -50,6 +59,14 @@ export function createApp({ env, prisma, googleVerifier }: AppDeps): Express {
   app.use('/net-worth', authenticated, netWorthRouter(accounts));
   app.use('/transactions', authenticated, transactionsRouter(transactions));
   app.use('/fx-rates', authenticated, fxRatesRouter(fx));
+  app.use('/plan', authenticated, planRouter(plan));
+  app.use('/income-sources', authenticated, planRoutes.incomes);
+  app.use('/bills', authenticated, planRoutes.bills);
+  app.use('/debts', authenticated, planRoutes.debts);
+  app.use('/gameyas', authenticated, planRoutes.gameyas);
+  app.use('/goals', authenticated, planRoutes.goals);
+  app.use('/dashboard', authenticated, dashboardRouter(dashboard));
+  app.use('/onboarding', authenticated, onboardingRouter(dashboard));
 
   app.use(notFound);
   app.use(errorHandler);
