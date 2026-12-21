@@ -237,6 +237,7 @@ Navigation: bottom tabs **Home · Spending · Chances · Goals · More**, floati
 - **Colors:** primary-500 red `#D42638` · ink-900 `#222222` · 8-step ink scale · green
   `#16A34A`, orange `#D97706`, red `#DC2626`, blue `#2563EB`, gold `#C9A24A` · surfaces white →
   `#F5F4F2` → `#EBEAE8`. Hero cards: red gradient `#8E1F2E → #5A1520`.
+- **Theme:** light only, no dark mode (user decision, 2026-12-21). The app stays light even when the phone is set to dark mode.
 - **Spacing:** 4px base. **Radius:** 12 buttons, 16 cards, full for chips.
 - Hex values are eyeballed from the PDF; replace with Figma values if available.
 

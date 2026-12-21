@@ -33,7 +33,7 @@ packages/shared/                 # zod schemas, types, money helpers shared with
 
 ## Styling
 - Use `StyleSheet.create` (or the chosen styling library, once added) with tokens from `src/theme`; no raw hex colors or magic numbers in components.
-- Support light and dark mode via the theme, not per-component checks.
+- **Light theme only** (user decision, 2026-12-21): no dark mode. Get colors from `useTheme()`, never per-component checks of the color scheme.
 - **RTL-ready**: Arabic is planned. Use `start`/`end` (`marginStart`, `paddingEnd`, `textAlign: 'auto'`) instead of `left`/`right`. Mirror directional icons (arrows, chevrons) in RTL.
 - Touch targets at least 44×44; every pressable gets `accessibilityRole` and `accessibilityLabel`.
 

@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/poppins';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -22,7 +22,7 @@ export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
   const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
   const status = useAuthStore((s) => s.status);
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
 
   useEffect(() => {
     void restoreSession();
@@ -35,12 +35,12 @@ export default function RootLayout() {
 
   if (!ready) return null;
 
-  const navTheme = isDark ? DarkTheme : DefaultTheme;
+  const navTheme = DefaultTheme;
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider
         value={{ ...navTheme, colors: { ...navTheme.colors, primary: colors.primary, background: colors.background } }}>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false }}>
           {/* Signed in → the tabs. Signed out → only the sign-in / sign-up screens. */}
           <Stack.Protected guard={status === 'signedIn'}>
