@@ -7,12 +7,21 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
 import { TextField } from '@/components/text-field';
+import { parseDateInput } from '@/features/plan/parse';
 import type { Category } from '@/features/reference/api';
 import { useTranslation } from '@/i18n';
 import { localDayIso, minorToInput, nowIso, shortDate } from '@/lib/format';
 import { spacing } from '@/theme';
 
+import { matchMerchants, useMerchants } from './api';
 import { buildTransactionInput, type DraftErrors, type DraftValues, type Kind } from './build-input';
+
+const OTHER_DAY = 'other';
+
+/** "2026-12-05" typed by the user → noon that day with the phone's offset (noon avoids time-zone edges). */
+export function otherDayIso(date: string, now: string): string {
+  return `${date}T12:00:00${now.slice(19)}`;
+}
 
 type Props = {
   accounts: Account[];
@@ -50,6 +59,9 @@ export function TransactionForm({ accounts, categories, baseCurrency, existing, 
   const [yesterday] = useState(() => localDayIso(1));
   const [v, setV] = useState<DraftValues>(() => initialValues(today, existing, refundOf, accounts));
   const [errors, setErrors] = useState<DraftErrors>({});
+  const [otherDay, setOtherDay] = useState<string | null>(null);
+  const [otherDayError, setOtherDayError] = useState(false);
+  const { data: merchants = [] } = useMerchants();
   // Editing a field clears its error message right away.
   const set = <K extends keyof DraftValues>(key: K, value: DraftValues[K]) => {
     setV((old) => ({ ...old, [key]: value }));
@@ -71,9 +83,19 @@ export function TransactionForm({ accounts, categories, baseCurrency, existing, 
     ...(existing ? [{ value: existing.occurredAt, label: shortDate(existing.occurredAt) }] : []),
   ];
   const err = (key: keyof DraftErrors) => (errors[key] ? t(errors[key]) : undefined);
+  const suggestions = v.kind === 'expense' ? matchMerchants(merchants, v.merchant) : [];
 
   const submit = () => {
-    const result = buildTransactionInput(v, {
+    let occurredAt = v.occurredAt;
+    if (otherDay !== null) {
+      const date = parseDateInput(otherDay);
+      // A day in the future is almost always a typo.
+      const valid = date !== null && date <= today.slice(0, 10);
+      setOtherDayError(!valid);
+      if (!valid) return;
+      occurredAt = otherDayIso(date, today);
+    }
+    const result = buildTransactionInput({ ...v, occurredAt }, {
       accountCurrency: account?.currency as CurrencyCode | undefined,
       toAccountCurrency: toAccount?.currency as CurrencyCode | undefined,
       baseCurrency,
@@ -157,9 +179,46 @@ export function TransactionForm({ accounts, categories, baseCurrency, existing, 
             value={v.merchant}
             onChangeText={(x) => set('merchant', x)}
           />
+          {suggestions.length ? (
+            <ChipSelect
+              label={t('transactions.usedBefore')}
+              options={suggestions.map((m) => ({ value: m.merchant, label: m.merchant }))}
+              value={undefined}
+              onChange={(name) => {
+                set('merchant', name);
+                const known = suggestions.find((m) => m.merchant === name)?.categoryId;
+                if (known && categoryOptions.some((c) => c.value === known)) set('categoryId', known);
+              }}
+            />
+          ) : null}
         </>
       ) : null}
-      <ChipSelect label={t('transactions.date')} options={days} value={v.occurredAt} onChange={(d) => set('occurredAt', d)} />
+      <ChipSelect
+        label={t('transactions.date')}
+        options={[...days, { value: OTHER_DAY, label: t('transactions.otherDay') }]}
+        value={otherDay !== null ? OTHER_DAY : v.occurredAt}
+        onChange={(d) => {
+          if (d === OTHER_DAY) {
+            setOtherDay((old) => old ?? today.slice(0, 10));
+          } else {
+            setOtherDay(null);
+            set('occurredAt', d);
+          }
+        }}
+      />
+      {otherDay !== null ? (
+        <TextField
+          label={t('transactions.otherDayLabel')}
+          value={otherDay}
+          onChangeText={(x) => {
+            setOtherDay(x);
+            setOtherDayError(false);
+          }}
+          placeholder="2026-12-05"
+          keyboardType="numbers-and-punctuation"
+          error={otherDayError ? t('transactions.errors.date') : undefined}
+        />
+      ) : null}
       <TextField label={t('common.optional', { label: t('transactions.note') })} value={v.note} onChangeText={(x) => set('note', x)} />
       {error ? (
         <AppText color="danger" accessibilityRole="alert">

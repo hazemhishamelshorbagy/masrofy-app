@@ -12,6 +12,7 @@ const bill = (amountMinor: number, frequency: Plan['bills'][number]['frequency']
   amountMinor,
   frequency,
   dueDay: 1,
+  dueMonth: null,
   isPrepaid: false,
   isActive,
 });

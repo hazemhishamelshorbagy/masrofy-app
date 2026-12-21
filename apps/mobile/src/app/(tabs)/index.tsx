@@ -5,11 +5,13 @@ import { AppText } from '@/components/app-text';
 import { Fab } from '@/components/fab';
 import { Screen } from '@/components/screen';
 import { NetWorthCard } from '@/features/accounts/net-worth-card';
+import { BudgetNotice } from '@/features/budgets/budget-notice';
 import { useDashboard } from '@/features/dashboard/api';
 import { BreakdownCard } from '@/features/dashboard/breakdown-card';
 import { DashboardNotices } from '@/features/dashboard/notices';
 import { RecentTransactions } from '@/features/dashboard/recent-transactions';
 import { SafeToSpendCard } from '@/features/dashboard/safe-to-spend-card';
+import { UpcomingBills } from '@/features/dashboard/upcoming-bills';
 import { useTranslation } from '@/i18n';
 import { useAuthStore } from '@/store/auth-store';
 
@@ -26,6 +28,8 @@ export default function HomeScreen() {
         </AppText>
         <SafeToSpendCard dashboard={dashboard} />
         {dashboard ? <DashboardNotices dashboard={dashboard} /> : null}
+        <BudgetNotice />
+        {dashboard ? <UpcomingBills currency={dashboard.baseCurrency} /> : null}
         {dashboard && !dashboard.planEmpty ? <BreakdownCard dashboard={dashboard} /> : null}
         <RecentTransactions />
         <NetWorthCard linkToAccounts />

@@ -10,18 +10,15 @@ import {
 
 import { toNumberOrNull } from '../lib/money';
 import type { PrismaClient } from '../lib/prisma';
+import { APP_TIME_ZONE, type Clock } from '../lib/time';
 import type { AccountService } from './account-service';
 import type { FxService } from './fx-service';
 import type { PlanService } from './plan-service';
 
-/** Masrofy is Egypt-only: "today" is today in Cairo. */
-export const APP_TIME_ZONE = 'Africa/Cairo';
 /** Enough history for the irregular-income baseline (3 full months) and the runway average. */
 const HISTORY_DAYS = 130;
 /** Money you can spend from. Cards (debt), Binance and brokers are not counted. */
 const SPENDABLE = new Set(['bank', 'cash', 'wallet']);
-
-export type Clock = () => Date;
 
 export function createDashboardService(deps: {
   prisma: PrismaClient;

@@ -67,6 +67,10 @@ export const transactionQuerySchema = z.object({
   type: z.enum(TRANSACTION_TYPES).optional(),
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),
+  /** A calendar month in Egypt, "2026-12". */
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  /** Search in merchant and note. */
+  q: z.string().trim().min(1).max(60).optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(30),
 });
@@ -93,6 +97,9 @@ export type Transaction = {
 };
 
 export type TransactionPage = { items: Transaction[]; nextCursor: string | null };
+
+/** A merchant you used before, with the category you used last time ("Seoudi" → food). */
+export type MerchantSuggestion = { merchant: string; categoryId: string | null };
 
 export const fxRateInputSchema = z.object({
   base: z.enum(CURRENCY_CODES as [string, ...string[]]),

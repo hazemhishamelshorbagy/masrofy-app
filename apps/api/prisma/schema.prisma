@@ -36,6 +36,7 @@ model User {
   debts                 Debt[]
   gameyas               Gameya[]
   goals                 Goal[]
+  budgets               Budget[]
   currency              Currency       @relation(fields: [baseCurrency], references: [code])
 
   @@map("users")
@@ -89,6 +90,7 @@ model Category {
   billTemplates BillTemplate[]
   transactions  Transaction[]
   bills         Bill[]
+  budgetLimits  BudgetCategoryLimit[]
 
   @@index([userId])
   @@map("categories")
@@ -262,6 +264,8 @@ model Bill {
   amountMinor BigInt        @map("amount_minor")
   frequency   BillFrequency
   dueDay      Int           @map("due_day") @db.SmallInt
+  /// Bills not paid every month: one month (1–12) when it is due. Null for monthly bills.
+  dueMonth    Int?          @map("due_month") @db.SmallInt
   isPrepaid   Boolean       @default(false) @map("is_prepaid")
   isActive    Boolean       @default(true) @map("is_active")
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -341,4 +345,33 @@ model Goal {
 
   @@index([userId])
   @@map("goals")
+}
+
+/// A spending budget for one calendar month ("2026-12"). Months without one reuse the latest earlier one.
+model Budget {
+  id              String                @id @default(uuid()) @db.Uuid
+  userId          String                @map("user_id") @db.Uuid
+  month           String                @db.Char(7)
+  /// Limit for all spending this month (base currency). Null = no total limit.
+  totalLimitMinor BigInt?               @map("total_limit_minor")
+  notify80        Boolean               @default(true) @map("notify_80")
+  notifyExceed    Boolean               @default(true) @map("notify_exceed")
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime              @updatedAt @map("updated_at") @db.Timestamptz
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryLimits  BudgetCategoryLimit[]
+
+  @@unique([userId, month])
+  @@map("budgets")
+}
+
+model BudgetCategoryLimit {
+  budgetId   String   @map("budget_id") @db.Uuid
+  categoryId String   @map("category_id")
+  limitMinor BigInt   @map("limit_minor")
+  budget     Budget   @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([budgetId, categoryId])
+  @@map("budget_category_limits")
 }

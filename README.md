@@ -5,10 +5,11 @@
 savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
 crypto opportunities, all with honest odds.
 
-> **Status: milestone 3 (onboarding + safe to spend) done.** A new user sets up their monthly plan
-> (income, bills, installments, gam'eya, goals) in a short onboarding, then Home shows **what is safe
-> to spend today** and how it was calculated. Accounts, multi-currency transactions, transfers,
-> refunds and net worth work since milestone 2. Spending analytics and budgets come next (see [Roadmap](#roadmap)).
+> **Status: milestone 4 (analytics, budgets, subscriptions) done.** The Spending tab shows where the
+> month's money went (by category and by day, compared with the same days last month), transactions
+> can be searched and filtered, monthly budgets warn at 80% and when a limit is passed, Home lists
+> bills due this week, and a Subscriptions screen shows what your renewals cost a year. Onboarding and
+> **safe to spend today** work since milestone 3. Goals and debt payoff come next (see [Roadmap](#roadmap)).
 
 ---
 
@@ -175,7 +176,7 @@ docker compose exec postgres createdb -U masrofy masrofy_test
 1. ✅ **Scaffold:** monorepo, Docker (Postgres + Redis), Prisma schema + seed, Express skeleton with auth, Expo shell with theme and navigation.
 2. ✅ **Core money model:** accounts, multi-currency transactions, transfers, refunds, FX rates.
 3. ✅ **Onboarding + dashboard:** incomes, bills, installments, gam'eya, emergency fund, first goal, safe-to-spend.
-4. **Transactions, analytics, budgets, subscriptions.**
+4. ✅ **Transactions, analytics, budgets, subscriptions:** spending by category and day, search, monthly budgets with alerts, upcoming bills, subscriptions.
 5. **Goals, sinking funds, debt payoff, inflation view.**
 6. **Zakat & giving.**
 7. **Personal chances.**

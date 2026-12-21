@@ -1,5 +1,7 @@
 import {
   convertMinor,
+  type MerchantSuggestion,
+  monthRangeInZone,
   type CurrencyCode,
   type Transaction as TransactionDto,
   type TransactionInput,
@@ -12,6 +14,7 @@ import type { Prisma, Transaction } from '../generated/prisma/client';
 import { AppError } from '../lib/errors';
 import { decimalToString, toDateOnly, toNumber, toNumberOrNull } from '../lib/money';
 import type { PrismaClient } from '../lib/prisma';
+import { APP_TIME_ZONE } from '../lib/time';
 import type { AccountService } from './account-service';
 
 type Row = Transaction & { toAccount: { currency: string } | null };
@@ -168,6 +171,17 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
           q.from || q.to
             ? { occurredAt: { ...(q.from && { gte: new Date(q.from) }), ...(q.to && { lt: new Date(q.to) }) } }
             : {},
+          q.month
+            ? (({ start, end }) => ({ occurredAt: { gte: start, lt: end } }))(monthRangeInZone(q.month, APP_TIME_ZONE))
+            : {},
+          q.q
+            ? {
+                OR: [
+                  { merchant: { contains: q.q, mode: 'insensitive' as const } },
+                  { note: { contains: q.q, mode: 'insensitive' as const } },
+                ],
+              }
+            : {},
           cursor
             ? { OR: [{ occurredAt: { lt: cursor.at } }, { occurredAt: cursor.at, id: { lt: cursor.id } }] }
             : {},
@@ -182,6 +196,23 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
       const page = rows.slice(0, q.limit);
       const last = page.at(-1);
       return { items: page.map(toDto), nextCursor: rows.length > q.limit && last ? encodeCursor(last) : null };
+    },
+
+    /** Places you paid before, newest first, with the category you used last time there. */
+    async merchants(userId: string): Promise<MerchantSuggestion[]> {
+      const rows = await prisma.transaction.findMany({
+        where: { userId, type: 'expense', merchant: { not: null } },
+        select: { merchant: true, categoryId: true },
+        orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+        take: 500,
+      });
+      const seen = new Map<string, MerchantSuggestion>();
+      for (const r of rows) {
+        const key = r.merchant!.trim().toLowerCase();
+        if (key && !seen.has(key)) seen.set(key, { merchant: r.merchant!.trim(), categoryId: r.categoryId });
+        if (seen.size === 50) break;
+      }
+      return [...seen.values()];
     },
 
     async get(userId: string, id: string): Promise<TransactionDto> {

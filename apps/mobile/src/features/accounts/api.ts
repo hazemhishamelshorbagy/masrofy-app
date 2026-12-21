@@ -8,6 +8,8 @@ export const moneyKeys = {
   netWorth: ['net-worth'] as const,
   transactions: ['transactions'] as const,
   dashboard: ['dashboard'] as const,
+  analytics: ['analytics'] as const,
+  budget: ['budget'] as const,
 };
 
 /** After any money change, these screens must reload. */
@@ -19,6 +21,8 @@ export function useInvalidateMoney() {
       client.invalidateQueries({ queryKey: moneyKeys.netWorth }),
       client.invalidateQueries({ queryKey: moneyKeys.transactions }),
       client.invalidateQueries({ queryKey: moneyKeys.dashboard }),
+      client.invalidateQueries({ queryKey: moneyKeys.analytics }),
+      client.invalidateQueries({ queryKey: moneyKeys.budget }),
     ]);
 }
 
