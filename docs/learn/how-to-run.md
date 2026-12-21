@@ -198,7 +198,27 @@ npm run typecheck && npm run lint && npm test
 
 - `typecheck`: بيتأكد إن أنواع البيانات مظبوطة، يعني ما بعتّش كلام مكان رقم.
 - `lint`: بيدوّر على أخطاء شائعة وكود مش مرتّب.
-- `test`: بيشغّل الـ 34 اختبار. لازم كلهم ينجحوا.
+- `test`: بيشغّل كل الاختبارات (69 لحد المرحلة 2). لازم كلهم ينجحوا.
+
+---
+
+## بعد كل `git pull` (لما تجيب شغل جديد)
+
+ساعات الشغل الجديد بيضيف جداول لقاعدة البيانات أو مكتبات جديدة. نفّذ دول بالترتيب:
+
+```bash
+npm install
+```
+
+```bash
+npm run db:deploy --workspace @masrofy/api
+```
+
+- الأول بينزّل أي مكتبة جديدة، وفي الآخر بيشغّل `prisma generate`.
+- التاني بيضيف الجداول الجديدة من غير ما يمسح بياناتك.
+- `npm run dev:api` كمان بيشغّل `prisma generate` لوحده قبل ما يشغّل السيرفر، عشان كود قاعدة البيانات يبقى دايماً متجدد.
+- **`prisma generate` بيعمل إيه؟** بيكتب كود صغير بيعرّف السيرفر شكل الجداول. لو اتضاف جدول جديد ومااتعملش generate،
+  السيرفر مش هيعرف الجدول ده، وهيطلع لك خطأ زي `Cannot read properties of undefined (reading 'findMany')`.
 
 ---
 
@@ -213,6 +233,7 @@ npm run typecheck && npm run lint && npm test
 | `port 5432 is already allocated` | فيه PostgreSQL تاني شغّال على جهازك، اقفله أو غيّر البورت |
 | التطبيق على الموبايل بيقول `Can’t reach the server` | راجع الـ IP في `apps/mobile/.env` وإن الاتنين على نفس الواي فاي |
 | زرار Google مش ظاهر | طبيعي: محتاج مفاتيح Google في `.env`، ودي هنعملها بعدين |
+| `Cannot read properties of undefined (reading 'findMany')` | كود قاعدة البيانات قديم: نفّذ `npm run db:generate --workspace @masrofy/api` و `npm run db:deploy --workspace @masrofy/api`، وشغّل السيرفر تاني |
 | عايز تقفل كل حاجة | `Ctrl + C` في كل Terminal، وبعدين `npm run db:down` |
 
 </div>
