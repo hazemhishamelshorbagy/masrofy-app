@@ -31,7 +31,7 @@ export function ListRow({ title, subtitle, value, valueColor = 'text', icon, ico
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="caption" color="textMuted" numberOfLines={1}>
+          <AppText variant="caption" color="textMuted" numberOfLines={2}>
             {subtitle}
           </AppText>
         ) : null}

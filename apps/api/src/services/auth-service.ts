@@ -1,11 +1,19 @@
 import { randomUUID } from 'node:crypto';
 
-import type { AuthResponse, LoginInput, RegisterInput, TokenPair, User as UserDto } from '@masrofy/shared';
+import type {
+  AuthResponse,
+  LoginInput,
+  RegisterInput,
+  TokenPair,
+  UpdateMeInput,
+  User as UserDto,
+} from '@masrofy/shared';
 
 import type { Env } from '../config/env';
 import type { User } from '../generated/prisma/client';
 import { AppError, unauthorized } from '../lib/errors';
 import type { GoogleVerifier } from '../lib/google';
+import { toNumberOrNull } from '../lib/money';
 import { DUMMY_HASH, hashPassword, verifyPassword } from '../lib/password';
 import type { PrismaClient } from '../lib/prisma';
 import { generateRefreshToken, hashToken, signAccessToken } from '../lib/tokens';
@@ -26,6 +34,8 @@ export function toUserDto(user: User): UserDto {
     baseCurrency: user.baseCurrency,
     hasPassword: user.passwordHash !== null,
     hasGoogle: user.googleSub !== null,
+    onboardedAt: user.onboardedAt?.toISOString() ?? null,
+    safeToSpendFloorMinor: toNumberOrNull(user.safeToSpendFloorMinor),
     createdAt: user.createdAt.toISOString(),
   };
 }
@@ -129,6 +139,19 @@ export function createAuthService({ prisma, env, googleVerifier }: Deps) {
     async getUser(userId: string): Promise<UserDto> {
       const user = await prisma.user.findUnique({ where: { id: userId } });
       if (!user) throw unauthorized();
+      return toUserDto(user);
+    },
+
+    async updateMe(userId: string, input: UpdateMeInput): Promise<UserDto> {
+      const user = await prisma.user.update({
+        where: { id: userId },
+        data: {
+          ...(input.name !== undefined && { name: input.name }),
+          ...(input.safeToSpendFloorMinor !== undefined && {
+            safeToSpendFloorMinor: input.safeToSpendFloorMinor === null ? null : BigInt(input.safeToSpendFloorMinor),
+          }),
+        },
+      });
       return toUserDto(user);
     },
   };

@@ -16,11 +16,11 @@ export const BILL_TEMPLATES: BillTemplateSeed[] = [
   { id: 'water', name: 'Water', icon: 'water', categoryId: 'utilities', frequency: 'monthly', isPrepaid: false, providers: [] },
   { id: 'natural_gas', name: 'Natural gas', icon: 'flame', categoryId: 'utilities', frequency: 'monthly', isPrepaid: false, providers: [] },
   { id: 'home_internet', name: 'Home internet', icon: 'wifi', categoryId: 'telecom', frequency: 'monthly', isPrepaid: false, providers: ['WE', 'Vodafone', 'Orange', 'e&'] },
-  { id: 'mobile_line', name: 'Mobile line', icon: 'phone', categoryId: 'telecom', frequency: 'monthly', isPrepaid: false, providers: ['Vodafone', 'Orange', 'e&', 'WE'] },
+  { id: 'mobile_line', name: 'Mobile line', icon: 'phone-portrait', categoryId: 'telecom', frequency: 'monthly', isPrepaid: false, providers: ['Vodafone', 'Orange', 'e&', 'WE'] },
   { id: 'building_fees', name: 'Building fees', icon: 'business', categoryId: 'housing', frequency: 'monthly', isPrepaid: false, providers: [] },
   { id: 'school_fees', name: 'School / university fees', icon: 'library', categoryId: 'school_fees', frequency: 'yearly', isPrepaid: false, providers: [] },
   { id: 'club_membership', name: 'Club membership', icon: 'tennisball', categoryId: 'subscriptions', frequency: 'yearly', isPrepaid: false, providers: [] },
   { id: 'transport_card', name: 'Transport (metro card, fuel)', icon: 'train', categoryId: 'transport', frequency: 'monthly', isPrepaid: true, providers: [] },
-  { id: 'domestic_help', name: 'Domestic help', icon: 'hand', categoryId: 'household_help', frequency: 'monthly', isPrepaid: false, providers: [] },
+  { id: 'domestic_help', name: 'Domestic help', icon: 'hand-left', categoryId: 'household_help', frequency: 'monthly', isPrepaid: false, providers: [] },
   { id: 'insurance', name: 'Insurance', icon: 'shield', categoryId: 'insurance', frequency: 'yearly', isPrepaid: false, providers: [] },
 ];

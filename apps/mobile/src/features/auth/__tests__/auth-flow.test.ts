@@ -18,6 +18,8 @@ const user = {
   baseCurrency: 'EGP',
   hasPassword: true,
   hasGoogle: false,
+  onboardedAt: null,
+  safeToSpendFloorMinor: null,
   createdAt: '2026-12-20T00:00:00.000Z',
 };
 

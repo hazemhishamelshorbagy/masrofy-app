@@ -11,21 +11,32 @@ datasource db {
 }
 
 model User {
-  id                String         @id @default(uuid()) @db.Uuid
-  email             String         @unique
-  passwordHash      String?        @map("password_hash")
-  googleSub         String?        @unique @map("google_sub")
-  name              String
-  baseCurrency      String         @default("EGP") @map("base_currency")
-  faithLayerEnabled Boolean        @default(false) @map("faith_layer_enabled")
-  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz
-  refreshTokens     RefreshToken[]
-  categories        Category[]
-  accounts          Account[]
-  transactions      Transaction[]
-  fxRates           FxRate[]
-  currency          Currency       @relation(fields: [baseCurrency], references: [code])
+  id                    String         @id @default(uuid()) @db.Uuid
+  email                 String         @unique
+  passwordHash          String?        @map("password_hash")
+  googleSub             String?        @unique @map("google_sub")
+  name                  String
+  baseCurrency          String         @default("EGP") @map("base_currency")
+  faithLayerEnabled     Boolean        @default(false) @map("faith_layer_enabled")
+  /// When onboarding finished. Null = still onboarding.
+  onboardedAt           DateTime?      @map("onboarded_at") @db.Timestamptz
+  /// Money in bank + cash + wallet accounts at that moment (base currency). The first cycle starts from it.
+  startingBalanceMinor  BigInt?        @map("starting_balance_minor")
+  /// If the daily amount falls below this, goal auto-saves pause for the cycle.
+  safeToSpendFloorMinor BigInt?        @map("safe_to_spend_floor_minor")
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  refreshTokens         RefreshToken[]
+  categories            Category[]
+  accounts              Account[]
+  transactions          Transaction[]
+  fxRates               FxRate[]
+  incomeSources         IncomeSource[]
+  bills                 Bill[]
+  debts                 Debt[]
+  gameyas               Gameya[]
+  goals                 Goal[]
+  currency              Currency       @relation(fields: [baseCurrency], references: [code])
 
   @@map("users")
 }
@@ -49,11 +60,12 @@ model RefreshToken {
 }
 
 model Currency {
-  code        String    @id @db.Char(3)
-  minorDigits Int       @map("minor_digits") @db.SmallInt
+  code        String         @id @db.Char(3)
+  minorDigits Int            @map("minor_digits") @db.SmallInt
   name        String
   users       User[]
   accounts    Account[]
+  incomes     IncomeSource[]
 
   @@map("currencies")
 }
@@ -76,6 +88,7 @@ model Category {
   user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   billTemplates BillTemplate[]
   transactions  Transaction[]
+  bills         Bill[]
 
   @@index([userId])
   @@map("categories")
@@ -99,6 +112,7 @@ model BillTemplate {
   providers  String[]
   sortOrder  Int           @default(0) @map("sort_order")
   category   Category      @relation(fields: [categoryId], references: [id])
+  bills      Bill[]
 
   @@map("bill_templates")
 }
@@ -205,4 +219,126 @@ model FxRate {
   @@index([base, quote, date(sort: Desc)])
   @@index([userId])
   @@map("fx_rates")
+}
+
+// ─── Milestone 3: the monthly plan ────────────────────────────────────────────
+
+enum IncomeType {
+  salary
+  freelance
+  rent
+  remittance
+  pension
+  other
+}
+
+/// Where money comes from, per month. payDay NULL = no fixed day (irregular income).
+model IncomeSource {
+  id                 String     @id @default(uuid()) @db.Uuid
+  userId             String     @map("user_id") @db.Uuid
+  name               String
+  type               IncomeType
+  amountMinor        BigInt     @map("amount_minor")
+  currency           String     @db.Char(3)
+  payDay             Int?       @map("pay_day") @db.SmallInt
+  isVariable         Boolean    @default(false) @map("is_variable")
+  paidEarlyOnWeekend Boolean    @default(false) @map("paid_early_on_weekend")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currencyRef        Currency   @relation(fields: [currency], references: [code])
+
+  @@index([userId])
+  @@map("income_sources")
+}
+
+/// A fixed bill (rent, electricity, school fees…). amount = one payment, in the base currency.
+model Bill {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  templateId  String?       @map("template_id")
+  name        String
+  provider    String?
+  categoryId  String        @map("category_id")
+  amountMinor BigInt        @map("amount_minor")
+  frequency   BillFrequency
+  dueDay      Int           @map("due_day") @db.SmallInt
+  isPrepaid   Boolean       @default(false) @map("is_prepaid")
+  isActive    Boolean       @default(true) @map("is_active")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category      @relation(fields: [categoryId], references: [id])
+  template    BillTemplate? @relation(fields: [templateId], references: [id])
+
+  @@index([userId])
+  @@map("bills")
+}
+
+enum DebtKind {
+  installment
+  bnpl
+  loan
+  credit_card
+  personal
+}
+
+/// Installments and debts (valU, appliance installments, car loan…). Base currency.
+model Debt {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  name            String
+  lender          String?
+  kind            DebtKind
+  instalmentMinor BigInt    @map("instalment_minor")
+  remainingMinor  BigInt    @map("remaining_minor")
+  dueDay          Int       @map("due_day") @db.SmallInt
+  endDate         DateTime? @map("end_date") @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("debts")
+}
+
+/// A gam'eya (rotating savings circle). Months are "YYYY-MM".
+model Gameya {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  name         String
+  membersCount Int      @map("members_count") @db.SmallInt
+  monthlyMinor BigInt   @map("monthly_minor")
+  startMonth   String   @map("start_month") @db.Char(7)
+  myTurnMonth  String   @map("my_turn_month") @db.Char(7)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("gameyas")
+}
+
+enum GoalType {
+  emergency
+  car
+  wedding
+  travel
+  hajj_umrah
+  home
+  education
+  other
+}
+
+/// A savings goal. The emergency fund is a goal of type "emergency". Base currency.
+model Goal {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  type          GoalType
+  name          String
+  targetMinor   BigInt    @map("target_minor")
+  targetDate    DateTime? @map("target_date") @db.Date
+  autoSaveMinor BigInt?   @map("auto_save_minor")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("goals")
 }

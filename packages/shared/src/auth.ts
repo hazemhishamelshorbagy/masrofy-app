@@ -38,6 +38,9 @@ export const userSchema = z.object({
   baseCurrency: z.enum(CURRENCY_CODES as [string, ...string[]]),
   hasPassword: z.boolean(),
   hasGoogle: z.boolean(),
+  /** Null until onboarding is finished. */
+  onboardedAt: z.string().nullable(),
+  safeToSpendFloorMinor: z.number().nullable(),
   createdAt: z.string(),
 });
 export type User = z.infer<typeof userSchema>;

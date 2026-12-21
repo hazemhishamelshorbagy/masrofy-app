@@ -21,6 +21,7 @@ export default function MoreScreen() {
         {t('more.title')}
       </AppText>
       <AppText color="textMuted">{t('more.signedInAs', { email })}</AppText>
+      <ListRow icon="calendar" title={t('more.plan')} onPress={() => router.push('/plan')} />
       <ListRow icon="wallet" title={t('more.accounts')} onPress={() => router.push('/accounts')} />
       <Button variant="secondary" label={t('auth.signOut')} loading={logout.isPending} onPress={() => logout.mutate()} />
       <AppText variant="caption" color="textMuted">

@@ -7,8 +7,8 @@ import { createPrismaClient } from '../src/lib/prisma';
 
 export const prisma = createPrismaClient();
 
-export function buildApp(googleVerifier: GoogleVerifier | null = null) {
-  return createApp({ env: loadEnv(), prisma, googleVerifier });
+export function buildApp(googleVerifier: GoogleVerifier | null = null, clock?: () => Date) {
+  return createApp({ env: loadEnv(), prisma, googleVerifier, clock });
 }
 
 /** Remove users (and their tokens, by cascade) between tests. Reference tables stay. */

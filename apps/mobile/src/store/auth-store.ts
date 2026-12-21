@@ -10,6 +10,8 @@ type AuthState = {
   accessToken: string | null;
   setSession: (user: User, accessToken: string) => void;
   setAccessToken: (accessToken: string) => void;
+  /** e.g. after onboarding or a profile change. */
+  setUser: (user: User) => void;
   setSignedOut: () => void;
 };
 
@@ -19,5 +21,6 @@ export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
   setSession: (user, accessToken) => set({ status: 'signedIn', user, accessToken }),
   setAccessToken: (accessToken) => set({ accessToken }),
+  setUser: (user) => set({ user }),
   setSignedOut: () => set({ status: 'signedOut', user: null, accessToken: null }),
 }));

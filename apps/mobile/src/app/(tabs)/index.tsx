@@ -5,14 +5,18 @@ import { AppText } from '@/components/app-text';
 import { Fab } from '@/components/fab';
 import { Screen } from '@/components/screen';
 import { NetWorthCard } from '@/features/accounts/net-worth-card';
+import { useDashboard } from '@/features/dashboard/api';
+import { BreakdownCard } from '@/features/dashboard/breakdown-card';
+import { DashboardNotices } from '@/features/dashboard/notices';
+import { RecentTransactions } from '@/features/dashboard/recent-transactions';
+import { SafeToSpendCard } from '@/features/dashboard/safe-to-spend-card';
 import { useTranslation } from '@/i18n';
 import { useAuthStore } from '@/store/auth-store';
-import { radius, spacing, useTheme } from '@/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const name = useAuthStore((s) => s.user?.name ?? '');
+  const { data: dashboard } = useDashboard();
 
   return (
     <View style={styles.flex}>
@@ -20,19 +24,13 @@ export default function HomeScreen() {
         <AppText variant="title" accessibilityRole="header">
           {t('home.greeting', { name })}
         </AppText>
-        {/* The "safe to spend today" hero card. The real number arrives in milestone 3. */}
-        <View style={[styles.hero, { backgroundColor: colors.heroStart }]}>
-          <AppText variant="label" color="onPrimary">
-            {t('home.safeToSpend')}
-          </AppText>
-          <AppText variant="hero" color="onPrimary">
-            —
-          </AppText>
-          <AppText variant="caption" color="onPrimary">
-            {t('home.setupHint')}
-          </AppText>
-        </View>
+        <SafeToSpendCard dashboard={dashboard} />
+        {dashboard ? <DashboardNotices dashboard={dashboard} /> : null}
+        {dashboard && !dashboard.planEmpty ? <BreakdownCard dashboard={dashboard} /> : null}
+        <RecentTransactions />
         <NetWorthCard linkToAccounts />
+        {/* Room so the floating button never covers the last card. */}
+        <View style={styles.fabSpace} />
       </Screen>
       <Fab label={t('transactions.add')} onPress={() => router.push('/transactions/new')} />
     </View>
@@ -41,5 +39,5 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { borderRadius: radius.card, padding: spacing(6), gap: spacing(2) },
+  fabSpace: { height: 64 },
 });
