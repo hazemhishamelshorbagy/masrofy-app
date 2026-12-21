@@ -1,7 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
+import { router } from 'expo-router';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { signOut } from '@/features/auth/api';
 import { useTranslation } from '@/i18n';
@@ -19,6 +21,7 @@ export default function MoreScreen() {
         {t('more.title')}
       </AppText>
       <AppText color="textMuted">{t('more.signedInAs', { email })}</AppText>
+      <ListRow icon="wallet" title={t('more.accounts')} onPress={() => router.push('/accounts')} />
       <Button variant="secondary" label={t('auth.signOut')} loading={logout.isPending} onPress={() => logout.mutate()} />
       <AppText variant="caption" color="textMuted">
         {t('more.version', { version: config.version })}

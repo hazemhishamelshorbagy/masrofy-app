@@ -11,10 +11,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
-import '@/i18n';
+import { useTranslation } from '@/i18n';
 import { restoreSession } from '@/features/auth/api';
 import { useAuthStore } from '@/store/auth-store';
-import { useTheme } from '@/theme';
+import { fonts, useTheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -23,6 +23,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
   const status = useAuthStore((s) => s.status);
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   useEffect(() => {
     void restoreSession();
@@ -36,6 +37,12 @@ export default function RootLayout() {
   if (!ready) return null;
 
   const navTheme = DefaultTheme;
+  const withHeader = {
+    headerShown: true,
+    headerBackButtonDisplayMode: 'minimal' as const,
+    headerTintColor: colors.primary,
+    headerTitleStyle: { fontFamily: fonts.semibold, color: colors.text },
+  };
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider
@@ -45,6 +52,11 @@ export default function RootLayout() {
           {/* Signed in → the tabs. Signed out → only the sign-in / sign-up screens. */}
           <Stack.Protected guard={status === 'signedIn'}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="accounts/index" options={{ ...withHeader, title: t('accounts.title') }} />
+            <Stack.Screen name="accounts/new" options={{ ...withHeader, title: t('accounts.add') }} />
+            <Stack.Screen name="accounts/[id]" options={{ ...withHeader, title: t('accounts.edit') }} />
+            <Stack.Screen name="transactions/new" options={{ ...withHeader, title: t('transactions.add') }} />
+            <Stack.Screen name="transactions/[id]" options={{ ...withHeader, title: t('transactions.edit') }} />
           </Stack.Protected>
           <Stack.Protected guard={status !== 'signedIn'}>
             <Stack.Screen name="(auth)" />

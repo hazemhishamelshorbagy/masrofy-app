@@ -5,9 +5,9 @@
 savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
 crypto opportunities, all with honest odds.
 
-> **Status: milestone 1 (scaffold) done.** You can create an account, sign in (email + password, or
-> Google once configured) and move between the five tabs. The money features come next
-> (see [Roadmap](#roadmap)).
+> **Status: milestone 2 (core money model) done.** Sign in, add your accounts (bank, cash, wallet,
+> credit card, Binance, broker) in any currency, record expenses, income, transfers and refunds, and
+> see your net worth in EGP. Onboarding and "safe to spend today" come next (see [Roadmap](#roadmap)).
 
 ---
 
