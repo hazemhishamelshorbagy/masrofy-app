@@ -31,6 +31,7 @@ export type ColorTokens = {
   heroEnd: string;
 };
 
+/** The app uses the light theme only (product decision 2026-12-21: no dark mode). */
 export const lightColors: ColorTokens = {
   primary: palette.brand,
   onPrimary: palette.white,
@@ -44,24 +45,6 @@ export const lightColors: ColorTokens = {
   warning: palette.orange,
   danger: palette.red,
   info: palette.blue,
-  gold: palette.gold,
-  heroStart: palette.brandDark,
-  heroEnd: palette.brandDeep,
-};
-
-export const darkColors: ColorTokens = {
-  primary: '#E5475A',
-  onPrimary: palette.white,
-  background: '#121212',
-  surface: '#1E1E1E',
-  surfaceMuted: '#2A2A2A',
-  border: '#3A3A3A',
-  text: '#F2F2F2',
-  textMuted: '#A3A3A3',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
   gold: palette.gold,
   heroStart: palette.brandDark,
   heroEnd: palette.brandDeep,

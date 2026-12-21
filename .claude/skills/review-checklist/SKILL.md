@@ -21,7 +21,7 @@ Go through each item for the changed code. Report findings as: file:line — pro
 ## UI, i18n and accessibility
 - [ ] No hard-coded user-facing strings; keys exist in the `en` file.
 - [ ] Layout uses `start`/`end` (RTL-ready); directional icons can mirror.
-- [ ] Colors and spacing come from theme tokens; works in dark mode.
+- [ ] Colors and spacing come from theme tokens (light theme only; no dark-mode styles).
 - [ ] Pressables have accessibility role and label; targets ≥ 44pt.
 
 ## Performance
