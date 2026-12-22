@@ -80,6 +80,7 @@ export default function RootLayout() {
             <Stack.Screen name="invest/compare" options={{ ...withHeader, title: t('compare.title') }} />
             <Stack.Screen name="holdings/index" options={{ ...withHeader, title: t('holdings.title') }} />
             <Stack.Screen name="holdings/edit" options={{ ...withHeader, title: t('holdings.add') }} />
+            <Stack.Screen name="holdings/sell" options={{ ...withHeader, title: t('holdings.sell.title') }} />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedIn' && !onboarded}>
             <Stack.Screen name="onboarding/index" />

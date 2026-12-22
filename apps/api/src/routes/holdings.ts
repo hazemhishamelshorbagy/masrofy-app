@@ -1,4 +1,4 @@
-import { holdingInputSchema } from '@masrofy/shared';
+import { holdingInputSchema, sellInputSchema } from '@masrofy/shared';
 import { Router } from 'express';
 import { z } from 'zod';
 
@@ -12,7 +12,10 @@ const userOf = (req: { userId?: string }) => {
   return req.userId;
 };
 
-/** GET /holdings (with values) · POST /holdings · PUT /holdings/:id · DELETE /holdings/:id */
+/**
+ * GET /holdings (with values) · POST /holdings · PUT /holdings/:id · DELETE /holdings/:id
+ * POST /holdings/:id/sell (all or part) · POST /holdings/:id/unsell
+ */
 export function holdingsRouter(holdings: HoldingsService): Router {
   const router = Router();
   router.get('/', async (req, res) => {
@@ -24,6 +27,14 @@ export function holdingsRouter(holdings: HoldingsService): Router {
   router.put('/:id', async (req, res) => {
     const { id } = parseBody(idParam, req.params);
     res.json({ item: await holdings.replace(userOf(req), id, parseBody(holdingInputSchema, req.body)) });
+  });
+  router.post('/:id/sell', async (req, res) => {
+    const { id } = parseBody(idParam, req.params);
+    res.json({ item: await holdings.sell(userOf(req), id, parseBody(sellInputSchema, req.body)) });
+  });
+  router.post('/:id/unsell', async (req, res) => {
+    const { id } = parseBody(idParam, req.params);
+    res.json({ item: await holdings.unsell(userOf(req), id) });
   });
   router.delete('/:id', async (req, res) => {
     const { id } = parseBody(idParam, req.params);

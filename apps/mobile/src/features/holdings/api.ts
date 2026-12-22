@@ -1,7 +1,7 @@
-import type { CertificateComparison, HoldingDto, HoldingInput, HoldingsOverview } from '@masrofy/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CertificateComparison, HoldingDto, HoldingInput, HoldingsOverview, SellInput } from '@masrofy/shared';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { moneyKeys } from '@/features/accounts/api';
+import { moneyKeys, useInvalidateMoney } from '@/features/accounts/api';
 import { apiRequest } from '@/lib/api-client';
 
 export function useHoldings() {
@@ -11,14 +11,8 @@ export function useHoldings() {
   });
 }
 
-/** Holdings change net worth, zakat and chances too. */
-function useInvalidateHoldings() {
-  const client = useQueryClient();
-  return () =>
-    Promise.all(
-      [moneyKeys.holdings, moneyKeys.netWorth, moneyKeys.zakat, moneyKeys.chances].map((queryKey) => client.invalidateQueries({ queryKey })),
-    );
-}
+/** Holdings change net worth, zakat and chances, and buying or selling moves account balances. */
+const useInvalidateHoldings = useInvalidateMoney;
 
 export function useSaveHolding(id?: string) {
   const invalidate = useInvalidateHoldings();
@@ -33,6 +27,23 @@ export function useDeleteHolding() {
   const invalidate = useInvalidateHoldings();
   return useMutation({
     mutationFn: (id: string) => apiRequest(`/holdings/${id}`, { method: 'DELETE' }),
+    onSuccess: invalidate,
+  });
+}
+
+/** Sell all or part (`part` in milligrams or units). */
+export function useSellHolding(id: string) {
+  const invalidate = useInvalidateHoldings();
+  return useMutation({
+    mutationFn: (input: SellInput) => apiRequest<{ item: HoldingDto }>(`/holdings/${id}/sell`, { method: 'POST', body: input }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUnsellHolding() {
+  const invalidate = useInvalidateHoldings();
+  return useMutation({
+    mutationFn: (id: string) => apiRequest<{ item: HoldingDto }>(`/holdings/${id}/unsell`, { method: 'POST' }),
     onSuccess: invalidate,
   });
 }

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { clampedDate, diffDays, parseDate, shiftMonth } from './dates';
 
 /** What the user can record as bought. */
-export const HOLDING_KINDS = ['gold', 'fx', 'crypto', 'certificate'] as const;
+export const HOLDING_KINDS = ['gold', 'fx', 'crypto', 'certificate', 'fund'] as const;
 export type HoldingKind = (typeof HOLDING_KINDS)[number];
 
 export const HOLDING_KARATS = [24, 21, 18] as const;
@@ -18,6 +18,11 @@ const common = {
   /** What was paid, EGP piasters. */
   costMinor: z.number().int().min(0).max(1e13),
   boughtOn: z.iso.date(),
+  /**
+   * The account the money came out of (EGP only). Its balance goes down by the cost, as an
+   * "invest" movement that isn't spending. Null = bought with money the app doesn't track.
+   */
+  paidFromAccountId: z.uuid().nullable().default(null),
 };
 
 export const holdingInputSchema = z.discriminatedUnion('kind', [
@@ -33,6 +38,17 @@ export const holdingInputSchema = z.discriminatedUnion('kind', [
     rateBps: z.number().int().min(1).max(10_000),
     termMonths: z.number().int().min(1).max(120),
     payout: z.enum(CERTIFICATE_PAYOUTS),
+  }),
+  z.object({
+    kind: z.literal('fund'),
+    ...common,
+    /** The fund's name. */
+    label: z.string().trim().min(1).max(60),
+    /** Units (وثائق) owned. */
+    quantity: z.number().positive().max(1e12),
+    /** The latest unit price the user saw, EGP piasters (no free live source for Egyptian funds). */
+    unitPriceMinor: z.number().int().positive().max(1e11),
+    priceOn: z.iso.date(),
   }),
 ]);
 export type HoldingInput = z.infer<typeof holdingInputSchema>;
@@ -122,11 +138,39 @@ export function valueHolding(h: HoldingInput, prices: PriceBook, today: string):
     }
     case 'certificate':
       return { valueMinor: certificateStatus(h, today).valueMinor, priceDate: today };
+    case 'fund':
+      return { valueMinor: Math.round(h.quantity * h.unitPriceMinor), priceDate: h.priceOn };
   }
+}
+
+/** Selling all or part of something (or breaking a certificate early). */
+export const sellInputSchema = z.object({
+  soldOn: z.iso.date(),
+  /** What came back, EGP piasters (after the shop's or bank's cut). */
+  amountMinor: z.number().int().min(0).max(1e13),
+  /** The account the money went into (EGP only); null = cash the app doesn't track. */
+  toAccountId: z.uuid().nullable().default(null),
+  /**
+   * How much was sold, when not all of it: milligrams for gold, units for dollars, crypto and funds.
+   * A certificate is always sold whole.
+   */
+  part: z.number().positive().max(1e12).optional(),
+});
+export type SellInput = z.infer<typeof sellInputSchema>;
+
+export type HoldingSale = { soldOn: string; amountMinor: number; toAccountId: string | null };
+
+/** How much of a holding there is, in the unit `part` uses (null for a certificate). */
+export function holdingAmountUnits(h: HoldingInput): number | null {
+  if (h.kind === 'gold') return h.milligrams;
+  if (h.kind === 'certificate') return null;
+  return h.quantity;
 }
 
 export type HoldingDto = HoldingInput & {
   id: string;
+  /** Set once sold: then value is 0 and gain is what came back − cost (+ interest received). */
+  sale: HoldingSale | null;
   valueMinor: number | null;
   /** Value + interest received − cost. Null without a price. */
   gainMinor: number | null;
@@ -143,10 +187,25 @@ export type HoldingsOverview = {
   totalGainMinor: number;
   /** Items left out of the total for lack of a price. */
   unpricedCount: number;
+  /** What was sold, newest first, and the gain made on it. */
+  sold: HoldingDto[];
+  realizedGainMinor: number;
 };
 
 /** Value and gain for one holding (interest received counts as gain for a certificate). */
-export function holdingDto(id: string, h: HoldingInput, prices: PriceBook, today: string): HoldingDto {
+export function holdingDto(
+  id: string,
+  h: HoldingInput,
+  prices: PriceBook,
+  today: string,
+  sale: HoldingSale | null = null,
+): HoldingDto {
+  if (sale) {
+    // Interest already paid out before the sale counts too (a certificate broken early).
+    const status = h.kind === 'certificate' ? certificateStatus(h, sale.soldOn) : null;
+    const received = status && h.kind === 'certificate' && h.payout !== 'maturity' ? status.earnedMinor : 0;
+    return { ...h, id, sale, valueMinor: 0, gainMinor: sale.amountMinor + received - h.costMinor, priceDate: sale.soldOn, certificate: null };
+  }
   const { valueMinor, priceDate } = valueHolding(h, prices, today);
   const certificate = h.kind === 'certificate' ? certificateStatus(h, today) : null;
   const received = certificate && h.kind === 'certificate' && h.payout !== 'maturity' ? certificate.earnedMinor : 0;
@@ -157,7 +216,7 @@ export function holdingDto(id: string, h: HoldingInput, prices: PriceBook, today
       : valueMinor === null
         ? null
         : valueMinor + received - h.costMinor;
-  return { ...h, id, valueMinor, gainMinor, priceDate, certificate };
+  return { ...h, id, sale: null, valueMinor, gainMinor, priceDate, certificate };
 }
 
 /**

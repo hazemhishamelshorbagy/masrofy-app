@@ -14,13 +14,21 @@ export function TransactionRow({ item, accounts, categories }: Props) {
   const account = accounts.get(item.accountId)?.name ?? '';
   const category = item.categoryId ? categories.get(item.categoryId)?.name : undefined;
 
+  // Bought or sold something you own: money moved, not spent or earned (opens it in "What I own").
+  const holding = item.type === 'invest' || item.type === 'divest';
   const title =
     item.type === 'transfer'
       ? t('transactions.transferTo', { account: accounts.get(item.toAccountId ?? '')?.name ?? '' })
-      : (item.merchant ?? category ?? t(`transactions.types.${item.type}`));
-  const sign = item.type === 'expense' ? '−' : item.type === 'transfer' ? '' : '+';
-  const color = item.type === 'expense' ? 'danger' : item.type === 'transfer' ? 'text' : 'success';
-  const icon = item.type === 'transfer' ? 'swap-horizontal' : item.type === 'expense' ? 'arrow-up' : 'arrow-down';
+      : holding
+        ? t(`transactions.${item.type}Title`, { what: item.note ?? '' })
+        : (item.merchant ?? category ?? t(`transactions.types.${item.type}`));
+  const sign = item.type === 'expense' || item.type === 'invest' ? '−' : item.type === 'transfer' ? '' : '+';
+  const color = item.type === 'expense' ? 'danger' : item.type === 'transfer' || holding ? 'text' : 'success';
+  const icon = item.type === 'transfer' ? 'swap-horizontal' : holding ? 'wallet' : item.type === 'expense' ? 'arrow-up' : 'arrow-down';
+  const open = () =>
+    holding && item.holdingId
+      ? router.push({ pathname: '/holdings/edit', params: { id: item.holdingId } })
+      : router.push({ pathname: '/transactions/[id]', params: { id: item.id } });
 
   return (
     <ListRow
@@ -36,7 +44,7 @@ export function TransactionRow({ item, accounts, categories }: Props) {
         .join(' · ')}
       value={`${sign}${money(item.amountMinor, item.currency)}`}
       valueColor={color}
-      onPress={() => router.push({ pathname: '/transactions/[id]', params: { id: item.id } })}
+      onPress={open}
     />
   );
 }

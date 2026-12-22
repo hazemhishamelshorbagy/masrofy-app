@@ -3,7 +3,11 @@ import { z } from 'zod';
 import { CURRENCY_CODES } from './currencies';
 import { isValidRate } from './fx';
 
-export const TRANSACTION_TYPES = ['expense', 'income', 'transfer', 'refund'] as const;
+/**
+ * invest / divest: money into or out of something the user owns (gold, a certificate…). They are
+ * made from "What I own", never typed in directly, and are neither spending nor income.
+ */
+export const TRANSACTION_TYPES = ['expense', 'income', 'transfer', 'refund', 'invest', 'divest'] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
 /** Money amounts are always positive whole minor units. Direction comes from the type. */
@@ -100,6 +104,8 @@ export type Transaction = {
   refundOfId: string | null;
   /** Expenses paid from a savings goal or sinking fund. */
   paidFrom: { kind: 'goal' | 'fund'; id: string } | null;
+  /** invest / divest: the holding bought or sold. */
+  holdingId: string | null;
   createdAt: string;
 };
 

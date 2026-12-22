@@ -43,6 +43,70 @@ afterAll(async () => {
 });
 
 describe('holdings', () => {
+  it('buys from an account, sells part into another, and keeps balances and totals right', async () => {
+    await seedPrices({ GOLD24_EGP: { cls: 'gold', currency: 'EGP', closes: [['2026-12-22', 6000]] } });
+    const cib = (await call('post', '/accounts', { name: 'CIB', type: 'bank', currency: 'EGP', openingBalanceMinor: E(100_000) }, 201)).account;
+    const cash = (await call('post', '/accounts', { name: 'Cash', type: 'cash', currency: 'EGP', openingBalanceMinor: 0 }, 201)).account;
+    const usd = (await call('post', '/accounts', { name: 'USD', type: 'bank', currency: 'USD', openingBalanceMinor: 0 }, 201)).account;
+    const balance = async (id: string) =>
+      (await call('get', '/accounts')).accounts.find((a: { id: string }) => a.id === id).balanceMinor;
+
+    // 20 g of 24K for 100,000, paid from CIB.
+    const gold = (await call('post', '/holdings', { kind: 'gold', milligrams: 20_000, karat: 24, costMinor: E(100_000), boughtOn: '2026-11-01', paidFromAccountId: cib.id }, 201)).item;
+    expect(gold.paidFromAccountId).toBe(cib.id);
+    expect(await balance(cib.id)).toBe(0);
+    // Not spending: net worth just moves from the account to the gold (20 g × 6,000).
+    expect((await call('get', '/net-worth')).netWorth).toMatchObject({ accountsTotalMinor: 0, holdingsMinor: E(120_000) });
+    const { items: moves } = await call('get', `/transactions?accountId=${cib.id}`);
+    expect(moves).toMatchObject([{ type: 'invest', amountMinor: E(100_000), holdingId: gold.id, note: 'Gold 24K, 20 g' }]);
+    await call('delete', `/transactions/${moves[0].id}`, undefined, 409);
+    await call('post', '/holdings', { kind: 'gold', milligrams: 1000, karat: 24, costMinor: E(6_000), boughtOn: '2026-11-01', paidFromAccountId: usd.id }, 400);
+
+    // Sell 5 g for 29,000 into cash: that part's cost is 25,000 → gain 4,000.
+    await call('post', `/holdings/${gold.id}/sell`, { soldOn: '2026-12-20', amountMinor: E(29_000), toAccountId: cash.id, part: 5_000 });
+    await call('post', `/holdings/${gold.id}/sell`, { soldOn: '2026-12-20', amountMinor: E(1), part: 50_000 }, 400);
+    const { holdings } = await call('get', '/holdings');
+    expect(holdings.items).toMatchObject([{ id: gold.id, milligrams: 15_000, costMinor: E(75_000), valueMinor: E(90_000) }]);
+    expect(holdings.sold).toMatchObject([{ milligrams: 5_000, costMinor: E(25_000), gainMinor: E(4_000), sale: { soldOn: '2026-12-20', amountMinor: E(29_000), toAccountId: cash.id } }]);
+    expect(holdings.realizedGainMinor).toBe(E(4_000));
+    expect(await balance(cash.id)).toBe(E(29_000));
+    const notes = (await call('get', '/transactions')).items.map((t: { type: string; amountMinor: number; note: string }) => [t.type, t.amountMinor, t.note]);
+    expect(notes).toEqual(
+      expect.arrayContaining([
+        ['divest', E(29_000), 'Gold 24K, 5 g'],
+        ['invest', E(75_000), 'Gold 24K, 15 g'],
+        ['invest', E(25_000), 'Gold 24K, 5 g'],
+      ]),
+    );
+    // The purchase is split between the two items; the account's total stays 100,000 out.
+    expect(await balance(cib.id)).toBe(0);
+    expect((await call('get', '/net-worth')).netWorth).toMatchObject({ accountsTotalMinor: E(29_000), holdingsMinor: E(90_000) });
+
+    // Undo the sale: the money leaves cash again and the 5 g are owned again.
+    const sold = holdings.sold[0];
+    await call('put', `/holdings/${sold.id}`, { kind: 'gold', milligrams: 5_000, karat: 24, costMinor: E(25_000), boughtOn: '2026-11-01' }, 409);
+    await call('post', `/holdings/${sold.id}/unsell`);
+    expect(await balance(cash.id)).toBe(0);
+    expect((await call('get', '/holdings')).holdings.totalValueMinor).toBe(E(120_000));
+
+    // Deleting an item takes its purchase back too.
+    await call('delete', `/holdings/${sold.id}`, undefined, 204);
+    expect(await balance(cib.id)).toBe(E(25_000));
+  });
+
+  it('values a fund at the typed unit price and sells a certificate whole', async () => {
+    const fund = (await call('post', '/holdings', { kind: 'fund', label: 'Money market', quantity: 100, unitPriceMinor: 15_000, priceOn: '2026-12-20', costMinor: E(14_000), boughtOn: '2026-06-01' }, 201)).item;
+    expect(fund).toMatchObject({ valueMinor: E(15_000), gainMinor: E(1_000), priceDate: '2026-12-20' });
+    await call('post', '/holdings', { kind: 'fund', label: '', quantity: 1, unitPriceMinor: 1, priceOn: '2026-12-20', costMinor: 0, boughtOn: '2026-06-01' }, 400);
+    const cert = (await call('post', '/holdings', { kind: 'certificate', label: 'Bank', costMinor: E(100_000), rateBps: 2400, termMonths: 36, payout: 'monthly', boughtOn: '2026-01-10' }, 201)).item;
+    await call('post', `/holdings/${cert.id}/sell`, { soldOn: '2026-12-15', amountMinor: E(99_000), part: 1 }, 400);
+    // Broken early: 11 payments of 2,000 received, 1,000 lost on the way out.
+    const broken = (await call('post', `/holdings/${cert.id}/sell`, { soldOn: '2026-12-15', amountMinor: E(99_000) })).item;
+    expect(broken).toMatchObject({ valueMinor: 0, gainMinor: E(21_000) });
+    await call('post', `/holdings/${cert.id}/sell`, { soldOn: '2026-12-16', amountMinor: E(1) }, 409);
+    expect((await call('get', '/holdings')).holdings).toMatchObject({ totalValueMinor: E(15_000), realizedGainMinor: E(21_000) });
+  });
+
   it('values gold, dollars, crypto and certificates, and adds them to net worth and zakat', async () => {
     await seedPrices({
       GOLD24_EGP: { cls: 'gold', currency: 'EGP', closes: [['2026-12-22', 6000]] },
