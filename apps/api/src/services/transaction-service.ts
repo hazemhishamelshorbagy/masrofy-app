@@ -285,6 +285,9 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
       if (await prisma.debtPayment.count({ where: { transactionId: id } })) {
         throw new AppError(409, 'DEBT_PAYMENT', 'This is a debt payment: undo it from the debt');
       }
+      if (await prisma.zakatPayment.count({ where: { transactionId: id } })) {
+        throw new AppError(409, 'ZAKAT_PAYMENT', 'This is a zakat payment: undo it from Zakat');
+      }
       await prisma.transaction.delete({ where: { id } });
     },
   };

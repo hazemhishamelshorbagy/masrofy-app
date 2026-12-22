@@ -16,7 +16,7 @@ import type { PlanService, Resource } from '../services/plan-service';
 const idParam = z.object({ id: z.uuid() });
 
 /** GET / · POST / · PUT /:id (replace) · DELETE /:id — for one part of the plan. */
-function resourceRouter<Input, Dto>(resource: Resource<Input, Dto>, schema: z.ZodType<Input>, key: string): Router {
+export function resourceRouter<Input, Dto>(resource: Resource<Input, Dto>, schema: z.ZodType<Input>, key: string): Router {
   const router = Router();
   const userOf = (req: { userId?: string }) => {
     if (!req.userId) throw unauthorized();

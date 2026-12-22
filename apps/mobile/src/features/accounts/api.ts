@@ -11,6 +11,7 @@ export const moneyKeys = {
   analytics: ['analytics'] as const,
   budget: ['budget'] as const,
   savings: ['savings'] as const,
+  zakat: ['zakat'] as const,
 };
 
 /** After any money change, these screens must reload. */
@@ -25,6 +26,7 @@ export function useInvalidateMoney() {
       client.invalidateQueries({ queryKey: moneyKeys.analytics }),
       client.invalidateQueries({ queryKey: moneyKeys.budget }),
       client.invalidateQueries({ queryKey: moneyKeys.savings }),
+      client.invalidateQueries({ queryKey: moneyKeys.zakat }),
     ]);
 }
 

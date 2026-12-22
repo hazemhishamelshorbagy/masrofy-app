@@ -5,12 +5,11 @@
 savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
 crypto opportunities, all with honest odds.
 
-> **Status: milestone 5 (goals, sinking funds, debt payoff, inflation) done.** The Goals tab shows
-> each goal's progress and whether the monthly saving reaches it on time; "big yearly costs" (Ramadan,
-> Eid, summer, car license) save a little each month and are kept out of **safe to spend today**;
-> debts show their end month, what paying extra does, and a snowball/avalanche debt-free plan; with a
-> yearly inflation rate you enter, goals show their real future cost. Spending analytics, budgets and
-> subscriptions work since milestone 4. Zakat & giving come next (see [Roadmap](#roadmap)).
+> **Status: milestone 6 (zakat & giving) done.** Turn zakat on and Masrofy adds up your accounts,
+> gold and other wealth, compares them with the nisab (85 g of gold at the price you enter), and shows
+> the zakat due, the zakat day (a lunar year from the day you set), what you paid, and your sadaqa
+> this year. Goals, yearly costs, debt payoff and the inflation view work since milestone 5.
+> Personal chances come next (see [Roadmap](#roadmap)).
 
 ---
 
@@ -179,7 +178,7 @@ docker compose exec postgres createdb -U masrofy masrofy_test
 3. ✅ **Onboarding + dashboard:** incomes, bills, installments, gam'eya, emergency fund, first goal, safe-to-spend.
 4. ✅ **Transactions, analytics, budgets, subscriptions:** spending by category and day, search, monthly budgets with alerts, upcoming bills, subscriptions.
 5. ✅ **Goals, sinking funds, debt payoff, inflation view:** goal progress, yearly costs saved monthly, payments and payoff plans, real future costs.
-6. **Zakat & giving.**
+6. ✅ **Zakat & giving:** zakat estimate (nisab, gold and other wealth, zakat day), payments, sadaqa this year.
 7. **Personal chances.**
 8. **Opportunity engine core:** worker, ingestion, backtests, ranker, Chances feed, track record.
 9. **Phase A assets:** gold, FX, certificates & funds, crypto.
