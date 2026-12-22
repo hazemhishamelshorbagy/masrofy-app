@@ -6,7 +6,7 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
 import { useTranslation } from '@/i18n';
-import { money } from '@/lib/format';
+import { money, shortDate } from '@/lib/format';
 import { spacing } from '@/theme';
 
 import type { PlanKind } from './api';
@@ -60,6 +60,20 @@ function useRows(kind: PlanKind, plan: Plan): Row[] {
           ? t('plan.goal.saving', { amount: money(g.autoSaveMinor, 'EGP') })
           : t(`plan.goal.types.${g.type}`),
         value: money(g.targetMinor, 'EGP'),
+      }));
+    case 'sinkingFunds':
+      return plan.sinkingFunds.map((f) => ({
+        id: f.id,
+        icon: 'calendar',
+        title: f.name,
+        subtitle: [
+          f.repeatsYearly ? t('plan.fund.everyYear') : t('plan.fund.once'),
+          shortDate(`${f.dueDate}T12:00:00`),
+          f.isActive ? null : t('plan.inactive'),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        value: money(f.amountMinor, 'EGP'),
       }));
   }
 }

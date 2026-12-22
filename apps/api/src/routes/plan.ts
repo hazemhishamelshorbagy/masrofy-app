@@ -4,6 +4,7 @@ import {
   gameyaInputSchema,
   goalInputSchema,
   incomeSourceInputSchema,
+  sinkingFundInputSchema,
 } from '@masrofy/shared';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -47,6 +48,7 @@ export function planRouters(plan: PlanService) {
     debts: resourceRouter(plan.debts, debtInputSchema, 'debts'),
     gameyas: resourceRouter(plan.gameyas, gameyaInputSchema, 'gameyas'),
     goals: resourceRouter(plan.goals, goalInputSchema, 'goals'),
+    sinkingFunds: resourceRouter(plan.sinkingFunds, sinkingFundInputSchema, 'sinkingFunds'),
   };
 }
 

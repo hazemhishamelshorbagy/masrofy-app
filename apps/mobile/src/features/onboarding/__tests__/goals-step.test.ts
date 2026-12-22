@@ -2,7 +2,7 @@ import type { Plan } from '@masrofy/shared';
 
 import { suggestedEmergencyFund } from '../goals-step';
 
-const empty: Plan = { incomes: [], bills: [], debts: [], gameyas: [], goals: [] };
+const empty: Plan = { incomes: [], bills: [], debts: [], gameyas: [], goals: [], sinkingFunds: [] };
 const bill = (amountMinor: number, frequency: Plan['bills'][number]['frequency'], isActive = true) => ({
   id: `${amountMinor}-${frequency}`,
   name: 'b',
@@ -23,8 +23,8 @@ describe('suggested emergency fund', () => {
       ...empty,
       bills: [bill(800_000, 'monthly'), bill(1_200_000, 'yearly'), bill(999_900, 'monthly', false)],
       debts: [
-        { id: 'd', name: 'valU', lender: null, kind: 'bnpl', instalmentMinor: 250_000, remainingMinor: 1_000_000, dueDay: 20, endDate: null },
-        { id: 'e', name: 'done', lender: null, kind: 'loan', instalmentMinor: 500_000, remainingMinor: 0, dueDay: 5, endDate: null },
+        { id: 'd', name: 'valU', lender: null, kind: 'bnpl', instalmentMinor: 250_000, remainingMinor: 1_000_000, dueDay: 20, endDate: null, interestRateBps: null },
+        { id: 'e', name: 'done', lender: null, kind: 'loan', instalmentMinor: 500_000, remainingMinor: 0, dueDay: 5, endDate: null, interestRateBps: null },
       ],
     };
     // (8,000 + 1,000 + 2,500) × 3 = 34,500 → 35,000 EGP

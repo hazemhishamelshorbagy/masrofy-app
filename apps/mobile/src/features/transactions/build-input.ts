@@ -13,7 +13,15 @@ export type DraftValues = {
   note: string;
   rate: string;
   occurredAt: string;
+  /** "goal:<id>" / "fund:<id>" when the expense is paid from savings; '' when not. */
+  paidFrom: string;
 };
+
+/** "fund:abc" → { kind: 'fund', id: 'abc' }. */
+export function decodePaidFrom(value: string): { kind: 'goal' | 'fund'; id: string } | undefined {
+  const [kind, id] = value.split(':');
+  return (kind === 'goal' || kind === 'fund') && id ? { kind, id } : undefined;
+}
 
 type Context = {
   accountCurrency?: CurrencyCode;
@@ -79,8 +87,9 @@ export function buildTransactionInput(
       categoryId: v.categoryId,
       merchant: v.merchant.trim() || undefined,
       ...(rate ? { fxRateToBase: rate } : {}),
+      ...(v.kind === 'expense' && decodePaidFrom(v.paidFrom) ? { paidFrom: decodePaidFrom(v.paidFrom) } : {}),
       occurredAt: v.occurredAt,
       note,
     },
-  };
+  } as { input: TransactionInput };
 }

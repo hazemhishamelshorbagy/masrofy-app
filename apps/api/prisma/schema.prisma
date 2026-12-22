@@ -24,6 +24,8 @@ model User {
   startingBalanceMinor  BigInt?        @map("starting_balance_minor")
   /// If the daily amount falls below this, goal auto-saves pause for the cycle.
   safeToSpendFloorMinor BigInt?        @map("safe_to_spend_floor_minor")
+  /// Yearly inflation the user chose for the inflation view, in basis points (13.5% = 1350).
+  inflationRateBps      Int?           @map("inflation_rate_bps")
   createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz
   refreshTokens         RefreshToken[]
@@ -37,6 +39,9 @@ model User {
   gameyas               Gameya[]
   goals                 Goal[]
   budgets               Budget[]
+  sinkingFunds          SinkingFund[]
+  contributions         SavingsContribution[]
+  debtPayments          DebtPayment[]
   currency              Currency       @relation(fields: [baseCurrency], references: [code])
 
   @@map("users")
@@ -190,11 +195,19 @@ model Transaction {
   category        Category?       @relation(fields: [categoryId], references: [id])
   refundOf        Transaction?    @relation("refunds", fields: [refundOfId], references: [id], onDelete: Restrict)
   refunds         Transaction[]   @relation("refunds")
+  /// Expense paid with money put aside for a goal or a sinking fund.
+  goalId          String?         @map("goal_id") @db.Uuid
+  sinkingFundId   String?         @map("sinking_fund_id") @db.Uuid
+  goal            Goal?           @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  sinkingFund     SinkingFund?    @relation(fields: [sinkingFundId], references: [id], onDelete: SetNull)
+  debtPayment     DebtPayment?
 
   @@index([userId, occurredAt(sort: Desc), id(sort: Desc)])
   @@index([accountId])
   @@index([toAccountId])
   @@index([refundOfId])
+  @@index([goalId])
+  @@index([sinkingFundId])
   @@map("transactions")
 }
 
@@ -296,8 +309,11 @@ model Debt {
   remainingMinor  BigInt    @map("remaining_minor")
   dueDay          Int       @map("due_day") @db.SmallInt
   endDate         DateTime? @map("end_date") @db.Date
+  /// Yearly interest in basis points. Null = none (or already inside the instalment).
+  interestRateBps Int?      @map("interest_rate_bps")
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments        DebtPayment[]
 
   @@index([userId])
   @@map("debts")
@@ -342,6 +358,8 @@ model Goal {
   isActive      Boolean   @default(true) @map("is_active")
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions SavingsContribution[]
+  expenses      Transaction[]
 
   @@index([userId])
   @@map("goals")
@@ -374,4 +392,71 @@ model BudgetCategoryLimit {
 
   @@id([budgetId, categoryId])
   @@map("budget_category_limits")
+}
+
+enum SinkingPreset {
+  ramadan
+  eid
+  summer
+  back_to_school
+  car_license
+  insurance
+  gifts
+  other
+}
+
+/// A big cost that comes on a known date (Ramadan, Eid, summer, car license): saved for monthly.
+model SinkingFund {
+  id            String                @id @default(uuid()) @db.Uuid
+  userId        String                @map("user_id") @db.Uuid
+  name          String
+  preset        SinkingPreset         @default(other)
+  amountMinor   BigInt                @map("amount_minor")
+  dueDate       DateTime              @map("due_date") @db.Date
+  repeatsYearly Boolean               @default(true) @map("repeats_yearly")
+  isActive      Boolean               @default(true) @map("is_active")
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions SavingsContribution[]
+  expenses      Transaction[]
+
+  @@index([userId])
+  @@map("sinking_funds")
+}
+
+/// Money put aside for (positive) or taken from (negative) a goal or a sinking fund. Exactly one of the two.
+/// The money stays in the user's accounts: this only labels it.
+model SavingsContribution {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  goalId        String?      @map("goal_id") @db.Uuid
+  sinkingFundId String?      @map("sinking_fund_id") @db.Uuid
+  amountMinor   BigInt       @map("amount_minor")
+  note          String?
+  occurredAt    DateTime     @map("occurred_at") @db.Timestamptz
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal          Goal?        @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  sinkingFund   SinkingFund? @relation(fields: [sinkingFundId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
+  @@index([sinkingFundId])
+  @@map("savings_contributions")
+}
+
+/// A payment towards a debt. Lowers the debt's remaining amount. Can be linked to the expense that paid it.
+model DebtPayment {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  debtId        String       @map("debt_id") @db.Uuid
+  amountMinor   BigInt       @map("amount_minor")
+  transactionId String?      @unique @map("transaction_id") @db.Uuid
+  occurredAt    DateTime     @map("occurred_at") @db.Timestamptz
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  debt          Debt         @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([debtId])
+  @@map("debt_payments")
 }

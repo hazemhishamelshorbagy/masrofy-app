@@ -7,7 +7,7 @@ import { useTranslation } from '@/i18n';
 import { minorToInput } from '@/lib/format';
 
 import { FormChips, FormText } from '../form-fields';
-import { parseDateInput, parseDay } from '../parse';
+import { bpsToInput, parseDateInput, parseDay, parsePercent } from '../parse';
 import { PlanFormShell } from './plan-form-shell';
 
 const schema = z
@@ -19,11 +19,13 @@ const schema = z
     remaining: z.string(),
     dueDay: z.string(),
     endDate: z.string(),
+    interest: z.string(),
   })
   .refine((v) => parseAmount(v.instalment, 'EGP') !== null, { path: ['instalment'] })
   .refine((v) => v.remaining.trim() === '' || parseAmount(v.remaining, 'EGP') !== null, { path: ['remaining'] })
   .refine((v) => parseDay(v.dueDay) !== null, { path: ['dueDay'] })
-  .refine((v) => v.endDate.trim() === '' || parseDateInput(v.endDate) !== null, { path: ['endDate'] });
+  .refine((v) => v.endDate.trim() === '' || parseDateInput(v.endDate) !== null, { path: ['endDate'] })
+  .refine((v) => parsePercent(v.interest) !== undefined, { path: ['interest'] });
 type Values = z.infer<typeof schema>;
 
 type Props = {
@@ -46,6 +48,7 @@ export function DebtForm({ item, saving, error, onSubmit, onDelete }: Props) {
       remaining: item?.remainingMinor ? minorToInput(item.remainingMinor, 2) : '',
       dueDay: item ? String(item.dueDay) : '1',
       endDate: item?.endDate ?? '',
+      interest: bpsToInput(item?.interestRateBps),
     },
   });
   const errors = formState.errors;
@@ -61,6 +64,7 @@ export function DebtForm({ item, saving, error, onSubmit, onDelete }: Props) {
       remainingMinor: v.remaining.trim() === '' ? instalmentMinor * 12 : (parseAmount(v.remaining, 'EGP') ?? 0),
       dueDay: parseDay(v.dueDay) ?? 1,
       endDate: v.endDate.trim() === '' ? null : parseDateInput(v.endDate),
+      interestRateBps: parsePercent(v.interest) ?? null,
     });
   });
 
@@ -94,6 +98,15 @@ export function DebtForm({ item, saving, error, onSubmit, onDelete }: Props) {
         label={t('common.optional', { label: t('plan.debt.remaining') })}
         keyboardType="decimal-pad"
         error={errors.remaining && t('transactions.errors.amount')}
+      />
+      <FormText
+        control={control}
+        name="interest"
+        label={t('common.optional', { label: t('plan.debt.interest') })}
+        hint={t('plan.debt.interestHint')}
+        keyboardType="decimal-pad"
+        placeholder="0"
+        error={errors.interest && t('plan.debt.invalidInterest')}
       />
       <FormText control={control} name="lender" label={t('common.optional', { label: t('plan.debt.lender') })} />
       <FormText

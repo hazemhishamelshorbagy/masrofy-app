@@ -12,6 +12,7 @@ import { DebtForm } from './forms/debt-form';
 import { GameyaForm } from './forms/gameya-form';
 import { GoalForm } from './forms/goal-form';
 import { IncomeForm } from './forms/income-form';
+import { SinkingFundForm } from './forms/sinking-fund-form';
 
 type Props = {
   kind: PlanKind;
@@ -71,5 +72,7 @@ export function PlanItemEditor({ kind, id, templateId, goalType, goalTargetMinor
           preset={goalType ? { type: goalType, targetMinor: goalTargetMinor } : undefined}
         />
       );
+    case 'sinkingFunds':
+      return <SinkingFundForm {...common} item={plan.sinkingFunds.find((i) => i.id === id)} />;
   }
 }

@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
 import { TextField } from '@/components/text-field';
 import { parseDateInput } from '@/features/plan/parse';
+import { useSavings } from '@/features/savings/api';
 import type { Category } from '@/features/reference/api';
 import { useTranslation } from '@/i18n';
 import { localDayIso, minorToInput, nowIso, shortDate } from '@/lib/format';
@@ -49,6 +50,7 @@ function initialValues(today: string, existing?: Transaction, refundOf?: Transac
     note: existing?.note ?? '',
     rate: existing?.fxRateToBase && existing.fxRateToBase !== '1' ? existing.fxRateToBase : '',
     occurredAt: existing?.occurredAt ?? today,
+    paidFrom: existing?.paidFrom ? `${existing.paidFrom.kind}:${existing.paidFrom.id}` : '',
   };
 }
 
@@ -62,6 +64,7 @@ export function TransactionForm({ accounts, categories, baseCurrency, existing, 
   const [otherDay, setOtherDay] = useState<string | null>(null);
   const [otherDayError, setOtherDayError] = useState(false);
   const { data: merchants = [] } = useMerchants();
+  const { data: savings } = useSavings();
   // Editing a field clears its error message right away.
   const set = <K extends keyof DraftValues>(key: K, value: DraftValues[K]) => {
     setV((old) => ({ ...old, [key]: value }));
@@ -84,6 +87,12 @@ export function TransactionForm({ accounts, categories, baseCurrency, existing, 
   ];
   const err = (key: keyof DraftErrors) => (errors[key] ? t(errors[key]) : undefined);
   const suggestions = v.kind === 'expense' ? matchMerchants(merchants, v.merchant) : [];
+  // "Paid from savings": pots with money in them (and the one already chosen).
+  const pots = [
+    ...(savings?.funds ?? []).map((f) => ({ value: `fund:${f.fund.id}`, label: f.fund.name, saved: f.status.savedMinor })),
+    ...(savings?.goals ?? []).map((g) => ({ value: `goal:${g.goal.id}`, label: g.goal.name, saved: g.progress.savedMinor })),
+  ].filter((p) => p.saved > 0 || p.value === v.paidFrom);
+  const potOptions = pots.length ? [{ value: '', label: t('transactions.notFromSavings') }, ...pots.map(({ value, label }) => ({ value, label }))] : [];
 
   const submit = () => {
     let occurredAt = v.occurredAt;
@@ -219,6 +228,16 @@ export function TransactionForm({ accounts, categories, baseCurrency, existing, 
           error={otherDayError ? t('transactions.errors.date') : undefined}
         />
       ) : null}
+      {v.kind === 'expense' && potOptions.length ? (
+        <View style={styles.group}>
+          <ChipSelect label={t('transactions.paidFrom')} options={potOptions} value={v.paidFrom} onChange={(x) => set('paidFrom', x)} />
+          {v.paidFrom ? (
+            <AppText variant="caption" color="textMuted">
+              {t('transactions.paidFromHint')}
+            </AppText>
+          ) : null}
+        </View>
+      ) : null}
       <TextField label={t('common.optional', { label: t('transactions.note') })} value={v.note} onChangeText={(x) => set('note', x)} />
       {error ? (
         <AppText color="danger" accessibilityRole="alert">
@@ -230,4 +249,4 @@ export function TransactionForm({ accounts, categories, baseCurrency, existing, 
   );
 }
 
-const styles = StyleSheet.create({ form: { gap: spacing(4) } });
+const styles = StyleSheet.create({ form: { gap: spacing(4) }, group: { gap: spacing(2) } });

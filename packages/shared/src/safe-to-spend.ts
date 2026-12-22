@@ -6,6 +6,7 @@ import { type BillFrequency, FREQUENCY_MONTHS } from './plan';
  * numbers, this decides. All amounts are minor units of the base currency (EGP piasters).
  *
  *   allowance  = expected income this cycle − bills − installments − gam'eya − goal auto-saves
+ *                − big-yearly-cost reserves (sinking funds)
  *   daily      = (allowance − spent before today) ÷ days left (including today)
  *   left today = daily − spent today
  *
@@ -26,6 +27,8 @@ export type StsBill = { amountMinor: number; frequency: BillFrequency; dueDay: n
 export type StsDebt = { instalmentMinor: number; remainingMinor: number; dueDay: number; endDate: string | null };
 export type StsGameya = { name: string; monthlyMinor: number; membersCount: number; startMonth: string; myTurnMonth: string };
 export type StsGoal = { autoSaveMinor: number | null; isActive: boolean };
+/** A sinking fund (Ramadan, Eid, summer…): what to put aside this month, worked out by `sinkingFundStatus`. */
+export type StsSinkingFund = { reserveMinor: number };
 
 /** One money movement, already reduced to what the calculation needs. */
 export type StsEvent = {
@@ -53,6 +56,7 @@ export type SafeToSpendInput = {
   debts: StsDebt[];
   gameyas: StsGameya[];
   goals: StsGoal[];
+  sinkingFunds?: StsSinkingFund[];
   /** Spending and income of roughly the last 4 months. */
   events: StsEvent[];
 };
@@ -74,7 +78,15 @@ export type SafeToSpend = {
   cycleEnd: string;
   daysLeft: number;
   incomeMinor: number;
-  commitments: { billsMinor: number; debtsMinor: number; gameyasMinor: number; goalsMinor: number; totalMinor: number };
+  commitments: {
+    billsMinor: number;
+    debtsMinor: number;
+    gameyasMinor: number;
+    goalsMinor: number;
+    /** Sinking funds. Never paused by the floor rule: these costs will come. */
+    fundsMinor: number;
+    totalMinor: number;
+  };
   allowanceMinor: number;
   spentBeforeTodayMinor: number;
   spentTodayMinor: number;
@@ -151,7 +163,15 @@ function fullCommitments(input: SafeToSpendInput, start: string, withGoals: bool
   const goalsMinor = withGoals
     ? sum(input.goals.filter((g) => g.isActive && g.autoSaveMinor).map((g) => g.autoSaveMinor ?? 0))
     : 0;
-  return { billsMinor, debtsMinor, gameyasMinor, goalsMinor, totalMinor: billsMinor + debtsMinor + gameyasMinor + goalsMinor };
+  const fundsMinor = sum((input.sinkingFunds ?? []).map((f) => Math.max(0, f.reserveMinor)));
+  return {
+    billsMinor,
+    debtsMinor,
+    gameyasMinor,
+    goalsMinor,
+    fundsMinor,
+    totalMinor: billsMinor + debtsMinor + gameyasMinor + goalsMinor + fundsMinor,
+  };
 }
 
 /**
@@ -174,7 +194,7 @@ function partialCommitments(input: SafeToSpendInput, from: string, end: string):
       .filter((d) => d.remainingMinor > 0 && (d.endDate === null || d.endDate >= from))
       .map((d) => Math.min(d.instalmentMinor * dueCount(d.dueDay, from, end), d.remainingMinor)),
   );
-  return { billsMinor, debtsMinor, gameyasMinor: 0, goalsMinor: 0, totalMinor: billsMinor + debtsMinor };
+  return { billsMinor, debtsMinor, gameyasMinor: 0, goalsMinor: 0, fundsMinor: 0, totalMinor: billsMinor + debtsMinor };
 }
 
 function gameyaActive(g: StsGameya, month: string): boolean {

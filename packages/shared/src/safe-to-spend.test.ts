@@ -89,6 +89,7 @@ describe('safe to spend — salary cycle', () => {
       debtsMinor: E(2500),
       gameyasMinor: E(3000),
       goalsMinor: E(2000),
+      fundsMinor: 0,
       totalMinor: E(16000),
     });
     expect(r.allowanceMinor).toBe(E(9000));
@@ -219,6 +220,13 @@ describe('safe to spend — commitments', () => {
     expect(fine.goalsPaused).toBe(false);
     expect(fine.dailyMinor).toBe(E(600));
   });
+
+  it('reserves sinking funds every cycle, and never pauses them', () => {
+    const r = calculateSafeToSpend(ahmed({ sinkingFunds: [{ reserveMinor: E(1500) }], floorMinor: E(700) }));
+    expect(r.commitments.fundsMinor).toBe(E(1500));
+    expect(r.goalsPaused).toBe(true);
+    expect(r.allowanceMinor).toBe(E(9500)); // 25,000 − 14,000 (no goals) − 1,500
+  });
 });
 
 describe('safe to spend — joined in the middle of a cycle', () => {
@@ -235,7 +243,7 @@ describe('safe to spend — joined in the middle of a cycle', () => {
     expect(r.cycleStart).toBe('2027-01-10');
     expect(r.cycleEnd).toBe('2027-01-25');
     // Rent (due 1st) already passed; internet (15th) and the installment (20th) are still ahead.
-    expect(r.commitments).toEqual({ billsMinor: E(500), debtsMinor: E(2500), gameyasMinor: 0, goalsMinor: 0, totalMinor: E(3000) });
+    expect(r.commitments).toEqual({ billsMinor: E(500), debtsMinor: E(2500), gameyasMinor: 0, goalsMinor: 0, fundsMinor: 0, totalMinor: E(3000) });
     expect(r.allowanceMinor).toBe(E(2000));
     // The 999 spent before joining is already out of the starting balance.
     expect(r.spentBeforeTodayMinor).toBe(E(300));

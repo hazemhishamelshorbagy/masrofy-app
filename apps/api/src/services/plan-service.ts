@@ -14,9 +14,12 @@ import type {
   IncomeSourceInput,
   IncomeType,
   Plan,
+  SinkingFund as SinkingFundDto,
+  SinkingFundInput,
+  SinkingPreset,
 } from '@masrofy/shared';
 
-import type { Bill, Debt, Gameya, Goal, IncomeSource } from '../generated/prisma/client';
+import type { Bill, Debt, Gameya, Goal, IncomeSource, SinkingFund } from '../generated/prisma/client';
 import { AppError } from '../lib/errors';
 import { toDateOnly, toNumber, toNumberOrNull } from '../lib/money';
 import type { PrismaClient } from '../lib/prisma';
@@ -160,6 +163,7 @@ export function createPlanService(prisma: PrismaClient) {
       remainingMinor: toNumber(r.remainingMinor),
       dueDay: r.dueDay,
       endDate: dateOnly(r.endDate),
+      interestRateBps: r.interestRateBps,
     }),
   });
 
@@ -209,21 +213,44 @@ export function createPlanService(prisma: PrismaClient) {
     }),
   });
 
+  const sinkingFunds = resource<SinkingFund, SinkingFundInput, SinkingFundDto>({
+    notFoundCode: 'SINKING_FUND_NOT_FOUND',
+    store: {
+      list: (userId) => prisma.sinkingFund.findMany({ where: { userId }, ...ordered }),
+      find: (userId, id) => prisma.sinkingFund.findFirst({ where: { id, userId } }),
+      create: (userId, data) => prisma.sinkingFund.create({ data: { ...(data as SinkingFundData), userId } }),
+      update: (id, data) => prisma.sinkingFund.update({ where: { id }, data: data as SinkingFundData }),
+      remove: (id) => prisma.sinkingFund.delete({ where: { id } }),
+    },
+    toData: (f) => ({ ...f, amountMinor: BigInt(f.amountMinor), dueDate: toDateOnly(f.dueDate) }),
+    toDto: (r) => ({
+      id: r.id,
+      name: r.name,
+      preset: r.preset as SinkingPreset,
+      amountMinor: toNumber(r.amountMinor),
+      dueDate: dateOnly(r.dueDate) ?? '',
+      repeatsYearly: r.repeatsYearly,
+      isActive: r.isActive,
+    }),
+  });
+
   return {
     incomes,
     bills,
     debts,
     gameyas,
     goals,
+    sinkingFunds,
     async all(userId: string): Promise<Plan> {
-      const [i, b, d, g, gl] = await Promise.all([
+      const [i, b, d, g, gl, sf] = await Promise.all([
         incomes.list(userId),
         bills.list(userId),
         debts.list(userId),
         gameyas.list(userId),
         goals.list(userId),
+        sinkingFunds.list(userId),
       ]);
-      return { incomes: i, bills: b, debts: d, gameyas: g, goals: gl };
+      return { incomes: i, bills: b, debts: d, gameyas: g, goals: gl, sinkingFunds: sf };
     },
   };
 }
@@ -234,5 +261,6 @@ type BillData = Omit<Bill, 'id' | 'userId' | 'createdAt'>;
 type DebtData = Omit<Debt, 'id' | 'userId' | 'createdAt'>;
 type GameyaData = Omit<Gameya, 'id' | 'userId' | 'createdAt'>;
 type GoalData = Omit<Goal, 'id' | 'userId' | 'createdAt'>;
+type SinkingFundData = Omit<SinkingFund, 'id' | 'userId' | 'createdAt'>;
 
 export type PlanService = ReturnType<typeof createPlanService>;

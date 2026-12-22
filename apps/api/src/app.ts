@@ -17,14 +17,23 @@ import { healthRouter } from './routes/health';
 import { meRouter } from './routes/me';
 import { planRouter, planRouters } from './routes/plan';
 import { referenceRouter } from './routes/reference';
+import {
+  contributionsRouter,
+  debtPaymentRouter,
+  debtPaymentsRouter,
+  potRouter,
+  savingsRouter,
+} from './routes/savings';
 import { transactionsRouter } from './routes/transactions';
 import { createAccountService } from './services/account-service';
 import { createAnalyticsService } from './services/analytics-service';
 import { createAuthService } from './services/auth-service';
 import { createBudgetService } from './services/budget-service';
+import { createDebtPaymentService } from './services/debt-payment-service';
 import { createDashboardService } from './services/dashboard-service';
 import { createFxService } from './services/fx-service';
 import { createPlanService } from './services/plan-service';
+import { createSavingsService } from './services/savings-service';
 import { createTransactionService } from './services/transaction-service';
 
 type AppDeps = {
@@ -46,7 +55,9 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   const accounts = createAccountService(prisma, fx);
   const transactions = createTransactionService(prisma, accounts);
   const plan = createPlanService(prisma);
-  const dashboard = createDashboardService({ prisma, accounts, fx, plan, clock });
+  const savings = createSavingsService({ prisma, plan, clock });
+  const debtPayments = createDebtPaymentService({ prisma, transactions, clock });
+  const dashboard = createDashboardService({ prisma, accounts, fx, plan, savings, clock });
   const analytics = createAnalyticsService(prisma, clock);
   const budgets = createBudgetService(prisma, analytics);
   const planRoutes = planRouters(plan);
@@ -68,9 +79,13 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   app.use('/plan', authenticated, planRouter(plan));
   app.use('/income-sources', authenticated, planRoutes.incomes);
   app.use('/bills', authenticated, upcomingBillsRouter(plan, clock), planRoutes.bills);
-  app.use('/debts', authenticated, planRoutes.debts);
+  app.use('/debts', authenticated, debtPaymentsRouter(debtPayments), planRoutes.debts);
+  app.use('/debt-payments', authenticated, debtPaymentRouter(debtPayments));
   app.use('/gameyas', authenticated, planRoutes.gameyas);
-  app.use('/goals', authenticated, planRoutes.goals);
+  app.use('/goals', authenticated, potRouter(savings, 'goal'), planRoutes.goals);
+  app.use('/sinking-funds', authenticated, potRouter(savings, 'fund'), planRoutes.sinkingFunds);
+  app.use('/contributions', authenticated, contributionsRouter(savings));
+  app.use('/savings', authenticated, savingsRouter(savings));
   app.use('/dashboard', authenticated, dashboardRouter(dashboard));
   app.use('/onboarding', authenticated, onboardingRouter(dashboard));
   app.use('/analytics', authenticated, analyticsRouter(analytics));

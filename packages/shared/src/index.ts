@@ -10,3 +10,6 @@ export * from './safe-to-spend';
 export * from './analytics';
 export * from './budgets';
 export * from './bills';
+export * from './savings';
+export * from './payoff';
+export * from './inflation';

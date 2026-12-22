@@ -14,6 +14,7 @@ import { APP_TIME_ZONE, type Clock } from '../lib/time';
 import type { AccountService } from './account-service';
 import type { FxService } from './fx-service';
 import type { PlanService } from './plan-service';
+import type { SavingsService } from './savings-service';
 
 /** Enough history for the irregular-income baseline (3 full months) and the runway average. */
 const HISTORY_DAYS = 130;
@@ -25,9 +26,10 @@ export function createDashboardService(deps: {
   accounts: AccountService;
   fx: FxService;
   plan: PlanService;
+  savings: SavingsService;
   clock: Clock;
 }) {
-  const { prisma, accounts, fx, plan, clock } = deps;
+  const { prisma, accounts, fx, plan, savings, clock } = deps;
 
   /** Bank + cash + wallet balances in the base currency (accounts with no rate are skipped). */
   async function spendableBalance(userId: string, base: CurrencyCode): Promise<number> {
@@ -49,7 +51,7 @@ export function createDashboardService(deps: {
       const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
       const base = user.baseCurrency as CurrencyCode;
 
-      const [p, spendable, txs] = await Promise.all([
+      const [p, spendable, txs, sinkingFunds] = await Promise.all([
         plan.all(userId),
         spendableBalance(userId, base),
         prisma.transaction.findMany({
@@ -58,8 +60,16 @@ export function createDashboardService(deps: {
             type: { in: ['expense', 'refund', 'income'] },
             occurredAt: { gte: new Date(`${addDays(today, -HISTORY_DAYS)}T00:00:00Z`) },
           },
-          select: { type: true, baseAmountMinor: true, occurredAt: true, category: { select: { kind: true } } },
+          select: {
+            type: true,
+            baseAmountMinor: true,
+            occurredAt: true,
+            goalId: true,
+            sinkingFundId: true,
+            category: { select: { kind: true } },
+          },
         }),
+        savings.fundReserves(userId, today),
       ]);
 
       // Everyday spending only: bills and installments were already reserved in the plan.
@@ -70,6 +80,8 @@ export function createDashboardService(deps: {
         const date = dateInZone(t.occurredAt, APP_TIME_ZONE);
         const at = t.occurredAt.getTime();
         if (t.type === 'income') events.push({ date, at, kind: 'income', amountMinor: amount });
+        // Paid from a goal or a fund: that money was put aside already, so it doesn't lower today.
+        else if (t.goalId || t.sinkingFundId) continue;
         else if (t.category?.kind === 'expense') {
           events.push({ date, at, kind: 'spend', amountMinor: t.type === 'refund' ? -amount : amount });
         }
@@ -102,11 +114,13 @@ export function createDashboardService(deps: {
         debts: p.debts,
         gameyas: p.gameyas,
         goals: p.goals,
+        sinkingFunds,
         events,
       });
 
       const planEmpty =
-        p.incomes.length + p.bills.length + p.debts.length + p.gameyas.length + p.goals.length === 0;
+        p.incomes.length + p.bills.length + p.debts.length + p.gameyas.length + p.goals.length + p.sinkingFunds.length ===
+        0;
       return { baseCurrency: base, today, safeToSpend, spendableBalanceMinor: spendable, planEmpty };
     },
 

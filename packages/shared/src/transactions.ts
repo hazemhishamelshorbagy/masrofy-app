@@ -28,10 +28,15 @@ export const expenseInputSchema = z.object({
   merchant: z.string().trim().max(80).optional(),
   /** Required only when the account currency is not the user's base currency. */
   fxRateToBase: rateSchema.optional(),
+  /**
+   * Paid with money you had put aside: a goal (the car) or a sinking fund (Eid clothes).
+   * It lowers that savings pot and does not lower "safe to spend" (the money was reserved already).
+   */
+  paidFrom: z.object({ kind: z.enum(['goal', 'fund']), id: z.uuid() }).optional(),
   ...base,
 });
 
-export const incomeInputSchema = expenseInputSchema.extend({ type: z.literal('income') });
+export const incomeInputSchema = expenseInputSchema.omit({ paidFrom: true }).extend({ type: z.literal('income') });
 
 /** Moving your own money between your own accounts. Not spending, not income. */
 export const transferInputSchema = z.object({
@@ -93,6 +98,8 @@ export type Transaction = {
   toAmountMinor: number | null;
   toCurrency: string | null;
   refundOfId: string | null;
+  /** Expenses paid from a savings goal or sinking fund. */
+  paidFrom: { kind: 'goal' | 'fund'; id: string } | null;
   createdAt: string;
 };
 

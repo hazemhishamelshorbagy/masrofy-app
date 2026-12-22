@@ -5,11 +5,12 @@
 savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
 crypto opportunities, all with honest odds.
 
-> **Status: milestone 4 (analytics, budgets, subscriptions) done.** The Spending tab shows where the
-> month's money went (by category and by day, compared with the same days last month), transactions
-> can be searched and filtered, monthly budgets warn at 80% and when a limit is passed, Home lists
-> bills due this week, and a Subscriptions screen shows what your renewals cost a year. Onboarding and
-> **safe to spend today** work since milestone 3. Goals and debt payoff come next (see [Roadmap](#roadmap)).
+> **Status: milestone 5 (goals, sinking funds, debt payoff, inflation) done.** The Goals tab shows
+> each goal's progress and whether the monthly saving reaches it on time; "big yearly costs" (Ramadan,
+> Eid, summer, car license) save a little each month and are kept out of **safe to spend today**;
+> debts show their end month, what paying extra does, and a snowball/avalanche debt-free plan; with a
+> yearly inflation rate you enter, goals show their real future cost. Spending analytics, budgets and
+> subscriptions work since milestone 4. Zakat & giving come next (see [Roadmap](#roadmap)).
 
 ---
 
@@ -177,7 +178,7 @@ docker compose exec postgres createdb -U masrofy masrofy_test
 2. ✅ **Core money model:** accounts, multi-currency transactions, transfers, refunds, FX rates.
 3. ✅ **Onboarding + dashboard:** incomes, bills, installments, gam'eya, emergency fund, first goal, safe-to-spend.
 4. ✅ **Transactions, analytics, budgets, subscriptions:** spending by category and day, search, monthly budgets with alerts, upcoming bills, subscriptions.
-5. **Goals, sinking funds, debt payoff, inflation view.**
+5. ✅ **Goals, sinking funds, debt payoff, inflation view:** goal progress, yearly costs saved monthly, payments and payoff plans, real future costs.
 6. **Zakat & giving.**
 7. **Personal chances.**
 8. **Opportunity engine core:** worker, ingestion, backtests, ranker, Chances feed, track record.

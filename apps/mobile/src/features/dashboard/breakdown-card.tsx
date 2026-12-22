@@ -25,6 +25,7 @@ export function BreakdownCard({ dashboard }: { dashboard: Dashboard }) {
     { label: t('home.installments'), value: s.commitments.debtsMinor, minus: true },
     { label: t('home.gameya'), value: s.commitments.gameyasMinor, minus: true },
     { label: t('home.goalSavings'), value: s.commitments.goalsMinor, minus: true },
+    { label: t('home.fundSavings'), value: s.commitments.fundsMinor, minus: true },
     { label: t('home.spentCycle'), value: s.spentBeforeTodayMinor + s.spentTodayMinor, minus: true },
   ];
   const lines: Line[] = [start, ...out.filter((line) => line.value !== 0)];
