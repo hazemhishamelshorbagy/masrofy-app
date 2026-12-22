@@ -16,7 +16,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "worker": "tsx src/worker/index.ts",
+    "ingest": "tsx src/cli/ingest.ts",
+    "backtest": "tsx src/cli/backtest.ts"
   },
   "dependencies": {
     "@masrofy/shared": "^0.1.0",

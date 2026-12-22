@@ -14,4 +14,5 @@ export * from './bills';
 export * from './savings';
 export * from './payoff';
 export * from './inflation';
+export * from './invest';
 export * from './zakat';

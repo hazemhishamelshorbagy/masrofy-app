@@ -1,19 +1,36 @@
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import type { Chance, MarketChance } from '@masrofy/shared';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { ChipSelect } from '@/components/chip-select';
 import { EmptyState } from '@/components/empty-state';
+import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { useChances, useRestoreChances } from '@/features/chances/api';
 import { ChanceCard } from '@/features/chances/chance-card';
+import { MarketCard } from '@/features/chances/market-card';
+import { mergeByScore } from '@/features/invest/format';
 import { useTranslation } from '@/i18n';
-import { spacing } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
-/** Personal chances: tips from the user's own money, best first. Market chances come later. */
+type Filter = 'all' | 'personal' | 'market';
+const isMarket = (c: Chance | MarketChance): c is MarketChance => 'chanceId' in c;
+
+/** Chances: tips from your own money and, once your emergency fund is full, market chances. Best first. */
 export default function ChancesScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { data, isLoading } = useChances();
   const restore = useRestoreChances();
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const personal = filter === 'market' ? [] : (data?.chances ?? []);
+  const market = filter === 'personal' ? [] : (data?.market ?? []);
+  const list = mergeByScore(personal, market);
+  const showLock = data?.marketLock && filter !== 'personal';
 
   return (
     <Screen edges={['top']}>
@@ -21,24 +38,53 @@ export default function ChancesScreen() {
         {t('chances.title')}
       </AppText>
       <AppText color="textMuted">{t('chances.intro')}</AppText>
+      <ChipSelect<Filter>
+        options={[
+          { value: 'all', label: t('chances.filters.all') },
+          { value: 'personal', label: t('chances.filters.personal') },
+          { value: 'market', label: t('chances.filters.market') },
+        ]}
+        value={filter}
+        onChange={setFilter}
+      />
       {isLoading || !data ? (
         <ActivityIndicator style={styles.loading} />
-      ) : data.chances.length === 0 ? (
-        <EmptyState icon="checkmark-circle-outline" title={t('chances.noneTitle')} message={t('chances.none')} />
       ) : (
-        data.chances.map((c) => <ChanceCard key={c.id} chance={c} currency={data.baseCurrency} />)
+        <>
+          {showLock ? (
+            <View style={[styles.lock, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText variant="subtitle">{t('chances.lock.title')}</AppText>
+              <AppText color="textMuted">{t(`chances.lock.${data.marketLock}`)}</AppText>
+              <Button variant="secondary" label={t('chances.lock.action')} onPress={() => router.push('/goals')} />
+            </View>
+          ) : null}
+          {list.length === 0 && !showLock ? (
+            <EmptyState
+              icon="checkmark-circle-outline"
+              title={t('chances.noneTitle')}
+              message={filter === 'market' ? t('chances.noMarket') : t('chances.none')}
+            />
+          ) : (
+            list.map((c) =>
+              isMarket(c) ? (
+                <MarketCard key={c.chanceId} chance={c} currency={data.baseCurrency} />
+              ) : (
+                <ChanceCard key={c.id} chance={c} currency={data.baseCurrency} />
+              ),
+            )
+          )}
+          {data.hiddenCount > 0 ? (
+            <Button
+              variant="ghost"
+              label={t('chances.showHidden', { count: data.hiddenCount })}
+              loading={restore.isPending}
+              onPress={() => restore.mutate()}
+            />
+          ) : null}
+        </>
       )}
-      {data && data.hiddenCount > 0 ? (
-        <Button
-          variant="ghost"
-          label={t('chances.showHidden', { count: data.hiddenCount })}
-          loading={restore.isPending}
-          onPress={() => restore.mutate()}
-        />
-      ) : null}
-      <AppText variant="caption" color="textMuted">
-        {t('chances.marketLater')}
-      </AppText>
+      <ListRow icon="options" title={t('invest.profileTitle')} subtitle={t('invest.profileSubtitle')} onPress={() => router.push('/invest/profile')} />
+      <ListRow icon="ribbon" title={t('invest.trackTitle')} subtitle={t('invest.trackSubtitle')} onPress={() => router.push('/invest/track-record')} />
       <AppText variant="caption" color="textMuted">
         {t('chances.disclaimer')}
       </AppText>
@@ -46,4 +92,7 @@ export default function ChancesScreen() {
   );
 }
 
-const styles = StyleSheet.create({ loading: { marginTop: spacing(6) } });
+const styles = StyleSheet.create({
+  loading: { marginTop: spacing(6) },
+  lock: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
+});

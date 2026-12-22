@@ -6,6 +6,7 @@ import {
   dateInZone,
   monthKey,
   personalChances,
+  rankMarketChances,
   shiftMonth,
   snoozeUntil,
 } from '@masrofy/shared';
@@ -16,6 +17,7 @@ import { APP_TIME_ZONE, type Clock } from '../lib/time';
 import type { AnalyticsService } from './analytics-service';
 import type { BudgetService } from './budget-service';
 import type { DashboardService } from './dashboard-service';
+import type { InvestService } from './invest-service';
 import type { PlanService } from './plan-service';
 import type { SavingsService } from './savings-service';
 import type { ZakatService } from './zakat-service';
@@ -41,9 +43,10 @@ export function createChancesService(deps: {
   plan: PlanService;
   savings: SavingsService;
   zakat: ZakatService;
+  invest: InvestService;
   clock: Clock;
 }) {
-  const { prisma, analytics, budgets, dashboard, plan, savings, zakat, clock } = deps;
+  const { prisma, analytics, budgets, dashboard, plan, savings, zakat, invest, clock } = deps;
   const today = () => dateInZone(clock(), APP_TIME_ZONE);
 
   async function input(userId: string, now: string, base: CurrencyCode, faith: boolean, rate: number | null): Promise<ChancesInput> {
@@ -92,13 +95,28 @@ export function createChancesService(deps: {
       const now = today();
       const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
       const base = user.baseCurrency as CurrencyCode;
-      const [all, hidden] = await Promise.all([
+      const [all, hidden, opps, safe, { profile }] = await Promise.all([
         input(userId, now, base, user.faithLayerEnabled, user.inflationRateBps).then(personalChances),
         prisma.chanceDismissal.findMany({ where: { userId, until: { gt: toDateOnly(now) } }, select: { chanceId: true } }),
+        invest.marketOpportunities(),
+        invest.safeToInvest(userId),
+        invest.profile(userId),
       ]);
       const hiddenIds = new Set(hidden.map((h) => h.chanceId));
       const chances = all.filter((c) => !hiddenIds.has(c.id));
-      return { today: now, baseCurrency: base, chances, hiddenCount: all.length - chances.length };
+      // Market chances: only with a full emergency fund, sized from what is safe to invest.
+      const ranked = rankMarketChances(opps, profile, safe.safeMinor, now);
+      const market = safe.lock ? [] : ranked.filter((c) => !hiddenIds.has(c.chanceId));
+      const hiddenMarket = safe.lock ? 0 : ranked.length - market.length;
+      return {
+        today: now,
+        baseCurrency: base,
+        chances,
+        hiddenCount: all.length - chances.length + hiddenMarket,
+        market,
+        marketLock: opps.length > 0 ? safe.lock : null,
+        safeToInvestMinor: safe.safeMinor,
+      };
     },
 
     /** "Not now": hide this chance for 30 days. */

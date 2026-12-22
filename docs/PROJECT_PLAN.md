@@ -535,6 +535,10 @@ volatile assets (crypto, small stocks) are sized down by their risk badge
 | Sharia screening | Islamic indices/fund lists, screening provider |
 
 ### 11.11 Extra tables
+> Built in milestone 8: `assets` (with `cost_bps` in place of `asset_cost_models`), `asset_prices`
+> (close only), `strategies`, `backtest_runs` (in and out of sample in one row, `passed`),
+> `opportunities` (+ `outcome_bps` for the live record), `invest_profiles`. "Not now" on a market
+> chance uses `chance_dismissals`.
 ```
 assets              id, symbol, name, class ('gold'|'silver'|'fx'|'certificate'|'fund'|'stock'|
                     'crypto'), currency, exchange, sharia_status, is_active
@@ -567,6 +571,8 @@ conversions         id, user_id, from_ccy, to_ccy, amount_minor, rate, fee_minor
 ```
 
 ### 11.12 Extra endpoints
+> Built in milestone 8: `GET /chances?type=all|personal|<class>` (personal + market),
+> `GET/PUT /invest/profile`, `GET /invest/safe-to-invest`, `GET /invest/track-record`.
 ```
 GET  /invest/profile   PUT /invest/profile
 GET  /chances?type=all|gold|fx|deposits|stocks|crypto|personal
@@ -582,6 +588,11 @@ GET  /invest/track-record?strategy&asset
 ```
 
 ### 11.13 Worker layout
+> Built in milestone 8 inside the API package, so it shares Prisma and the config:
+> `apps/api/src/engine/` (features, odds, strategies, signal, backtest, asset plugins),
+> `apps/api/src/worker/` (prices, jobs, `index.ts` = the worker), `apps/api/src/cli/` (ingest,
+> backtest). Personal chances live in `packages/shared/src/chances.ts`; the ranker in
+> `packages/shared/src/invest.ts`. It can move to `apps/worker` when it needs its own deploy.
 ```
 apps/worker/
 ├─ ingest/      # adapters: global gold, local gold, FX/CBE, deposit rates, funds, Binance, EGX, news, macro
@@ -626,7 +637,16 @@ apps/worker/
    with no job beyond a month of spending (with the inflation loss at the user's rate), a jump in a
    varying bill (utilities, internet & mobile), two streaming or music subscriptions. Best chance
    on Home.
-8. **Engine core:** worker, plugins, ingestion, backtest CLI, ranker, Chances feed, track record.
+8. ✅ **Engine core** (done 2026-12-22): asset-class plugins (round-trip cost, risk, priced or not),
+   daily features (returns, moving averages, RSI, volatility, distance from the 1-year high),
+   three strategies (dip, trend, similar days) whose odds use only days already known then,
+   BUY/STRONG BUY with fixed thresholds, walk-forward backtest (first 60% / last 40%) that switches
+   a strategy/asset pair on only if out of sample it has ≥ 10 signals, ≥ 55% hits after costs and
+   beats simply buying; `npm run ingest` (CSV prices), `npm run backtest`, `npm run worker`
+   (signals hourly, live outcomes every 6 h); investment profile, safe to invest, ranker (one card
+   per asset, sized from safe to invest, smaller for volatile assets), market cards in the Chances
+   feed only once the emergency fund is full, and a track record (out of sample + live).
+   No real price source yet: that is milestone 9. News sentiment is neutral until then.
 9. **Phase A assets:** gold (local + global), FX, certificates & funds, crypto (Binance) — with
    news sentiment, holdings and conversions tracking.
 10. **Phase B:** EGX stocks (once a data source is chosen), silver, watchlist alerts.

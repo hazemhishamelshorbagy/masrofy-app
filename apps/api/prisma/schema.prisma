@@ -45,6 +45,7 @@ model User {
   zakatProfile          ZakatProfile?
   zakatAssets           ZakatAsset[]
   chanceDismissals      ChanceDismissal[]
+  investProfile         InvestProfile?
   zakatPayments         ZakatPayment[]
   currency              Currency              @relation(fields: [baseCurrency], references: [code])
 
@@ -534,4 +535,123 @@ model ChanceDismissal {
 
   @@id([userId, chanceId])
   @@map("chance_dismissals")
+}
+
+// ─── Milestone 8: opportunity engine core ─────────────────────────────────────
+
+enum AssetClass {
+  gold
+  silver
+  fx
+  certificate
+  fund
+  stock
+  crypto
+}
+
+/// Something with a price the engine can study: "GOLD21_EGP", "USD_EGP", "BTC_USDT"…
+model Asset {
+  id            String        @id @default(uuid()) @db.Uuid
+  symbol        String        @unique
+  name          String
+  class         AssetClass
+  currency      String        @db.Char(3)
+  /// Round-trip cost (buy + sell back) in basis points. Null = the class default.
+  costBps       Int?          @map("cost_bps")
+  isActive      Boolean       @default(true) @map("is_active")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  prices        AssetPrice[]
+  backtestRuns  BacktestRun[]
+  opportunities Opportunity[]
+
+  @@map("assets")
+}
+
+/// One closing price per asset and day, in the asset's currency.
+model AssetPrice {
+  assetId String   @map("asset_id") @db.Uuid
+  date    DateTime @db.Date
+  close   Decimal  @db.Decimal(20, 8)
+  source  String
+  asset   Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([assetId, date])
+  @@map("asset_prices")
+}
+
+/// A strategy in the code; isEnabled is the admin's switch for all assets.
+model Strategy {
+  key         String   @id
+  version     Int
+  description String
+  isEnabled   Boolean  @default(true) @map("is_enabled")
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("strategies")
+}
+
+/// A walk-forward backtest of one strategy on one asset. The latest run decides if the pair is on.
+model BacktestRun {
+  id                String   @id @default(uuid()) @db.Uuid
+  strategyKey       String   @map("strategy_key")
+  strategyVersion   Int      @map("strategy_version")
+  assetId           String   @map("asset_id") @db.Uuid
+  horizonDays       Int      @map("horizon_days") @db.SmallInt
+  costBps           Int      @map("cost_bps")
+  fromDate          DateTime @map("from_date") @db.Date
+  splitDate         DateTime @map("split_date") @db.Date
+  toDate            DateTime @map("to_date") @db.Date
+  inSignals         Int      @map("in_signals")
+  inHitRateBps      Int      @map("in_hit_rate_bps")
+  inAvgNetBps       Int      @map("in_avg_net_bps")
+  outSignals        Int      @map("out_signals")
+  outHitRateBps     Int      @map("out_hit_rate_bps")
+  outAvgNetBps      Int      @map("out_avg_net_bps")
+  outBaselineBps    Int      @map("out_baseline_bps")
+  outMaxDrawdownBps Int      @map("out_max_drawdown_bps")
+  passed            Boolean
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  asset             Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([strategyKey, assetId, createdAt])
+  @@map("backtest_runs")
+}
+
+/// A market chance found by the worker. Shared by all users; each user's view is filtered and sized.
+model Opportunity {
+  id          String   @id @default(uuid()) @db.Uuid
+  assetId     String   @map("asset_id") @db.Uuid
+  strategyKey String   @map("strategy_key")
+  date        DateTime @db.Date
+  signal      String
+  horizonDays Int      @map("horizon_days") @db.SmallInt
+  pUpBps      Int      @map("p_up_bps")
+  medianBps   Int      @map("median_bps")
+  p10Bps      Int      @map("p10_bps")
+  p90Bps      Int      @map("p90_bps")
+  nMatches    Int      @map("n_matches")
+  costBps     Int      @map("cost_bps")
+  netBps      Int      @map("net_bps")
+  riskLevel   Int      @map("risk_level") @db.SmallInt
+  reasons     Json
+  expiresAt   DateTime @map("expires_at") @db.Date
+  /// What really happened after the horizon (price change, before costs). Null until known.
+  outcomeBps  Int?     @map("outcome_bps")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, strategyKey, date])
+  @@index([expiresAt])
+  @@map("opportunities")
+}
+
+model InvestProfile {
+  userId         String       @id @map("user_id") @db.Uuid
+  riskLevel      String       @map("risk_level")
+  maxPercent     Int          @map("max_percent") @db.SmallInt
+  allowedClasses AssetClass[] @map("allowed_classes")
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("invest_profiles")
 }
