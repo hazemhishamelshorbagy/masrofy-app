@@ -14,7 +14,8 @@ export const THRESHOLDS = {
 
 /**
  * BUY when the odds are good and the median gain beats the cost; STRONG when clearly so and the
- * news agrees. News is 0 until news sentiment lands (milestone 9). Null = wait.
+ * news agrees; mostly-bad news holds a BUY back. News = (up − down) / headlines of the last 3 days,
+ * 0 when there are too few. Null = wait.
  */
 export function classify(odds: Odds, costBps: number, news = 0): { level: SignalLevel; net: number } | null {
   const net = odds.median - costBps / 10_000;

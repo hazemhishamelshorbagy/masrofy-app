@@ -11,6 +11,7 @@ import { createPrismaClient } from '../lib/prisma';
 import { APP_TIME_ZONE } from '../lib/time';
 import { generateSignals, scoreOutcomes, syncStrategies } from './engine-jobs';
 import { realFetch } from './sources/http';
+import { syncNews } from './sources/news';
 import { syncPrices } from './sources/sync';
 
 const env = loadEnv();
@@ -19,16 +20,17 @@ const prisma = createPrismaClient(env.DATABASE_URL);
 type Job = { name: string; everyMinutes: number; run: () => Promise<string> };
 const today = () => dateInZone(new Date(), APP_TIME_ZONE);
 
-/** Prices first, then signals on them. */
+/** Prices and news first, then signals on them. */
 async function pricesThenSignals() {
   const synced = await syncPrices(prisma, realFetch, today());
-  const problems = synced.filter((r) => r.note).map((r) => `${r.symbol}: ${r.note}`);
+  const news = await syncNews(prisma, realFetch, new Date());
+  const problems = [...synced.filter((r) => r.note).map((r) => `${r.symbol}: ${r.note}`), ...news.problems];
   const saved = synced.reduce((n, r) => n + r.saved, 0);
-  return `${saved} prices${problems.length ? ` (${problems.join('; ')})` : ''}, ${await generateSignals(prisma, today())} chances`;
+  return `${saved} prices, ${news.saved} headlines${problems.length ? ` (${problems.join('; ')})` : ''}, ${await generateSignals(prisma, today())} chances`;
 }
 
 const jobs: Job[] = [
-  { name: 'prices+signals', everyMinutes: 60, run: pricesThenSignals },
+  { name: 'prices+news+signals', everyMinutes: 60, run: pricesThenSignals },
   { name: 'outcomes', everyMinutes: 360, run: async () => `${await scoreOutcomes(prisma)} scored` },
 ];
 

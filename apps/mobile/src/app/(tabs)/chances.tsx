@@ -85,6 +85,8 @@ export default function ChancesScreen() {
         </>
       )}
       {filter !== 'personal' ? <TodayPrices /> : null}
+      <ListRow icon="wallet" title={t('holdings.title')} subtitle={t('holdings.moreSubtitle')} onPress={() => router.push('/holdings')} />
+      <ListRow icon="document-text" title={t('compare.title')} subtitle={t('compare.subtitle')} onPress={() => router.push('/invest/compare')} />
       <ListRow icon="options" title={t('invest.profileTitle')} subtitle={t('invest.profileSubtitle')} onPress={() => router.push('/invest/profile')} />
       <ListRow icon="ribbon" title={t('invest.trackTitle')} subtitle={t('invest.trackSubtitle')} onPress={() => router.push('/invest/track-record')} />
       <AppText variant="caption" color="textMuted">

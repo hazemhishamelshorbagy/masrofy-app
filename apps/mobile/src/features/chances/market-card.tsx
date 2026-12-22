@@ -22,6 +22,9 @@ export function MarketCard({ chance, currency }: { chance: MarketChance; currenc
   const lines = [
     t('chances.market.odds', { n: c.nMatches, pUp: percent(c.pUpBps), median: signedPercent(c.medianBps), p10: signedPercent(c.p10Bps) }),
     t('chances.market.net', { cost: signedPercent(c.costBps).replace('+', ''), net: signedPercent(c.netBps) }),
+    c.news.count >= 5
+      ? t('chances.market.news', { up: c.news.up, down: c.news.down, count: c.news.count })
+      : t('chances.market.newsFew'),
     c.suggestedMinor > 0 ? t('chances.market.amount', { amount: money(c.suggestedMinor, currency) }) : t('chances.market.noSpare'),
   ];
 
@@ -52,6 +55,12 @@ export function MarketCard({ chance, currency }: { chance: MarketChance; currenc
               {t('chances.market.track', { hit: percent(c.track.hitRateBps), n: c.track.signals, avg: signedPercent(c.track.avgNetBps) })}
             </AppText>
           ) : null}
+          {c.news.headlines.map((h) => (
+            <AppText key={h.link} variant="caption" color="textMuted" numberOfLines={2}>
+              • {h.title}
+              {h.source ? ` (${h.source})` : ''}
+            </AppText>
+          ))}
           <AppText variant="caption" color="textMuted">
             {t('chances.market.noGuarantee')}
           </AppText>

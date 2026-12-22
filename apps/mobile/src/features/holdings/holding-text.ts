@@ -1,0 +1,53 @@
+import { type HoldingDto, normalizeDigits } from '@masrofy/shared';
+import type { TFunction } from 'i18next';
+
+/** "0.015" or "٠٫٠١٥" → 0.015. Null unless it's a positive number with up to 10 decimals. */
+export function parseQuantity(text: string): number | null {
+  const cleaned = normalizeDigits(text.trim()).replace('٫', '.').replace(',', '.');
+  if (!/^\d+(\.\d{1,10})?$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return n > 0 && n <= 1e12 ? n : null;
+}
+
+/** "22" or "22.5" (%) → 2200 / 2250 basis points. Null unless between 0.01% and 100%. */
+export function parsePercentBps(text: string): number | null {
+  const cleaned = normalizeDigits(text.trim()).replace('٫', '.').replace(',', '.').replace('%', '');
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+  const bps = Math.round(Number(cleaned) * 100);
+  return bps >= 1 && bps <= 10_000 ? bps : null;
+}
+
+/** 2250 → "22.5%" */
+export const bpsText = (bps: number) => `${Number((bps / 100).toFixed(2))}%`;
+
+/** 0.015 → "0.015"; 1500 → "1,500" */
+export const quantityText = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 10 });
+
+const MARKET_NAME: Record<string, string> = { USD_EGP: 'usd', BTC_USDT: 'btc', ETH_USDT: 'eth' };
+
+/** Short, to fit one line: "Gold 21K", "US dollar", "Bitcoin", "Certificate 22%". */
+export function holdingTitle(h: HoldingDto, t: TFunction): string {
+  switch (h.kind) {
+    case 'gold':
+      return t('holdings.titles.gold', { karat: h.karat });
+    case 'fx':
+    case 'crypto':
+      return t(`holdings.titles.${MARKET_NAME[h.assetSymbol]}`);
+    case 'certificate':
+      return t('holdings.titles.certificate', { rate: bpsText(h.rateBps) });
+  }
+}
+
+/** How much: "10 g", "USD 500", "0.02", or the bank's name. */
+export function holdingAmount(h: HoldingDto): string {
+  switch (h.kind) {
+    case 'gold':
+      return `${quantityText(h.milligrams / 1000)} g`;
+    case 'fx':
+      return `USD ${quantityText(h.quantity)}`;
+    case 'crypto':
+      return quantityText(h.quantity);
+    case 'certificate':
+      return h.label;
+  }
+}

@@ -1,5 +1,7 @@
 import {
+  addMonths,
   type AssetClass,
+  type CertificateComparison,
   type CurrencyCode,
   dateInZone,
   DEFAULT_INVEST_PROFILE,
@@ -8,6 +10,9 @@ import {
   type LatestPrice,
   investProfileInputSchema,
   type MarketOpportunity,
+  type NewsHeadline,
+  type PastReturn,
+  realReturnBps,
   monthKey,
   type RiskLevel,
   type SafeToInvest,
@@ -21,6 +26,10 @@ import {
 
 import type { PrismaClient } from '../lib/prisma';
 import { CATALOG, GOLD21_OF_24 } from '../worker/sources/catalog';
+import { latestHeadlines } from '../worker/sources/news';
+
+/** What a certificate is compared with: local gold, the dollar, and world gold (in dollars). */
+const COMPARE_WITH = ['GOLD24_EGP', 'USD_EGP', 'GOLD_WORLD_USD'];
 import { APP_TIME_ZONE, type Clock } from '../lib/time';
 import type { AnalyticsService } from './analytics-service';
 import type { DashboardService } from './dashboard-service';
@@ -104,7 +113,21 @@ export function createInvestService(deps: {
         latestRuns(prisma),
       ]);
       const description = new Map(strategies.map((s) => [s.key, s.description]));
+      const headlines = new Map<string, NewsHeadline[]>();
+      for (const symbol of new Set(opps.map((o) => o.asset.symbol))) {
+        headlines.set(
+          symbol,
+          (await latestHeadlines(prisma, symbol, 3)).map((h) => ({
+            title: h.title,
+            source: h.source,
+            link: h.link,
+            publishedAt: h.publishedAt.toISOString(),
+            tone: h.tone as NewsHeadline['tone'],
+          })),
+        );
+      }
       return opps.map((o) => {
+        const reasons = (o.reasons ?? {}) as MarketOpportunity['reasons'];
         const run = runs.get(`${o.strategyKey}|${o.assetId}`);
         return {
           id: o.id,
@@ -122,7 +145,13 @@ export function createInvestService(deps: {
           netBps: o.netBps,
           riskLevel: o.riskLevel as RiskLevel,
           track: run ? { hitRateBps: run.outHitRateBps, signals: run.outSignals, avgNetBps: run.outAvgNetBps } : null,
-          reasons: (o.reasons ?? {}) as MarketOpportunity['reasons'],
+          reasons,
+          news: {
+            up: Number(reasons.newsUp ?? 0),
+            down: Number(reasons.newsDown ?? 0),
+            count: Number(reasons.newsCount ?? 0),
+            headlines: headlines.get(o.asset.symbol) ?? [],
+          },
           expiresAt: dateOnly(o.expiresAt),
         };
       });
@@ -159,6 +188,40 @@ export function createInvestService(deps: {
         prices,
         gold21: gold24 ? { priceMinor: Math.round(gold24.close * GOLD21_OF_24 * 100), date: gold24.date, source: gold24.source } : null,
       };
+    },
+
+    /**
+     * A certificate's rate against inflation (the user's own figure) and against what gold and the
+     * dollar did over the same length of time, ending today. The past isn't a forecast.
+     */
+    async compareCertificate(userId: string, rateBps: number, termMonths: number): Promise<CertificateComparison> {
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { inflationRateBps: true } });
+      const inflationBps = user.inflationRateBps ?? null;
+      const past: PastReturn[] = [];
+      for (const symbol of COMPARE_WITH) {
+        const asset = await prisma.asset.findUnique({ where: { symbol } });
+        if (!asset) continue;
+        const [first, last] = await Promise.all([
+          prisma.assetPrice.findFirst({ where: { assetId: asset.id }, orderBy: { date: 'asc' } }),
+          prisma.assetPrice.findFirst({ where: { assetId: asset.id }, orderBy: { date: 'desc' } }),
+        ]);
+        if (!first || !last) continue;
+        const fromTarget = addMonths(dateOnly(last.date), -termMonths);
+        const then =
+          dateOnly(first.date) <= fromTarget
+            ? await prisma.assetPrice.findFirst({ where: { assetId: asset.id, date: { lte: new Date(`${fromTarget}T00:00:00Z`) } }, orderBy: { date: 'desc' } })
+            : null;
+        past.push({
+          symbol,
+          name: asset.name,
+          returnBps: then ? Math.round((Number(last.close) / Number(then.close) - 1) * 10_000) : null,
+          fromDate: then ? dateOnly(then.date) : null,
+          historySince: dateOnly(first.date),
+        });
+      }
+      // A yearly rate held for the term, with simple interest.
+      const yearly = inflationBps === null ? null : realReturnBps(rateBps, inflationBps);
+      return { rateBps, termMonths, termReturnBps: Math.round((rateBps * termMonths) / 12), inflationBps, realYearlyBps: yearly, past };
     },
 
     /** How every strategy did on every asset: in the backtest (out of sample) and live. */

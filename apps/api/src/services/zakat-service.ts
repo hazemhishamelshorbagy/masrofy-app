@@ -24,6 +24,7 @@ import type { ZakatAsset, ZakatPayment, ZakatProfile } from '../generated/prisma
 import { AppError } from '../lib/errors';
 import { toDateOnly, toNumber, toNumberOrNull } from '../lib/money';
 import type { PrismaClient } from '../lib/prisma';
+import type { HoldingsService } from './holdings-service';
 import { APP_TIME_ZONE, type Clock } from '../lib/time';
 import type { AccountService } from './account-service';
 import type { FxService } from './fx-service';
@@ -69,9 +70,10 @@ export function createZakatService(deps: {
   fx: FxService;
   plan: PlanService;
   transactions: TransactionService;
+  holdings: HoldingsService;
   clock: Clock;
 }) {
-  const { prisma, accounts, fx, plan, transactions, clock } = deps;
+  const { prisma, accounts, fx, plan, transactions, holdings, clock } = deps;
   const today = () => dateInZone(clock(), APP_TIME_ZONE);
 
   const assets = resource<ZakatAsset, ZakatAssetInput, ZakatAssetDto>({
@@ -118,6 +120,9 @@ export function createZakatService(deps: {
       valued.push({ ...a, baseValueMinor });
     }
 
+    // What the user bought (Holdings): counted here automatically.
+    const holdingsMinor = (await holdings.zakatMinor(userId, profile?.goldPrice21Minor ?? null)) ?? 0;
+
     const hawl = profile?.hawlStartDate ? hawlDates(profile.hawlStartDate, now) : null;
     // Paid toward this zakat year (paying early, during the year, counts).
     const since = hawl ? startOfDayInZone(hawl.periodStart, APP_TIME_ZONE) : startOfDayInZone(`${year}-01-01`, APP_TIME_ZONE);
@@ -133,8 +138,8 @@ export function createZakatService(deps: {
     const sum = (rows: ZakatPayment[]) => rows.reduce((s, p) => s + toNumber(p.amountMinor), 0);
 
     const estimate = zakatEstimate({
-      accountsMinor: worth.totalMinor,
-      assetsMinor: valued.reduce((s, a) => s + (a.baseValueMinor ?? 0), 0),
+      accountsMinor: worth.accountsTotalMinor,
+      assetsMinor: valued.reduce((s, a) => s + (a.baseValueMinor ?? 0), 0) + holdingsMinor,
       debtsDueMinor: profile?.subtractDueDebts === false ? 0 : debtsDueNow(debts),
       nisabMinor: profile ? nisabMinor(profile.goldPrice21Minor, profile.nisabKarat) : null,
       paidMinor: sum(paymentRows.filter((p) => p.paidAt >= since)),
@@ -148,6 +153,7 @@ export function createZakatService(deps: {
       enabled: user.faithLayerEnabled,
       profile,
       assets: valued,
+      holdingsMinor,
       payments,
       estimate,
       missingRates: [...missing],

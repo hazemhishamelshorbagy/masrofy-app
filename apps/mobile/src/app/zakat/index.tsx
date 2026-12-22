@@ -149,6 +149,15 @@ export default function ZakatScreen() {
           onPress={() => router.push({ pathname: '/zakat/asset', params: { id: a.id } })}
         />
       ))}
+      {z.holdingsMinor > 0 ? (
+        <ListRow
+          icon="wallet"
+          title={t('zakat.holdingsRow')}
+          subtitle={t('zakat.holdingsHint')}
+          value={money(z.holdingsMinor, c)}
+          onPress={() => router.push('/holdings')}
+        />
+      ) : null}
       <Button variant="secondary" label={t('zakat.addAsset')} onPress={() => router.push('/zakat/asset')} />
 
       <AppText variant="subtitle" accessibilityRole="header">

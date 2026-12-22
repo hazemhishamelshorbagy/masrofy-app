@@ -26,6 +26,7 @@ import {
 } from './routes/savings';
 import { zakatRouter } from './routes/zakat';
 import { chancesRouter } from './routes/chances';
+import { holdingsRouter } from './routes/holdings';
 import { investRouter } from './routes/invest';
 import { transactionsRouter } from './routes/transactions';
 import { createAccountService } from './services/account-service';
@@ -39,6 +40,7 @@ import { createPlanService } from './services/plan-service';
 import { createSavingsService } from './services/savings-service';
 import { createZakatService } from './services/zakat-service';
 import { createChancesService } from './services/chances-service';
+import { createHoldingsService } from './services/holdings-service';
 import { createInvestService } from './services/invest-service';
 import { createTransactionService } from './services/transaction-service';
 
@@ -58,12 +60,13 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   const auth = createAuthService({ prisma, env, googleVerifier: verifier });
   const authenticated = requireAuth(env.JWT_ACCESS_SECRET);
   const fx = createFxService(prisma);
-  const accounts = createAccountService(prisma, fx);
+  const holdings = createHoldingsService({ prisma, fx, clock });
+  const accounts = createAccountService(prisma, fx, holdings.netWorthMinor);
   const transactions = createTransactionService(prisma, accounts);
   const plan = createPlanService(prisma);
   const savings = createSavingsService({ prisma, plan, clock });
   const debtPayments = createDebtPaymentService({ prisma, transactions, clock });
-  const zakat = createZakatService({ prisma, accounts, fx, plan, transactions, clock });
+  const zakat = createZakatService({ prisma, accounts, fx, plan, transactions, holdings, clock });
   const dashboard = createDashboardService({ prisma, accounts, fx, plan, savings, clock });
   const analytics = createAnalyticsService(prisma, clock);
   const budgets = createBudgetService(prisma, analytics);
@@ -98,6 +101,7 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   app.use('/zakat', authenticated, zakatRouter(zakat));
   app.use('/chances', authenticated, chancesRouter(chances));
   app.use('/invest', authenticated, investRouter(invest));
+  app.use('/holdings', authenticated, holdingsRouter(holdings));
   app.use('/dashboard', authenticated, dashboardRouter(dashboard));
   app.use('/onboarding', authenticated, onboardingRouter(dashboard));
   app.use('/analytics', authenticated, analyticsRouter(analytics));

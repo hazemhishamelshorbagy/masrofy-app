@@ -19,6 +19,7 @@ const opp = (o: Partial<MarketOpportunity> & { id: string }): MarketOpportunity 
   riskLevel: 2,
   track: { hitRateBps: 6100, signals: 40, avgNetBps: 120 },
   reasons: {},
+  news: { up: 0, down: 0, count: 0, headlines: [] },
   expiresAt: '2026-12-25',
   ...o,
 });

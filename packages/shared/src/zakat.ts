@@ -203,6 +203,8 @@ export type ZakatOverview = {
   enabled: boolean;
   profile: ZakatProfile | null;
   assets: ZakatAsset[];
+  /** Holdings (gold, dollars, crypto, certificates the user bought), counted automatically. */
+  holdingsMinor: number;
   payments: ZakatPayment[];
   estimate: ZakatEstimate;
   /** Currencies with no exchange rate: those amounts are left out. */

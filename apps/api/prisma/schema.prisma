@@ -45,6 +45,7 @@ model User {
   zakatProfile          ZakatProfile?
   zakatAssets           ZakatAsset[]
   chanceDismissals      ChanceDismissal[]
+  holdings              Holding[]
   investProfile         InvestProfile?
   zakatPayments         ZakatPayment[]
   currency              Currency              @relation(fields: [baseCurrency], references: [code])
@@ -654,4 +655,61 @@ model InvestProfile {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("invest_profiles")
+}
+
+enum HoldingKind {
+  gold
+  fx
+  crypto
+  certificate
+}
+
+enum CertificatePayout {
+  monthly
+  quarterly
+  yearly
+  maturity
+}
+
+/// Something the user bought: gold (grams + karat), dollars, crypto, or a bank certificate.
+/// Valued at the latest saved prices; counted in net worth and zakat.
+model Holding {
+  id          String             @id @default(uuid()) @db.Uuid
+  userId      String             @map("user_id") @db.Uuid
+  kind        HoldingKind
+  /// Bank name for a certificate; optional note otherwise.
+  label       String?
+  milligrams  Int?
+  karat       Int?
+  /// Market for dollars / crypto (an assets.symbol, e.g. USD_EGP, BTC_USDT).
+  assetSymbol String?            @map("asset_symbol")
+  quantity    Decimal?           @db.Decimal(28, 10)
+  /// What was paid, in EGP piasters. For a certificate: the amount put in.
+  costMinor   BigInt             @map("cost_minor")
+  /// Day bought; for a certificate, the day it started.
+  boughtOn    DateTime           @map("bought_on") @db.Date
+  rateBps     Int?               @map("rate_bps")
+  termMonths  Int?               @map("term_months")
+  payout      CertificatePayout?
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("holdings")
+}
+
+/// A news headline about a followed market, with its tone: 1 = price up, -1 = down, 0 = neither.
+model NewsItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  assetSymbol String   @map("asset_symbol")
+  title       String
+  link        String
+  source      String?
+  publishedAt DateTime @map("published_at") @db.Timestamptz
+  tone        Int
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([assetSymbol, link])
+  @@index([assetSymbol, publishedAt])
+  @@map("news_items")
 }

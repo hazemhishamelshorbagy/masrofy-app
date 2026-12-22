@@ -56,8 +56,12 @@ export type MarketOpportunity = {
   /** Out-of-sample backtest of this strategy on this asset. */
   track: { hitRateBps: number; signals: number; avgNetBps: number } | null;
   reasons: Record<string, number | string>;
+  /** Headlines of the last few days about this market. */
+  news: { up: number; down: number; count: number; headlines: NewsHeadline[] };
   expiresAt: string;
 };
+
+export type NewsHeadline = { title: string; source: string | null; link: string; publishedAt: string; tone: -1 | 0 | 1 };
 
 // ─── Safe to invest (plan §11.9) ──────────────────────────────────────────────
 
