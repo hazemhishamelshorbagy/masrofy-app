@@ -14,7 +14,11 @@ export function useZakat(enabled = true) {
 
 function useInvalidateZakat() {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: moneyKeys.zakat });
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: moneyKeys.zakat }),
+      client.invalidateQueries({ queryKey: moneyKeys.chances }),
+    ]);
 }
 
 export function useSaveZakatProfile() {

@@ -9,6 +9,7 @@ export * from './plan';
 export * from './safe-to-spend';
 export * from './analytics';
 export * from './budgets';
+export * from './chances';
 export * from './bills';
 export * from './savings';
 export * from './payoff';

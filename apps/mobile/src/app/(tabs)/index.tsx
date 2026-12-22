@@ -5,6 +5,7 @@ import { AppText } from '@/components/app-text';
 import { Fab } from '@/components/fab';
 import { Screen } from '@/components/screen';
 import { NetWorthCard } from '@/features/accounts/net-worth-card';
+import { BestChance } from '@/features/chances/best-chance';
 import { BudgetNotice } from '@/features/budgets/budget-notice';
 import { useDashboard } from '@/features/dashboard/api';
 import { BreakdownCard } from '@/features/dashboard/breakdown-card';
@@ -33,6 +34,7 @@ export default function HomeScreen() {
         <BudgetNotice />
         {dashboard ? <UpcomingBills currency={dashboard.baseCurrency} /> : null}
         {faith ? <ZakatCard /> : null}
+        <BestChance />
         {dashboard && !dashboard.planEmpty ? <BreakdownCard dashboard={dashboard} /> : null}
         <RecentTransactions />
         <NetWorthCard linkToAccounts />

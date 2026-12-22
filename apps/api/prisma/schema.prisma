@@ -11,23 +11,23 @@ datasource db {
 }
 
 model User {
-  id                    String         @id @default(uuid()) @db.Uuid
-  email                 String         @unique
-  passwordHash          String?        @map("password_hash")
-  googleSub             String?        @unique @map("google_sub")
+  id                    String                @id @default(uuid()) @db.Uuid
+  email                 String                @unique
+  passwordHash          String?               @map("password_hash")
+  googleSub             String?               @unique @map("google_sub")
   name                  String
-  baseCurrency          String         @default("EGP") @map("base_currency")
-  faithLayerEnabled     Boolean        @default(false) @map("faith_layer_enabled")
+  baseCurrency          String                @default("EGP") @map("base_currency")
+  faithLayerEnabled     Boolean               @default(false) @map("faith_layer_enabled")
   /// When onboarding finished. Null = still onboarding.
-  onboardedAt           DateTime?      @map("onboarded_at") @db.Timestamptz
+  onboardedAt           DateTime?             @map("onboarded_at") @db.Timestamptz
   /// Money in bank + cash + wallet accounts at that moment (base currency). The first cycle starts from it.
-  startingBalanceMinor  BigInt?        @map("starting_balance_minor")
+  startingBalanceMinor  BigInt?               @map("starting_balance_minor")
   /// If the daily amount falls below this, goal auto-saves pause for the cycle.
-  safeToSpendFloorMinor BigInt?        @map("safe_to_spend_floor_minor")
+  safeToSpendFloorMinor BigInt?               @map("safe_to_spend_floor_minor")
   /// Yearly inflation the user chose for the inflation view, in basis points (13.5% = 1350).
-  inflationRateBps      Int?           @map("inflation_rate_bps")
-  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  inflationRateBps      Int?                  @map("inflation_rate_bps")
+  createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime              @updatedAt @map("updated_at") @db.Timestamptz
   refreshTokens         RefreshToken[]
   categories            Category[]
   accounts              Account[]
@@ -44,8 +44,9 @@ model User {
   debtPayments          DebtPayment[]
   zakatProfile          ZakatProfile?
   zakatAssets           ZakatAsset[]
+  chanceDismissals      ChanceDismissal[]
   zakatPayments         ZakatPayment[]
-  currency              Currency       @relation(fields: [baseCurrency], references: [code])
+  currency              Currency              @relation(fields: [baseCurrency], references: [code])
 
   @@map("users")
 }
@@ -87,14 +88,14 @@ enum CategoryKind {
 
 /// userId NULL = a default category shared by everyone (stable id like "food").
 model Category {
-  id            String         @id
-  userId        String?        @map("user_id") @db.Uuid
+  id            String                @id
+  userId        String?               @map("user_id") @db.Uuid
   name          String
   icon          String
   color         String
   kind          CategoryKind
-  sortOrder     Int            @default(0) @map("sort_order")
-  user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sortOrder     Int                   @default(0) @map("sort_order")
+  user          User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   billTemplates BillTemplate[]
   transactions  Transaction[]
   bills         Bill[]
@@ -304,19 +305,19 @@ enum DebtKind {
 
 /// Installments and debts (valU, appliance installments, car loan…). Base currency.
 model Debt {
-  id              String    @id @default(uuid()) @db.Uuid
-  userId          String    @map("user_id") @db.Uuid
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
   name            String
   lender          String?
   kind            DebtKind
-  instalmentMinor BigInt    @map("instalment_minor")
-  remainingMinor  BigInt    @map("remaining_minor")
-  dueDay          Int       @map("due_day") @db.SmallInt
-  endDate         DateTime? @map("end_date") @db.Date
+  instalmentMinor BigInt        @map("instalment_minor")
+  remainingMinor  BigInt        @map("remaining_minor")
+  dueDay          Int           @map("due_day") @db.SmallInt
+  endDate         DateTime?     @map("end_date") @db.Date
   /// Yearly interest in basis points. Null = none (or already inside the instalment).
-  interestRateBps Int?      @map("interest_rate_bps")
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interestRateBps Int?          @map("interest_rate_bps")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   payments        DebtPayment[]
 
   @@index([userId])
@@ -352,16 +353,16 @@ enum GoalType {
 
 /// A savings goal. The emergency fund is a goal of type "emergency". Base currency.
 model Goal {
-  id            String    @id @default(uuid()) @db.Uuid
-  userId        String    @map("user_id") @db.Uuid
+  id            String                @id @default(uuid()) @db.Uuid
+  userId        String                @map("user_id") @db.Uuid
   type          GoalType
   name          String
-  targetMinor   BigInt    @map("target_minor")
-  targetDate    DateTime? @map("target_date") @db.Date
-  autoSaveMinor BigInt?   @map("auto_save_minor")
-  isActive      Boolean   @default(true) @map("is_active")
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetMinor   BigInt                @map("target_minor")
+  targetDate    DateTime?             @map("target_date") @db.Date
+  autoSaveMinor BigInt?               @map("auto_save_minor")
+  isActive      Boolean               @default(true) @map("is_active")
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   contributions SavingsContribution[]
   expenses      Transaction[]
 
@@ -492,16 +493,16 @@ enum ZakatAssetKind {
 
 /// Wealth outside the app's accounts that counts for zakat. Gold: grams (as mg) + karat; others: an amount.
 model ZakatAsset {
-  id          String         @id @default(uuid()) @db.Uuid
-  userId      String         @map("user_id") @db.Uuid
-  kind        ZakatAssetKind
-  label       String?
-  milligrams  Int?
-  karat       Int?
-  currency    String?        @db.Char(3)
-  valueMinor  BigInt?        @map("value_minor")
-  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  kind       ZakatAssetKind
+  label      String?
+  milligrams Int?
+  karat      Int?
+  currency   String?        @db.Char(3)
+  valueMinor BigInt?        @map("value_minor")
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("zakat_assets")
@@ -520,4 +521,17 @@ model ZakatPayment {
 
   @@index([userId, paidAt])
   @@map("zakat_payments")
+}
+
+// ─── Milestone 7: personal chances ────────────────────────────────────────────
+
+/// "Not now" on a chance: hidden until this day. Chances themselves are computed, not stored.
+model ChanceDismissal {
+  userId   String   @map("user_id") @db.Uuid
+  chanceId String   @map("chance_id")
+  until    DateTime @db.Date
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, chanceId])
+  @@map("chance_dismissals")
 }
