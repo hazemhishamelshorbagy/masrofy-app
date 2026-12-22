@@ -1,3 +1,4 @@
+import { QueryStatus } from '@/components/query-status';
 import { AlertsBanner } from '@/features/alerts/alerts-banner';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -22,7 +23,8 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const name = useAuthStore((s) => s.user?.name ?? '');
   const faith = useAuthStore((s) => s.user?.faithLayerEnabled ?? false);
-  const { data: dashboard } = useDashboard();
+  const dashboardQuery = useDashboard();
+  const dashboard = dashboardQuery.data;
 
   return (
     <View style={styles.flex}>
@@ -30,7 +32,7 @@ export default function HomeScreen() {
         <AppText variant="title" accessibilityRole="header">
           {t('home.greeting', { name })}
         </AppText>
-        <SafeToSpendCard dashboard={dashboard} />
+        {dashboardQuery.isError && !dashboard ? <QueryStatus queries={[dashboardQuery]} /> : <SafeToSpendCard dashboard={dashboard} />}
         <AlertsBanner />
         {dashboard ? <DashboardNotices dashboard={dashboard} /> : null}
         <BudgetNotice />

@@ -703,8 +703,22 @@ apps/worker/
       market followed, plus 21K gold. Checked by the worker after each price update and when the
       app reads them; only prices from the day the alert was set count. Shown on Home and in
       Chances until dismissed; can be watched again or deleted. No phone notifications yet.
-11. **Polish:** empty/loading/error states, security, export/delete, EAS builds, phone notifications
-    for price alerts.
+11. **Polish**
+    - ✅ Part 1 (done 2026-12-22):
+      - **Loading and error states:** every screen shows a spinner while loading and, if a request
+        fails, says so in plain words ("You're offline" / "This didn't load") with *Try again*,
+        instead of spinning forever.
+      - **My data:** `GET /me/export?format=csv|json`. The CSV has the transactions, oldest first,
+        with names in place of ids; cells a spreadsheet would run as formulas are made plain; a BOM
+        for Arabic in Excel. The JSON has every table of the user, without password hashes, Google
+        ids or tokens. On phones the file opens the share sheet; on the web it downloads.
+      - **Delete the account:** `POST /me/delete` with the email (and the password for password
+        accounts) removes the user and all their rows in one database transaction.
+      - **Security checks:** cross-user tests on every kind of id, rate limits (per user for export
+        and delete, per address overall, and on token refresh), 413 for big bodies, database
+        "not found" answers no longer show as 500s.
+    - Next: phone notifications (bills, price alerts), EAS builds for the stores (needs the
+      developer's Expo account).
 11. **Polish:** empty/loading/error states, security, export/delete, EAS builds.
 
 ---

@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { useCompareCertificate } from '@/features/holdings/api';
@@ -23,7 +24,8 @@ export default function CompareCertificateScreen() {
   const [term, setTerm] = useState('12');
   const [asked, setAsked] = useState<{ rateBps: number; termMonths: number } | null>(null);
   const [error, setError] = useState(false);
-  const { data, isFetching } = useCompareCertificate(asked);
+  const comparison = useCompareCertificate(asked);
+  const { data, isFetching } = comparison;
 
   const compare = () => {
     const bps = parsePercentBps(rate);
@@ -37,7 +39,7 @@ export default function CompareCertificateScreen() {
       <TextField label={t('holdings.form.rate')} value={rate} onChangeText={setRate} keyboardType="decimal-pad" placeholder="22" error={error ? t('holdings.form.rateError') : undefined} />
       <ChipSelect label={t('holdings.form.term')} options={TERMS.map((m) => ({ value: m, label: t('holdings.months', { count: Number(m) }) }))} value={term} onChange={setTerm} />
       <Button label={t('compare.action')} loading={isFetching} onPress={compare} />
-      {isFetching && !data ? <ActivityIndicator /> : null}
+      {(isFetching || comparison.isError) && !data ? <QueryStatus queries={[comparison]} compact /> : null}
       {data ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="subtitle">

@@ -1,8 +1,8 @@
 import type { CurrencyCode, Transaction } from '@masrofy/shared';
 import { DEFAULT_CURRENCY } from '@masrofy/shared';
 import { router } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
 
+import { QueryStatus } from '@/components/query-status';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/button';
 import { useAccounts } from '@/features/accounts/api';
@@ -27,7 +27,7 @@ export function TransactionEditor({ existing, refundOf }: Props) {
   const errorMessage = useMoneyErrorMessage();
   const baseCurrency = (useAuthStore((s) => s.user?.baseCurrency) ?? DEFAULT_CURRENCY) as CurrencyCode;
 
-  if (!accounts.data || !categories.data) return <ActivityIndicator />;
+  if (!accounts.data || !categories.data) return <QueryStatus queries={[accounts, categories]} />;
   if (accounts.data.length === 0) {
     return (
       <>

@@ -1,10 +1,11 @@
 import { parseAmount, payoffPlan, type PayoffStrategy } from '@masrofy/shared';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { ChipSelect } from '@/components/chip-select';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { monthAfter } from '@/features/debts/payoff-text';
@@ -17,11 +18,12 @@ import { radius, spacing, useTheme } from '@/theme';
 export default function PayoffPlanScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { data: plan } = usePlan();
+  const planQuery = usePlan();
+  const plan = planQuery.data;
   const [extra, setExtra] = useState('');
   const [strategy, setStrategy] = useState<PayoffStrategy>('avalanche');
 
-  if (!plan) return <ActivityIndicator style={styles.loading} />;
+  if (!plan) return <QueryStatus queries={[planQuery]} />;
   const debts = plan.debts
     .filter((d) => d.remainingMinor > 0)
     .map((d) => ({ id: d.id, balanceMinor: d.remainingMinor, paymentMinor: d.instalmentMinor, interestRateBps: d.interestRateBps }));
@@ -90,6 +92,5 @@ export default function PayoffPlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { marginTop: spacing(10) },
   card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
 });

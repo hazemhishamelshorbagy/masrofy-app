@@ -6,6 +6,7 @@ import type { Env } from './config/env';
 import { createGoogleVerifier, type GoogleVerifier } from './lib/google';
 import type { PrismaClient } from './lib/prisma';
 import type { Clock } from './lib/time';
+import { limitRequests } from './lib/rate-limit';
 import { errorHandler, notFound } from './middleware/error-handler';
 import { requireAuth } from './middleware/require-auth';
 import { accountsRouter, netWorthRouter } from './routes/accounts';
@@ -44,6 +45,7 @@ import { createChancesService } from './services/chances-service';
 import { createAlertsService } from './services/alerts-service';
 import { createHoldingsService } from './services/holdings-service';
 import { createInvestService } from './services/invest-service';
+import { createMyDataService } from './services/my-data-service';
 import { createTransactionService } from './services/transaction-service';
 
 type AppDeps = {
@@ -64,6 +66,7 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   const fx = createFxService(prisma);
   const holdings = createHoldingsService({ prisma, fx, clock });
   const alerts = createAlertsService({ prisma, clock });
+  const myData = createMyDataService({ prisma, clock });
   const accounts = createAccountService(prisma, fx, holdings.netWorthMinor);
   const transactions = createTransactionService(prisma, accounts);
   const plan = createPlanService(prisma);
@@ -82,10 +85,13 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS }));
   app.use(express.json({ limit: '100kb' }));
+  const testing = env.NODE_ENV === 'test';
+  // A ceiling for any one address: far above what a person tapping the app needs.
+  app.use(limitRequests({ minutes: 1, limit: 300, relaxed: testing }));
 
   app.use('/health', healthRouter(prisma));
-  app.use('/auth', authRouter({ auth, rateLimitPerWindow: env.NODE_ENV === 'test' ? 1000 : 20 }));
-  app.use('/me', authenticated, meRouter(auth));
+  app.use('/auth', authRouter({ auth, rateLimitPerWindow: testing ? 1000 : 20 }));
+  app.use('/me', authenticated, meRouter(auth, myData, clock, testing));
   app.use('/reference', authenticated, referenceRouter(prisma));
   app.use('/accounts', authenticated, accountsRouter(accounts));
   app.use('/net-worth', authenticated, netWorthRouter(accounts));

@@ -1,12 +1,13 @@
 import { extraPaymentEffect, parseAmount, payoffTime } from '@masrofy/shared';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { useAccounts } from '@/features/accounts/api';
@@ -26,7 +27,8 @@ export default function DebtScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: plan } = usePlan();
+  const planQuery = usePlan();
+  const plan = planQuery.data;
   const { data: payments = [] } = useDebtPayments(id);
   const { data: accounts = [] } = useAccounts();
   const pay = usePayDebt(id);
@@ -38,7 +40,7 @@ export default function DebtScreen() {
   const [accountId, setAccountId] = useState<string>(NO_ACCOUNT);
   const [invalid, setInvalid] = useState(false);
 
-  if (!plan) return <ActivityIndicator style={styles.loading} />;
+  if (!plan) return <QueryStatus queries={[planQuery]} />;
   if (!debt) return null;
 
   const c = 'EGP';
@@ -172,6 +174,5 @@ export default function DebtScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { marginTop: spacing(10) },
   card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
 });

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
+
 
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { useAccounts } from '@/features/accounts/api';
 import { NetWorthCard } from '@/features/accounts/net-worth-card';
@@ -12,12 +13,13 @@ import { money } from '@/lib/format';
 
 export default function AccountsScreen() {
   const { t } = useTranslation();
-  const { data: accounts, isLoading } = useAccounts(true);
+  const accountsQuery = useAccounts(true);
+  const accounts = accountsQuery.data;
 
   return (
     <Screen edges={['bottom']}>
       <NetWorthCard />
-      {isLoading ? <ActivityIndicator /> : null}
+      {!accounts ? <QueryStatus queries={[accountsQuery]} /> : null}
       {accounts?.length === 0 ? (
         <EmptyState icon="wallet-outline" title={t('accounts.title')} message={t('accounts.empty')} />
       ) : null}

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { DebtCard } from '@/features/debts/debt-card';
 import { usePlan } from '@/features/plan/api';
@@ -20,8 +21,10 @@ const addPlanItem = (kind: 'goals' | 'sinkingFunds' | 'debts') =>
 export default function GoalsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { data: savings } = useSavings();
-  const { data: plan } = usePlan();
+  const savingsQuery = useSavings();
+  const planQuery = usePlan();
+  const savings = savingsQuery.data;
+  const plan = planQuery.data;
 
   if (!savings || !plan) {
     return (
@@ -29,7 +32,7 @@ export default function GoalsScreen() {
         <AppText variant="title" accessibilityRole="header">
           {t('goals.title')}
         </AppText>
-        <ActivityIndicator />
+        <QueryStatus queries={[savingsQuery, planQuery]} />
       </Screen>
     );
   }

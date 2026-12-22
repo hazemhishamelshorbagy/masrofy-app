@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { QueryStatus } from '@/components/query-status';
 import { AppText } from '@/components/app-text';
 import { ListRow } from '@/components/list-row';
 import { useBudget } from '@/features/budgets/api';
@@ -23,7 +24,8 @@ export function SpendingOverview() {
   const { colors } = useTheme();
   const thisMonth = currentMonth();
   const [month, setMonth] = useState(thisMonth);
-  const { data, isLoading } = useSpendingAnalytics(month);
+  const analytics = useSpendingAnalytics(month);
+  const { data } = analytics;
   const budget = useBudget();
   const categories = useCategories();
   const categoryMap = useMemo(
@@ -63,8 +65,8 @@ export function SpendingOverview() {
         </Pressable>
       </View>
 
-      {isLoading || !data ? (
-        <ActivityIndicator />
+      {!data ? (
+        <QueryStatus queries={[analytics]} />
       ) : (
         <>
           <View style={card}>

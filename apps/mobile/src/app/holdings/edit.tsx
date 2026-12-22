@@ -14,11 +14,12 @@ import {
 } from '@masrofy/shared';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { useAccounts } from '@/features/accounts/api';
@@ -40,8 +41,9 @@ type Prefill = { kind?: string; karat?: string; fineness?: string; asset?: strin
 /** Add or edit a holding: gold, dollars, crypto, a bank certificate or a fund. A sold one shows its sale. */
 export default function HoldingEditScreen() {
   const { id, ...prefill } = useLocalSearchParams<{ id?: string } & Prefill>();
-  const { data } = useHoldings();
-  if (id && !data) return <ActivityIndicator />;
+  const holdings = useHoldings();
+  const data = holdings.data;
+  if (id && !data) return <QueryStatus queries={[holdings]} />;
   const item = id ? [...(data?.items ?? []), ...(data?.sold ?? [])].find((h) => h.id === id) : undefined;
   if (item?.sale) return <SoldHolding item={item} />;
   return <HoldingForm key={item?.id ?? 'new'} item={item} prefill={prefill} />;

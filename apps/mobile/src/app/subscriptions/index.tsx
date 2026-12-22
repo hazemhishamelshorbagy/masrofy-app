@@ -1,11 +1,12 @@
 import { DEFAULT_CURRENCY } from '@masrofy/shared';
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { usePlan } from '@/features/plan/api';
 import { subscriptionSummary } from '@/features/subscriptions/subscriptions';
@@ -18,9 +19,10 @@ import { useAuthStore } from '@/store/auth-store';
 export default function SubscriptionsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { data: plan } = usePlan();
+  const planQuery = usePlan();
+  const plan = planQuery.data;
   const currency = useAuthStore((s) => s.user?.baseCurrency) ?? DEFAULT_CURRENCY;
-  if (!plan) return <ActivityIndicator style={styles.loading} />;
+  if (!plan) return <QueryStatus queries={[planQuery]} />;
 
   const summary = subscriptionSummary(plan.bills, localDayIso(0).slice(0, 10));
   const add = () => router.push({ pathname: '/plan/[kind]/[id]', params: { kind: 'bills', id: 'new', template: 'streaming' } });
@@ -73,6 +75,5 @@ export default function SubscriptionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { marginTop: spacing(10) },
   card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
 });
