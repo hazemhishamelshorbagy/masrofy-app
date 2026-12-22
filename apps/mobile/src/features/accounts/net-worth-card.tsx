@@ -28,6 +28,11 @@ export function NetWorthCard({ linkToAccounts = false }: Props) {
         {t('home.netWorth')}
       </AppText>
       <AppText variant="title">{total}</AppText>
+      {data && data.holdingsMinor !== 0 ? (
+        <AppText variant="caption" color="textMuted">
+          {t('home.netWorthSplit', { accounts: money(data.accountsTotalMinor, data.baseCurrency), holdings: money(data.holdingsMinor, data.baseCurrency) })}
+        </AppText>
+      ) : null}
       {data?.missingRates.length ? (
         <AppText variant="caption" color="warning">
           {t('home.netWorthMissing', { currencies: data.missingRates.join(', ') })}

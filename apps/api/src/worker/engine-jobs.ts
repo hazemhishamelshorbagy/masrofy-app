@@ -7,6 +7,7 @@ import { classify } from '../engine/signal';
 import { STRATEGIES } from '../engine/strategies';
 import type { PrismaClient } from '../lib/prisma';
 import { loadSeries } from './prices';
+import { newsTone } from './sources/news';
 
 /** About a month of trading days. */
 export const HORIZON = 21;
@@ -103,11 +104,13 @@ export async function generateSignals(prisma: PrismaClient, today: string) {
     const features = computeFeatures(closes);
     const cls = asset.class as AssetClass;
     const cost = costOf({ class: cls, costBps: asset.costBps });
+    // Headlines of the last 3 days: needed for STRONG, and bad news holds a BUY back.
+    const news = await newsTone(prisma, asset.symbol, today);
     for (const pair of pairs.filter((p) => p.assetId === assetId)) {
       const strategy = STRATEGIES.find((s) => s.key === pair.strategyKey);
       if (!strategy) continue;
       const e = strategy.evaluate({ closes, features, horizon: HORIZON }, last);
-      const signal = e && classify(e.odds, cost);
+      const signal = e && classify(e.odds, cost, news.score);
       if (!e || !signal) continue;
       const data = {
         signal: signal.level,
@@ -120,7 +123,7 @@ export async function generateSignals(prisma: PrismaClient, today: string) {
         costBps: cost,
         netBps: bps(signal.net),
         riskLevel: ASSET_PLUGINS[cls].risk,
-        reasons: e.reasons,
+        reasons: { ...e.reasons, newsUp: news.up, newsDown: news.down, newsCount: news.count },
         expiresAt: day(addDays(dates[last]!, SHOW_DAYS)),
       };
       await prisma.opportunity.upsert({

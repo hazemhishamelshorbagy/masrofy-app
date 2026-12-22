@@ -657,7 +657,24 @@ apps/worker/
      are not saved. `GET /invest/prices`; "Today's prices" on the Chances tab; zakat settings can
      fill in today's 21K price. Local gold and USD have no history on the page, so they build it
      day by day (400 days before their backtest, or load history with `npm run ingest`).
-   - Still to do: certificates & funds, news sentiment, holdings and conversions.
+   - 🟡 Part 2 done (2026-12-22):
+     - **Holdings** (`holdings` table, `GET/POST/PUT/DELETE /holdings`, "What I own" screen):
+       gold by grams + karat, US dollars, Bitcoin/Ethereum, and bank certificates (rate, term,
+       payout). Valued at the latest saved prices, with the gain on what was paid; certificate
+       interest follows its payout dates. Counted in net worth (accounts + holdings) and in zakat
+       (gold at the zakat settings' price so it matches the nisab).
+     - **Certificates are entered by the user** (no scraped bank rates). "Compare a certificate"
+       (`GET /invest/compare-certificate`): real gain after the user's inflation figure, and what
+       local gold, the dollar and world gold did over the same length of time (only where the app
+       has enough saved prices).
+     - **News**: Google News search feeds (Arabic for local gold and the dollar, English for world
+       gold and crypto) into `news_items`; each headline is "up", "down" or neither by word lists.
+       News = (up − down) / headlines of the last 3 days (0 under 5 headlines): STRONG BUY needs it
+       above 0.2 and mostly-bad news holds a BUY back. The market card shows the count and the
+       latest 3 headlines. Google allows these feeds for personal, non-commercial use only: a public
+       release needs a licensed news source.
+   - Still to do: funds, conversions (spending dollars, selling gold) and acting on a chance from
+     the card.
 10. **Phase B:** EGX stocks (once a data source is chosen), silver, watchlist alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, EAS builds.
 

@@ -17,6 +17,7 @@ function pricesEndingInDip(n: number) {
 }
 
 async function resetEngine() {
+  await prisma.newsItem.deleteMany();
   await prisma.opportunity.deleteMany();
   await prisma.backtestRun.deleteMany();
   await prisma.asset.deleteMany();
@@ -62,7 +63,14 @@ describe('engine jobs', () => {
     await generateSignals(prisma, today);
     expect(await prisma.opportunity.count({ where: { strategyKey: 'dip' } })).toBe(0);
     await prisma.strategy.update({ where: { key: 'dip' }, data: { isEnabled: true } });
+    // Mostly bad news (test headlines) holds every BUY back.
+    await prisma.newsItem.createMany({
+      data: Array.from({ length: 6 }, (_, i) => ({ assetSymbol: 'TEST_SYN', title: `Falls ${i}`, link: `https://news.example/${i}`, publishedAt: new Date(`${today}T08:00:00Z`), tone: -1 })),
+    });
+    expect(await generateSignals(prisma, today)).toBe(0);
+    await prisma.newsItem.deleteMany();
     await generateSignals(prisma, today);
+    expect((await prisma.opportunity.findFirstOrThrow({ where: { strategyKey: 'dip' } })).reasons).toMatchObject({ newsCount: 0 });
 
     // 21 more days of prices, +4%: the chance gets its real outcome.
     expect(await scoreOutcomes(prisma)).toBe(0);

@@ -16,3 +16,4 @@ export * from './payoff';
 export * from './inflation';
 export * from './invest';
 export * from './zakat';
+export * from './holdings';

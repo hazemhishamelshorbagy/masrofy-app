@@ -41,8 +41,12 @@ export type Account = {
 
 export type NetWorth = {
   baseCurrency: string;
-  /** Sum of all active accounts converted to the base currency. Card debts count as negative. */
+  /** Accounts + holdings, in the base currency. Card debts count as negative. */
   totalMinor: number;
+  /** Sum of all active accounts converted to the base currency. */
+  accountsTotalMinor: number;
+  /** What the user bought (gold, dollars, crypto, certificates) at the latest prices; 0 when none. */
+  holdingsMinor: number;
   accounts: { id: string; currency: string; balanceMinor: number; baseMinor: number | null }[];
   /** Currencies with no known exchange rate: those accounts are left out of the total. */
   missingRates: string[];

@@ -1,9 +1,12 @@
 import { investProfileInputSchema } from '@masrofy/shared';
 import { Router } from 'express';
+import { z } from 'zod';
 
 import { unauthorized } from '../lib/errors';
 import { parseBody } from '../middleware/validate';
 import type { InvestService } from '../services/invest-service';
+
+const compareQuery = z.object({ rateBps: z.coerce.number().int().min(1).max(10_000), termMonths: z.coerce.number().int().min(1).max(120) });
 
 const userOf = (req: { userId?: string }) => {
   if (!req.userId) throw unauthorized();
@@ -24,6 +27,10 @@ export function investRouter(invest: InvestService): Router {
   });
   router.get('/track-record', async (_req, res) => {
     res.json({ trackRecord: await invest.trackRecord() });
+  });
+  router.get('/compare-certificate', async (req, res) => {
+    const q = parseBody(compareQuery, req.query);
+    res.json({ comparison: await invest.compareCertificate(userOf(req), q.rateBps, q.termMonths) });
   });
   router.get('/prices', async (_req, res) => {
     res.json(await invest.latestPrices());

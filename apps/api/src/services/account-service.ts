@@ -59,7 +59,12 @@ function toAccountDto(account: Account, balance: bigint): AccountDto {
   };
 }
 
-export function createAccountService(prisma: PrismaClient, fx: FxService) {
+export function createAccountService(
+  prisma: PrismaClient,
+  fx: FxService,
+  /** Worth of the user's holdings in the base currency (null = no price/rate). */
+  holdingsMinor: (userId: string) => Promise<number | null> = async () => 0,
+) {
   async function getOwned(userId: string, id: string): Promise<Account> {
     const account = await prisma.account.findFirst({ where: { id, userId } });
     if (!account) throw accountNotFound();
@@ -128,7 +133,7 @@ export function createAccountService(prisma: PrismaClient, fx: FxService) {
       await prisma.account.delete({ where: { id } });
     },
 
-    /** Everything you own minus card debts, in the base currency. */
+    /** Everything you own (accounts and holdings) minus card debts, in the base currency. */
     async netWorth(userId: string): Promise<NetWorth> {
       const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
       const base = user.baseCurrency as CurrencyCode;
@@ -144,7 +149,15 @@ export function createAccountService(prisma: PrismaClient, fx: FxService) {
         else total += baseMinor;
         rows.push({ id: account.id, currency: account.currency, balanceMinor: account.balanceMinor, baseMinor });
       }
-      return { baseCurrency: base, totalMinor: total, accounts: rows, missingRates: [...missing] };
+      const holdings = (await holdingsMinor(userId)) ?? 0;
+      return {
+        baseCurrency: base,
+        totalMinor: total + holdings,
+        accountsTotalMinor: total,
+        holdingsMinor: holdings,
+        accounts: rows,
+        missingRates: [...missing],
+      };
     },
   };
 }
