@@ -605,6 +605,18 @@ export const en = {
     backtestLine: 'Test {{from}}–{{to}}: {{n}} chances, right {{hit}} of the time, {{avg}} on average after costs (simply buying: {{base}}).',
     liveNone: 'No live results yet.',
     liveLine: 'Live in the app: {{hits}} of {{n}} made money, {{avg}} on average after costs.',
+    prices: {
+      title: 'Today’s prices',
+      gold21: 'Gold 21K (gram)',
+      names: {
+        GOLD24_EGP: 'Gold 24K (gram)',
+        USD_EGP: 'US dollar',
+        GOLD_WORLD_USD: 'Gold, world (ounce)',
+        BTC_USDT: 'Bitcoin',
+        ETH_USDT: 'Ethereum',
+      },
+      source: 'Gold and dollar from livepriceofgold.com (market price, not a bank or shop rate), the rest from Binance. Last update {{date}}.',
+    },
   },
   zakat: {
     title: 'Zakat & giving',
@@ -682,6 +694,7 @@ export const en = {
     form: {
       price: 'Gold price today: 1 gram of 21K',
       priceHint: 'The price gold shops quote today. Update it now and then.',
+      useLive: 'Use today’s price: {{price}} ({{date}})',
       karat: 'Nisab is counted in',
       karatHint: '85 g of gold. Many in Egypt use 21K; ask your scholar if unsure.',
       hawl: 'The day your money reached the nisab',

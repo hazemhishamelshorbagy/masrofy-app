@@ -646,9 +646,18 @@ apps/worker/
    (signals hourly, live outcomes every 6 h); investment profile, safe to invest, ranker (one card
    per asset, sized from safe to invest, smaller for volatile assets), market cards in the Chances
    feed only once the emergency fund is full, and a track record (out of sample + live).
-   No real price source yet: that is milestone 9. News sentiment is neutral until then.
+   Real prices arrived in milestone 9 part 1. News sentiment is neutral until milestone 9 adds it.
 9. **Phase A assets:** gold (local + global), FX, certificates & funds, crypto (Binance) — with
    news sentiment, holdings and conversions tracking.
+   - 🟡 Part 1 done (2026-12-22): price sources. Gold 24K per gram and USD/EGP from
+     livepriceofgold.com (the page the user's own budget sheet reads); world gold (PAX Gold),
+     Bitcoin and Ethereum daily history from Binance's market-data host `data-api.binance.vision`
+     (api.binance.com refuses some server locations). 21K = 24K × 21/24. The worker fetches every
+     hour before the signals (`npm run prices` once by hand); market-shut days and jumps over 25%
+     are not saved. `GET /invest/prices`; "Today's prices" on the Chances tab; zakat settings can
+     fill in today's 21K price. Local gold and USD have no history on the page, so they build it
+     day by day (400 days before their backtest, or load history with `npm run ingest`).
+   - Still to do: certificates & funds, news sentiment, holdings and conversions.
 10. **Phase B:** EGX stocks (once a data source is chosen), silver, watchlist alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, EAS builds.
 

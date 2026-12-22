@@ -9,7 +9,9 @@ crypto opportunities, all with honest odds.
 > tests each strategy on years it wasn't built on, switches on only the ones that beat simply
 > buying, and shows market chances in the Chances tab with odds, the gain after costs, a suggested
 > amount from your spare money and the track record, once your emergency fund is full.
-> Real price sources (gold, dollar, certificates, crypto) come next (see [Roadmap](#roadmap)).
+> Milestone 9 has started: the app now fetches real prices by itself (gold and dollar from
+> livepriceofgold.com, crypto and world gold from Binance) and shows them in the Chances tab.
+> Certificates, funds, news and holdings come next (see [Roadmap](#roadmap)).
 
 ---
 
@@ -181,7 +183,7 @@ docker compose exec postgres createdb -U masrofy masrofy_test
 6. ✅ **Zakat & giving:** zakat estimate (nisab, gold and other wealth, zakat day), payments, sadaqa this year.
 7. ✅ **Personal chances:** tips from your own money in the Chances tab, best chance on Home.
 8. ✅ **Opportunity engine core:** strategies, walk-forward backtests, worker, ranker, market chances in the feed, track record.
-9. **Phase A assets:** gold, FX, certificates & funds, crypto.
+9. 🟡 **Phase A assets:** ✅ real prices for gold, dollar and crypto; next certificates & funds, news, holdings.
 10. **Phase B:** EGX stocks, silver, watchlist alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, app-store builds.
 

@@ -1,8 +1,8 @@
 /**
  * The worker: runs the engine's jobs on a schedule, next to the API.
  *   npm run worker      (keeps running)
- * Price ingestion jobs (gold, FX, Binance…) are added with their sources in milestone 9; until then
- * prices come in with `npm run ingest`.
+ * Prices: gold and dollar from the gold page, crypto and world gold from Binance, every hour, just
+ * before the signals. Other markets can still come in with `npm run ingest`.
  */
 import { dateInZone } from '@masrofy/shared';
 
@@ -10,13 +10,25 @@ import { loadEnv } from '../config/env';
 import { createPrismaClient } from '../lib/prisma';
 import { APP_TIME_ZONE } from '../lib/time';
 import { generateSignals, scoreOutcomes, syncStrategies } from './engine-jobs';
+import { realFetch } from './sources/http';
+import { syncPrices } from './sources/sync';
 
 const env = loadEnv();
 const prisma = createPrismaClient(env.DATABASE_URL);
 
 type Job = { name: string; everyMinutes: number; run: () => Promise<string> };
+const today = () => dateInZone(new Date(), APP_TIME_ZONE);
+
+/** Prices first, then signals on them. */
+async function pricesThenSignals() {
+  const synced = await syncPrices(prisma, realFetch, today());
+  const problems = synced.filter((r) => r.note).map((r) => `${r.symbol}: ${r.note}`);
+  const saved = synced.reduce((n, r) => n + r.saved, 0);
+  return `${saved} prices${problems.length ? ` (${problems.join('; ')})` : ''}, ${await generateSignals(prisma, today())} chances`;
+}
+
 const jobs: Job[] = [
-  { name: 'signals', everyMinutes: 60, run: async () => `${await generateSignals(prisma, dateInZone(new Date(), APP_TIME_ZONE))} chances` },
+  { name: 'prices+signals', everyMinutes: 60, run: pricesThenSignals },
   { name: 'outcomes', everyMinutes: 360, run: async () => `${await scoreOutcomes(prisma)} scored` },
 ];
 

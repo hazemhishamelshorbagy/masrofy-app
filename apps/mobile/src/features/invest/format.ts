@@ -8,6 +8,13 @@ export function signedPercent(bps: number): string {
 /** 7200 → "72%" */
 export const percent = (bps: number) => `${Math.round(bps / 100)}%`;
 
+/** A market price: 2 decimals under 1,000, none above; dollars with "$". */
+export function priceText(close: number, currency: string): string {
+  const digits = close >= 1000 ? 0 : 2;
+  const n = close.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return currency === 'USD' ? `$${n}` : `${currency} ${n}`;
+}
+
 /** Merge two ranked lists into one, highest score first (stable within each list). */
 export function mergeByScore<A extends { score: number }, B extends { score: number }>(a: A[], b: B[]): (A | B)[] {
   return [...a, ...b].sort((x, y) => y.score - x.score);

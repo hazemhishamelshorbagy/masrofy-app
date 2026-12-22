@@ -10,7 +10,7 @@ const userOf = (req: { userId?: string }) => {
   return req.userId;
 };
 
-/** GET/PUT /invest/profile · GET /invest/safe-to-invest · GET /invest/track-record */
+/** GET/PUT /invest/profile · GET /invest/safe-to-invest · GET /invest/track-record · GET /invest/prices */
 export function investRouter(invest: InvestService): Router {
   const router = Router();
   router.get('/profile', async (req, res) => {
@@ -24,6 +24,9 @@ export function investRouter(invest: InvestService): Router {
   });
   router.get('/track-record', async (_req, res) => {
     res.json({ trackRecord: await invest.trackRecord() });
+  });
+  router.get('/prices', async (_req, res) => {
+    res.json(await invest.latestPrices());
   });
   return router;
 }

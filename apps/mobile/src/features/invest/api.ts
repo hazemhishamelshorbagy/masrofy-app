@@ -1,4 +1,4 @@
-import type { InvestProfile, InvestProfileInput, SafeToInvest, TrackRecordRow } from '@masrofy/shared';
+import type { InvestProfile, InvestProfileInput, SafeToInvest, TodayPrices, TrackRecordRow } from '@masrofy/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { moneyKeys } from '@/features/accounts/api';
@@ -36,5 +36,14 @@ export function useSaveInvestProfile() {
         client.invalidateQueries({ queryKey: investKey }),
         client.invalidateQueries({ queryKey: moneyKeys.chances }),
       ]),
+  });
+}
+
+/** Today's gold, dollar and crypto prices (saved by the worker), and 21K gold for zakat. */
+export function useTodayPrices() {
+  return useQuery({
+    queryKey: [...investKey, 'prices'],
+    queryFn: () => apiRequest<TodayPrices>('/invest/prices'),
+    staleTime: 10 * 60_000,
   });
 }
