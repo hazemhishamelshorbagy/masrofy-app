@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { addMonths, certificateStatus, holdingDto, realReturnBps, valueHolding } from './holdings';
+import { addMonths, certificateStatus, holdingDto, holdingInputSchema, realReturnBps, valueHolding } from './holdings';
 
 const prices = {
   GOLD24_EGP: { close: 6000, date: '2026-12-22' },
   USD_EGP: { close: 50, date: '2026-12-22' },
   BTC_USDT: { close: 40_000, date: '2026-12-21' },
 };
-const base = { label: null, boughtOn: '2026-01-10' };
+const base = { label: null, boughtOn: '2026-01-10', paidFromAccountId: null };
 
 describe('holdings', () => {
   it('adds months keeping the day', () => {
@@ -52,5 +52,23 @@ describe('holdings', () => {
     expect(dto.gainMinor).toBe(1_000_000);
     expect(holdingDto('g', { ...base, kind: 'gold', milligrams: 1000, karat: 24, costMinor: 1 }, {}, '2026-12-22').gainMinor).toBeNull();
     expect(realReturnBps(2200, 1350)).toBe(749);
+  });
+
+  it('values a fund at the unit price the user typed', () => {
+    const fund = { ...base, kind: 'fund' as const, label: 'Money market fund', quantity: 120.5, unitPriceMinor: 15_234, priceOn: '2026-12-20', costMinor: 1_700_000 };
+    // 120.5 units × 152.34 EGP = 18,356.97 EGP
+    expect(valueHolding(fund, prices, '2026-12-22')).toEqual({ valueMinor: 1_835_697, priceDate: '2026-12-20' });
+    expect(holdingDto('f', fund, prices, '2026-12-22').gainMinor).toBe(135_697);
+    expect(holdingInputSchema.safeParse({ ...fund, label: '' }).success).toBe(false);
+  });
+
+  it('counts a sale: worth 0, gain = what came back − cost (+ interest received)', () => {
+    const gold = { ...base, kind: 'gold' as const, milligrams: 10_000, karat: 21 as const, costMinor: 5_000_000 };
+    const sold = holdingDto('g', gold, prices, '2026-12-22', { soldOn: '2026-12-01', amountMinor: 5_400_000, toAccountId: null });
+    expect(sold).toMatchObject({ valueMinor: 0, gainMinor: 400_000, priceDate: '2026-12-01', certificate: null });
+    // A monthly certificate broken after 3 payments, the bank returning 99,000 of 100,000.
+    const cert = { ...base, kind: 'certificate' as const, label: 'Bank', costMinor: 10_000_000, rateBps: 2400, termMonths: 36, payout: 'monthly' as const };
+    const broken = holdingDto('c', cert, prices, '2026-12-22', { soldOn: '2026-04-15', amountMinor: 9_900_000, toAccountId: null });
+    expect(broken.gainMinor).toBe(3 * 200_000 - 100_000);
   });
 });

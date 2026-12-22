@@ -25,7 +25,7 @@ export const quantityText = (n: number) => n.toLocaleString('en-US', { maximumFr
 
 const MARKET_NAME: Record<string, string> = { USD_EGP: 'usd', BTC_USDT: 'btc', ETH_USDT: 'eth' };
 
-/** Short, to fit one line: "Gold 21K", "US dollar", "Bitcoin", "Certificate 22%". */
+/** Short, to fit one line: "Gold 21K", "US dollar", "Bitcoin", "Certificate 22%", the fund's name. */
 export function holdingTitle(h: HoldingDto, t: TFunction): string {
   switch (h.kind) {
     case 'gold':
@@ -35,11 +35,13 @@ export function holdingTitle(h: HoldingDto, t: TFunction): string {
       return t(`holdings.titles.${MARKET_NAME[h.assetSymbol]}`);
     case 'certificate':
       return t('holdings.titles.certificate', { rate: bpsText(h.rateBps) });
+    case 'fund':
+      return h.label;
   }
 }
 
-/** How much: "10 g", "USD 500", "0.02", or the bank's name. */
-export function holdingAmount(h: HoldingDto): string {
+/** How much: "10 g", "USD 500", "0.02", the bank's name, "120.5 units". */
+export function holdingAmount(h: HoldingDto, t: TFunction): string {
   switch (h.kind) {
     case 'gold':
       return `${quantityText(h.milligrams / 1000)} g`;
@@ -49,5 +51,19 @@ export function holdingAmount(h: HoldingDto): string {
       return quantityText(h.quantity);
     case 'certificate':
       return h.label;
+    case 'fund':
+      return t('holdings.units', { count: h.quantity, units: quantityText(h.quantity) });
   }
+}
+
+/**
+ * Prefill for "I bought this" on a market chance: the form's kind and market, and what to put in.
+ * Null for markets you can't hold here (world gold is a price signal, not something you buy in Egypt).
+ */
+export function boughtParams(symbol: string, amountMinor: number): Record<string, string> | null {
+  const cost: Record<string, string> = amountMinor > 0 ? { cost: String(amountMinor) } : {};
+  if (symbol === 'GOLD24_EGP') return { kind: 'gold', karat: '24', ...cost };
+  if (symbol === 'USD_EGP') return { kind: 'fx', ...cost };
+  if (symbol === 'BTC_USDT' || symbol === 'ETH_USDT') return { kind: 'crypto', asset: symbol, ...cost };
+  return null;
 }

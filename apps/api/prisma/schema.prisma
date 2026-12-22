@@ -169,6 +169,10 @@ enum TransactionType {
   income
   transfer
   refund
+  /// Money from an account into something you own (bought gold, dollars, a certificate…). Not spending.
+  invest
+  /// Money into an account from selling something you own. Not income.
+  divest
 }
 
 /// Every money movement. amount_minor is always > 0; the direction comes from `type`.
@@ -202,6 +206,9 @@ model Transaction {
   refundOf        Transaction?    @relation("refunds", fields: [refundOfId], references: [id], onDelete: Restrict)
   refunds         Transaction[]   @relation("refunds")
   /// Expense paid with money put aside for a goal or a sinking fund.
+  /// Purchase or sale of something the user owns (types invest / divest).
+  holdingId       String?         @map("holding_id") @db.Uuid
+  holding         Holding?        @relation(fields: [holdingId], references: [id], onDelete: Cascade)
   goalId          String?         @map("goal_id") @db.Uuid
   sinkingFundId   String?         @map("sinking_fund_id") @db.Uuid
   goal            Goal?           @relation(fields: [goalId], references: [id], onDelete: SetNull)
@@ -215,6 +222,7 @@ model Transaction {
   @@index([refundOfId])
   @@index([goalId])
   @@index([sinkingFundId])
+  @@index([holdingId])
   @@map("transactions")
 }
 
@@ -662,6 +670,7 @@ enum HoldingKind {
   fx
   crypto
   certificate
+  fund
 }
 
 enum CertificatePayout {
@@ -674,25 +683,33 @@ enum CertificatePayout {
 /// Something the user bought: gold (grams + karat), dollars, crypto, or a bank certificate.
 /// Valued at the latest saved prices; counted in net worth and zakat.
 model Holding {
-  id          String             @id @default(uuid()) @db.Uuid
-  userId      String             @map("user_id") @db.Uuid
-  kind        HoldingKind
+  id             String             @id @default(uuid()) @db.Uuid
+  userId         String             @map("user_id") @db.Uuid
+  kind           HoldingKind
   /// Bank name for a certificate; optional note otherwise.
-  label       String?
-  milligrams  Int?
-  karat       Int?
+  label          String?
+  milligrams     Int?
+  karat          Int?
   /// Market for dollars / crypto (an assets.symbol, e.g. USD_EGP, BTC_USDT).
-  assetSymbol String?            @map("asset_symbol")
-  quantity    Decimal?           @db.Decimal(28, 10)
+  assetSymbol    String?            @map("asset_symbol")
+  quantity       Decimal?           @db.Decimal(28, 10)
   /// What was paid, in EGP piasters. For a certificate: the amount put in.
-  costMinor   BigInt             @map("cost_minor")
+  costMinor      BigInt             @map("cost_minor")
   /// Day bought; for a certificate, the day it started.
-  boughtOn    DateTime           @map("bought_on") @db.Date
-  rateBps     Int?               @map("rate_bps")
-  termMonths  Int?               @map("term_months")
-  payout      CertificatePayout?
-  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz
-  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  boughtOn       DateTime           @map("bought_on") @db.Date
+  rateBps        Int?               @map("rate_bps")
+  termMonths     Int?               @map("term_months")
+  payout         CertificatePayout?
+  /// Fund: the unit price the user last typed (EGP piasters) and its date.
+  unitPriceMinor BigInt?            @map("unit_price_minor")
+  priceOn        DateTime?          @map("price_on") @db.Date
+  /// Set once sold (or a certificate broken): the day and what came back, EGP piasters.
+  soldOn         DateTime?          @map("sold_on") @db.Date
+  soldForMinor   BigInt?            @map("sold_for_minor")
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The account movements: the purchase (invest) and the sale (divest).
+  transactions   Transaction[]
 
   @@index([userId])
   @@map("holdings")

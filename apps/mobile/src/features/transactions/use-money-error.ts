@@ -13,6 +13,11 @@ const KNOWN = [
   'INVALID_SAVINGS_POT',
   'ZAKAT_PAYMENT',
   'ZAKAT_ACCOUNT_CURRENCY',
+  'HOLDING_MOVEMENT',
+  'ACCOUNT_NOT_EGP',
+  'HOLDING_SOLD',
+  'PART_TOO_BIG',
+  'SOLD_BEFORE_BOUGHT',
 ] as const;
 
 /** Friendly message for an error from the accounts/transactions API. */

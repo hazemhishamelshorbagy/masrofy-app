@@ -5,15 +5,16 @@
 savings you're missing, good moments to buy gold or dollars, how a certificate's rate compares
 with inflation, and market chances with honest odds.
 
-> **Status: milestones 1–8 done, milestone 9 mostly done.**
+> **Status: milestones 1–9 done.**
 > - Everyday money: accounts, spending, budgets, bills, goals, debts, gam'eya and zakat.
 > - **Opportunity engine:** it tests strategies on price history and shows market chances once
 >   your emergency fund is full.
 > - **Live data:** real prices (gold and dollar from livepriceofgold.com; crypto and world gold
 >   from Binance) and the news (Google News).
-> - **What I own:** gold, dollars, crypto and certificates, valued at today's prices.
+> - **What I own:** gold, dollars, crypto, certificates and funds, valued at today's prices;
+>   buy from an account, sell all or part back into one.
 >
-> Next: funds and conversions, then EGX stocks.
+> Next: EGX stocks, silver and watchlist alerts.
 
 ---
 
@@ -49,6 +50,8 @@ Real screenshots from the app (web build, phone size). The data in them is made 
 | <img src="docs/learn/images/milestone-6/5-zakat.png" width="230" alt="Zakat estimate"> | <img src="docs/learn/images/milestone-7/2-chances.png" width="230" alt="Personal chances"> | <img src="docs/learn/images/milestone-8/3-market.png" width="230" alt="Market chance with odds"> |
 | **Today's prices** | **What I own** | **Compare a certificate** |
 | <img src="docs/learn/images/milestone-9/1-prices.png" width="230" alt="Today's gold, dollar and crypto prices"> | <img src="docs/learn/images/milestone-9/3-holdings.png" width="230" alt="Holdings valued at today's prices"> | <img src="docs/learn/images/milestone-9/4-compare.png" width="230" alt="Certificate vs inflation, gold and the dollar"> |
+| **Add a fund** | **Sell part of it** | **Owned and sold** |
+| <img src="docs/learn/images/milestone-9/5-fund-form.png" width="230" alt="Adding a fund paid from an account"> | <img src="docs/learn/images/milestone-9/6-sell.png" width="230" alt="Selling 5 g of gold into cash"> | <img src="docs/learn/images/milestone-9/7-holdings-sold.png" width="230" alt="What I own with the sold part and its gain"> |
 
 More screenshots for each milestone are in [`docs/learn/images/`](docs/learn/images/).
 
@@ -80,10 +83,10 @@ It is built for everyday people in Egypt, for example:
 | **Personal chances** | Tips from your own money: emergency fund, overspending, idle cash, bills, subscriptions, gam'eya, zakat. |
 | **Market chances** | Odds from tested strategies, gain after costs, a suggested amount from spare money, track record. |
 | **Live prices & news** | Gold (24K, 21K), US dollar, world gold, Bitcoin, Ethereum; news headlines read as up or down. |
-| **What I own** | Gold, dollars, crypto and bank certificates valued at today's prices; counted in net worth and zakat. |
+| **What I own** | Gold, dollars, crypto, bank certificates and funds valued at today's prices; counted in net worth and zakat. Pay from an account and sell all or part back into one (neither is spending nor income). "I bought it" on a market chance fills the form. |
 | **Compare a certificate** | A bank rate vs your inflation figure, and what gold and the dollar did over the same time. |
 
-**Later:** funds, EGX stocks, silver, watchlist alerts, bank SMS parsing, statement import,
+**Later:** EGX stocks, silver, watchlist alerts, bank SMS parsing, statement import,
 push notifications, Arabic UI, family wallets, receipt scan.
 
 ## How it fits together
@@ -248,6 +251,7 @@ erDiagram
     User ||--o{ ZakatAsset : declares
     User ||--o{ ZakatPayment : pays
     User ||--o{ Holding : owns
+    Holding ||--o{ Transaction : bought_and_sold_through
     User ||--o| InvestProfile : sets
 
     Account ||--o{ Transaction : holds
@@ -263,7 +267,7 @@ erDiagram
     Strategy ||--o{ Opportunity : finds
 
     Holding {
-        enum kind "gold, fx, crypto, certificate"
+        enum kind "gold, fx, crypto, certificate, fund"
         bigint costMinor
         int milligrams
         decimal quantity
@@ -436,7 +440,7 @@ sequenceDiagram
 flowchart LR
     M1[1 Scaffold ✅] --> M2[2 Money model ✅] --> M3[3 Onboarding +<br/>dashboard ✅] --> M4[4 Spending &<br/>budgets ✅]
     M4 --> M5[5 Goals, debts,<br/>inflation ✅] --> M6[6 Zakat ✅] --> M7[7 Personal<br/>chances ✅] --> M8[8 Engine core ✅]
-    M8 --> M9[9 Prices, news,<br/>holdings 🟡] --> M10[10 EGX stocks,<br/>silver, alerts] --> M11[11 Polish &<br/>store builds]
+    M8 --> M9[9 Prices, news,<br/>holdings ✅] --> M10[10 EGX stocks,<br/>silver, alerts] --> M11[11 Polish &<br/>store builds]
 ```
 
 1. ✅ **Scaffold:** monorepo, Docker, Prisma schema + seed, Express skeleton with auth, Expo shell with theme and navigation.
@@ -447,7 +451,7 @@ flowchart LR
 6. ✅ **Zakat & giving:** zakat estimate (nisab, gold and other wealth, zakat day), payments, sadaqa this year.
 7. ✅ **Personal chances:** tips from your own money in the Chances tab, best chance on Home.
 8. ✅ **Opportunity engine core:** strategies, walk-forward backtests, worker, ranker, market chances in the feed, track record.
-9. 🟡 **Phase A assets:** ✅ real prices, news, holdings, certificate comparison; next funds and conversions.
+9. ✅ **Phase A assets:** real prices, news, holdings (gold, dollars, crypto, certificates, funds), buying and selling through accounts, certificate comparison.
 10. **Phase B:** EGX stocks, silver, watchlist alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, app-store builds.
 

@@ -38,7 +38,8 @@ type Props = {
 function initialValues(today: string, existing?: Transaction, refundOf?: Transaction, accounts: Account[] = []): DraftValues {
   const digits = existing ? minorDigits(existing.currency as CurrencyCode) : 2;
   return {
-    kind: refundOf ? 'refund' : (existing?.type ?? 'expense'),
+    // Purchases and sales of holdings are edited from "What I own", never here.
+    kind: refundOf ? 'refund' : existing && existing.type !== 'invest' && existing.type !== 'divest' ? existing.type : 'expense',
     amount: existing ? minorToInput(existing.amountMinor, digits) : '',
     accountId: existing?.accountId ?? (refundOf ? refundOf.accountId : accounts[0]?.id),
     toAccountId: existing?.toAccountId ?? undefined,

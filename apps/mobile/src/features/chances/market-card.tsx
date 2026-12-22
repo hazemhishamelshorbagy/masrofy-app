@@ -1,9 +1,11 @@
 import type { MarketChance } from '@masrofy/shared';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { boughtParams } from '@/features/holdings/holding-text';
 import { percent, signedPercent } from '@/features/invest/format';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
@@ -18,6 +20,8 @@ export function MarketCard({ chance, currency }: { chance: MarketChance; currenc
   const dismiss = useDismissChance();
   const [why, setWhy] = useState(false);
   const c = chance;
+  // "I bought it" opens "What I own" ready for this market (the suggested amount filled in).
+  const bought = boughtParams(c.asset.symbol, c.suggestedMinor);
   const icon = c.asset.class === 'crypto' ? 'logo-bitcoin' : c.asset.class === 'fx' ? 'swap-horizontal' : 'trending-up';
   const lines = [
     t('chances.market.odds', { n: c.nMatches, pUp: percent(c.pUpBps), median: signedPercent(c.medianBps), p10: signedPercent(c.p10Bps) }),
@@ -76,6 +80,17 @@ export function MarketCard({ chance, currency }: { chance: MarketChance; currenc
             {why ? t('chances.market.hideWhy') : t('chances.market.why')}
           </AppText>
         </Pressable>
+        {bought ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('chances.market.bought')}
+            onPress={() => router.push({ pathname: '/holdings/edit', params: bought })}
+            style={[styles.action, { backgroundColor: colors.primary }]}>
+            <AppText variant="label" style={{ color: colors.onPrimary }}>
+              {t('chances.market.bought')}
+            </AppText>
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('chances.notNow')}
@@ -100,6 +115,6 @@ const styles = StyleSheet.create({
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   why: { borderRadius: radius.card, padding: spacing(3), gap: spacing(1) },
-  actions: { flexDirection: 'row', gap: spacing(2), marginTop: spacing(1) },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing(2), marginTop: spacing(1) },
   action: { minHeight: TOUCH_TARGET, paddingHorizontal: spacing(4), borderRadius: radius.pill, justifyContent: 'center' },
 });

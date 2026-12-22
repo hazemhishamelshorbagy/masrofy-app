@@ -18,7 +18,7 @@ export const accountNotFound = () => new AppError(404, 'ACCOUNT_NOT_FOUND', 'Acc
 
 /**
  * Balance of each account = opening balance
- *   + income + refunds − expenses − transfers out + transfers in.
+ *   + income + refunds + sales − expenses − purchases − transfers out + transfers in.
  * Computed from the transactions every time, so it is always exact.
  */
 export async function computeBalances(prisma: PrismaClient, userId: string): Promise<Map<string, bigint>> {
@@ -35,7 +35,7 @@ export async function computeBalances(prisma: PrismaClient, userId: string): Pro
   const balances = new Map(accounts.map((a) => [a.id, a.openingBalanceMinor]));
   for (const row of byType) {
     const sum = row._sum.amountMinor ?? 0n;
-    const signed = row.type === 'income' || row.type === 'refund' ? sum : -sum;
+    const signed = row.type === 'income' || row.type === 'refund' || row.type === 'divest' ? sum : -sum;
     balances.set(row.accountId, (balances.get(row.accountId) ?? 0n) + signed);
   }
   for (const row of transfersIn) {

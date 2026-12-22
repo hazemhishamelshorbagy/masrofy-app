@@ -673,8 +673,19 @@ apps/worker/
        above 0.2 and mostly-bad news holds a BUY back. The market card shows the count and the
        latest 3 headlines. Google allows these feeds for personal, non-commercial use only: a public
        release needs a licensed news source.
-   - Still to do: funds, conversions (spending dollars, selling gold) and acting on a chance from
-     the card.
+   - ✅ Part 3 done (2026-12-22):
+     - **Funds** in "What I own": name, units and a unit price the user types (and updates); no
+       free live source for Egyptian fund prices.
+     - **Buying from an account:** a holding can say which EGP account paid for it. That account
+       goes down by the cost as an `invest` movement, which isn't spending (budgets and
+       safe-to-spend ignore it, like a transfer).
+     - **Selling / converting:** "I sold it" sells all or part (grams or units; a certificate whole,
+       broken early or matured) into an EGP account as a `divest` movement, which isn't income. A
+       part becomes its own sold item with its share of the cost and of the purchase. Sold items
+       show the gain made; a sale can be undone.
+     - **"I bought it"** on a market chance opens the form for that market with the suggested amount.
+     - Purchases and sales can only be changed from "What I own" (the transactions list opens them there).
+   - Next: Phase B (EGX stocks, silver, watchlist alerts).
 10. **Phase B:** EGX stocks (once a data source is chosen), silver, watchlist alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, EAS builds.
 

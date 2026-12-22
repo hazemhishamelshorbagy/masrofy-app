@@ -20,6 +20,8 @@ import type { AccountService } from './account-service';
 type Row = Transaction & { toAccount: { currency: string } | null };
 
 const notFound = () => new AppError(404, 'TRANSACTION_NOT_FOUND', 'Transaction not found');
+const holdingMovement = () =>
+  new AppError(409, 'HOLDING_MOVEMENT', 'This is a purchase or sale: change it from "What I own"');
 const badRequest = (code: string, message: string) => new AppError(400, code, message);
 
 function toDto(t: Row): TransactionDto {
@@ -44,6 +46,7 @@ function toDto(t: Row): TransactionDto {
       : t.sinkingFundId
         ? { kind: 'fund', id: t.sinkingFundId }
         : null,
+    holdingId: t.holdingId,
     createdAt: t.createdAt.toISOString(),
   };
 }
@@ -246,6 +249,7 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
     /** Replace a transaction with new values (same rules as creating one). */
     async replace(userId: string, id: string, input: TransactionInput): Promise<TransactionDto> {
       const existing = await getOwned(userId, id);
+      if (existing.holdingId) throw holdingMovement();
       const refunds = await prisma.transaction.aggregate({ where: { refundOfId: id }, _sum: { amountMinor: true } });
       const refunded = refunds._sum.amountMinor ?? 0n;
       if (refunded > 0n) {
@@ -277,7 +281,7 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
     },
 
     async remove(userId: string, id: string): Promise<void> {
-      await getOwned(userId, id);
+      if ((await getOwned(userId, id)).holdingId) throw holdingMovement();
       const refunds = await prisma.transaction.count({ where: { refundOfId: id } });
       if (refunds > 0) {
         throw new AppError(409, 'HAS_REFUNDS', 'Delete the refunds of this expense first');

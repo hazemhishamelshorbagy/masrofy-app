@@ -14,7 +14,7 @@ import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
 import { radius, spacing, useTheme } from '@/theme';
 
-const ICONS = { gold: 'diamond', fx: 'cash', crypto: 'logo-bitcoin', certificate: 'document-text' } as const;
+const ICONS = { gold: 'diamond', fx: 'cash', crypto: 'logo-bitcoin', certificate: 'document-text', fund: 'pie-chart' } as const;
 
 /** What the user bought, worth today at the latest prices, and the gain or loss. */
 export default function HoldingsScreen() {
@@ -33,8 +33,10 @@ export default function HoldingsScreen() {
     }
     if (h.gainMinor === null) return t('holdings.noPrice');
     const pct = h.costMinor > 0 ? ` (${signedPercent(Math.round((h.gainMinor / h.costMinor) * 10_000))})` : '';
-    return t(h.gainMinor >= 0 ? 'holdings.gain' : 'holdings.loss', { amount: money(Math.abs(h.gainMinor), 'EGP') }) + pct;
+    const text = t(h.gainMinor >= 0 ? 'holdings.gain' : 'holdings.loss', { amount: money(Math.abs(h.gainMinor), 'EGP') }) + pct;
+    return h.kind === 'fund' ? `${text} · ${t('holdings.priceOf', { date: h.priceOn })}` : text;
   };
+  const open = (h: HoldingDto) => router.push({ pathname: '/holdings/edit', params: { id: h.id } });
 
   return (
     <Screen edges={['bottom']}>
@@ -62,11 +64,31 @@ export default function HoldingsScreen() {
           key={h.id}
           icon={ICONS[h.kind]}
           title={holdingTitle(h, t)}
-          subtitle={[holdingAmount(h), subtitle(h)].filter(Boolean).join(' · ')}
+          subtitle={[holdingAmount(h, t), subtitle(h)].filter(Boolean).join(' · ')}
           value={h.valueMinor !== null ? money(h.valueMinor, 'EGP') : '—'}
-          onPress={() => router.push({ pathname: '/holdings/edit', params: { id: h.id } })}
+          onPress={() => open(h)}
         />
       ))}
+      {data.sold.length > 0 ? (
+        <>
+          <AppText variant="subtitle">{t('holdings.soldSection')}</AppText>
+          <AppText color={data.realizedGainMinor >= 0 ? 'success' : 'danger'}>
+            {t(data.realizedGainMinor >= 0 ? 'holdings.realizedGain' : 'holdings.realizedLoss', {
+              amount: money(Math.abs(data.realizedGainMinor), 'EGP'),
+            })}
+          </AppText>
+          {data.sold.map((h) => (
+            <ListRow
+              key={h.id}
+              icon={ICONS[h.kind]}
+              title={holdingTitle(h, t)}
+              subtitle={`${holdingAmount(h, t)} · ${t('holdings.soldOn', { date: h.sale!.soldOn })}`}
+              value={t(h.gainMinor! >= 0 ? 'holdings.gain' : 'holdings.loss', { amount: money(Math.abs(h.gainMinor!), 'EGP') })}
+              onPress={() => open(h)}
+            />
+          ))}
+        </>
+      ) : null}
       <Button label={t('holdings.add')} onPress={() => router.push('/holdings/edit')} />
       <Button variant="secondary" label={t('compare.title')} onPress={() => router.push('/invest/compare')} />
       <AppText variant="caption" color="textMuted">
