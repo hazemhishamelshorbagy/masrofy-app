@@ -10,10 +10,11 @@ import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ToggleRow } from '@/components/toggle-row';
 import { parseDateInput } from '@/features/plan/parse';
+import { useTodayPrices } from '@/features/invest/api';
 import { useMoneyErrorMessage } from '@/features/transactions/use-money-error';
 import { useSaveZakatProfile, useZakat } from '@/features/zakat/api';
 import { useTranslation } from '@/i18n';
-import { minorToInput, nowIso } from '@/lib/format';
+import { minorToInput, money, nowIso } from '@/lib/format';
 
 /** Gold price (for the nisab), the zakat start day, and whether to subtract debts due now. */
 export default function ZakatSettingsScreen() {
@@ -32,6 +33,8 @@ function ZakatSettingsForm({ profile }: { profile: NonNullable<ReturnType<typeof
   const [hawl, setHawl] = useState(profile?.hawlStartDate ?? '');
   const [subtract, setSubtract] = useState(profile?.subtractDueDebts ?? true);
   const [errors, setErrors] = useState<{ price?: boolean; hawl?: boolean }>({});
+  const { data: prices } = useTodayPrices();
+  const live = prices?.gold21 ?? null;
 
   const submit = () => {
     const priceMinor = parseAmount(price, 'EGP');
@@ -43,8 +46,13 @@ function ZakatSettingsForm({ profile }: { profile: NonNullable<ReturnType<typeof
       {
         nisabKarat: Number(karat) as 21 | 24,
         goldPrice21Minor: priceMinor,
-        // A new price is today's price; an unchanged one keeps its date.
-        goldPriceDate: profile && profile.goldPrice21Minor === priceMinor ? profile.goldPriceDate : today,
+        // The fetched price keeps its own date; another new price is today's; an unchanged one keeps its date.
+        goldPriceDate:
+          live && live.priceMinor === priceMinor
+            ? live.date
+            : profile && profile.goldPrice21Minor === priceMinor
+              ? profile.goldPriceDate
+              : today,
         hawlStartDate: hawlDate,
         subtractDueDebts: subtract,
       },
@@ -63,6 +71,13 @@ function ZakatSettingsForm({ profile }: { profile: NonNullable<ReturnType<typeof
         placeholder="4200"
         error={errors.price ? t('transactions.errors.amount') : undefined}
       />
+      {live ? (
+        <Button
+          variant="secondary"
+          label={t('zakat.form.useLive', { price: money(live.priceMinor, 'EGP'), date: live.date })}
+          onPress={() => setPrice(minorToInput(live.priceMinor, 2))}
+        />
+      ) : null}
       <ChipSelect
         label={t('zakat.form.karat')}
         options={NISAB_KARATS.map((k) => ({ value: String(k), label: `${k}K` }))}

@@ -1,4 +1,12 @@
-import { mergeByScore, percent, signedPercent } from '../format';
+import { mergeByScore, percent, priceText, signedPercent } from '../format';
+
+describe('priceText', () => {
+  it('writes EGP and dollar prices', () => {
+    expect(priceText(6222.03, 'EGP')).toBe('EGP 6,222');
+    expect(priceText(53.835, 'EGP')).toBe('EGP 53.84');
+    expect(priceText(97123.4, 'USD')).toBe('$97,123');
+  });
+});
 
 describe('invest format', () => {
   it('writes returns with a sign', () => {

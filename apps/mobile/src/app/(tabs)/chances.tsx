@@ -13,6 +13,7 @@ import { useChances, useRestoreChances } from '@/features/chances/api';
 import { ChanceCard } from '@/features/chances/chance-card';
 import { MarketCard } from '@/features/chances/market-card';
 import { mergeByScore } from '@/features/invest/format';
+import { TodayPrices } from '@/features/invest/today-prices';
 import { useTranslation } from '@/i18n';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -83,6 +84,7 @@ export default function ChancesScreen() {
           ) : null}
         </>
       )}
+      {filter !== 'personal' ? <TodayPrices /> : null}
       <ListRow icon="options" title={t('invest.profileTitle')} subtitle={t('invest.profileSubtitle')} onPress={() => router.push('/invest/profile')} />
       <ListRow icon="ribbon" title={t('invest.trackTitle')} subtitle={t('invest.trackSubtitle')} onPress={() => router.push('/invest/track-record')} />
       <AppText variant="caption" color="textMuted">

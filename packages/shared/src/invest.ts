@@ -160,3 +160,22 @@ export type TrackRecordRow = {
   /** Chances shown in the app whose month has passed. */
   live: { signals: number; hits: number; avgNetBps: number };
 };
+
+/** The latest saved price of a market, with its change since the day before. */
+export type LatestPrice = {
+  symbol: string;
+  name: string;
+  class: AssetClass;
+  currency: string;
+  close: number;
+  date: string;
+  /** Change from the previous saved day, null when there is only one day. */
+  changeBps: number | null;
+  source: string;
+};
+
+export type TodayPrices = {
+  prices: LatestPrice[];
+  /** 21K gold per gram in EGP piasters (from the 24K price), for the zakat nisab. */
+  gold21: { priceMinor: number; date: string; source: string } | null;
+};

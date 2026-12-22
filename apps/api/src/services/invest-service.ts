@@ -5,6 +5,7 @@ import {
   DEFAULT_INVEST_PROFILE,
   type InvestProfile,
   type InvestProfileInput,
+  type LatestPrice,
   investProfileInputSchema,
   type MarketOpportunity,
   monthKey,
@@ -13,11 +14,13 @@ import {
   safeToInvest,
   shiftMonth,
   type SignalLevel,
+  type TodayPrices,
   type TrackRecordRow,
   typicalMonthMinor,
 } from '@masrofy/shared';
 
 import type { PrismaClient } from '../lib/prisma';
+import { CATALOG, GOLD21_OF_24 } from '../worker/sources/catalog';
 import { APP_TIME_ZONE, type Clock } from '../lib/time';
 import type { AnalyticsService } from './analytics-service';
 import type { DashboardService } from './dashboard-service';
@@ -123,6 +126,39 @@ export function createInvestService(deps: {
           expiresAt: dateOnly(o.expiresAt),
         };
       });
+    },
+
+    /** Each followed market's latest price, in the catalog's order, and 21K gold for zakat. */
+    async latestPrices(): Promise<TodayPrices> {
+      const assets = await prisma.asset.findMany({
+        where: { isActive: true },
+        include: { prices: { orderBy: { date: 'desc' }, take: 2 } },
+      });
+      const order = (symbol: string) => {
+        const i = CATALOG.findIndex((a) => a.symbol === symbol);
+        return i < 0 ? CATALOG.length : i;
+      };
+      const prices: LatestPrice[] = assets
+        .filter((a) => a.prices.length > 0)
+        .sort((a, b) => order(a.symbol) - order(b.symbol) || a.symbol.localeCompare(b.symbol))
+        .map((a) => {
+          const [last, before] = a.prices.map((p) => Number(p.close));
+          return {
+            symbol: a.symbol,
+            name: a.name,
+            class: a.class as AssetClass,
+            currency: a.currency,
+            close: last!,
+            date: dateOnly(a.prices[0]!.date),
+            changeBps: before ? Math.round((last! / before - 1) * 10_000) : null,
+            source: a.prices[0]!.source,
+          };
+        });
+      const gold24 = prices.find((p) => p.symbol === 'GOLD24_EGP');
+      return {
+        prices,
+        gold21: gold24 ? { priceMinor: Math.round(gold24.close * GOLD21_OF_24 * 100), date: gold24.date, source: gold24.source } : null,
+      };
     },
 
     /** How every strategy did on every asset: in the backtest (out of sample) and live. */
