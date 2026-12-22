@@ -42,6 +42,8 @@ export const userSchema = z.object({
   onboardedAt: z.string().nullable(),
   safeToSpendFloorMinor: z.number().nullable(),
   inflationRateBps: z.number().nullable(),
+  /** Zakat & giving features on (opt-in). */
+  faithLayerEnabled: z.boolean(),
   createdAt: z.string(),
 });
 export type User = z.infer<typeof userSchema>;

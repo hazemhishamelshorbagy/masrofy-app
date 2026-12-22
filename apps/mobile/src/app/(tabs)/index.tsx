@@ -12,12 +12,14 @@ import { DashboardNotices } from '@/features/dashboard/notices';
 import { RecentTransactions } from '@/features/dashboard/recent-transactions';
 import { SafeToSpendCard } from '@/features/dashboard/safe-to-spend-card';
 import { UpcomingBills } from '@/features/dashboard/upcoming-bills';
+import { ZakatCard } from '@/features/zakat/zakat-card';
 import { useTranslation } from '@/i18n';
 import { useAuthStore } from '@/store/auth-store';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const name = useAuthStore((s) => s.user?.name ?? '');
+  const faith = useAuthStore((s) => s.user?.faithLayerEnabled ?? false);
   const { data: dashboard } = useDashboard();
 
   return (
@@ -30,6 +32,7 @@ export default function HomeScreen() {
         {dashboard ? <DashboardNotices dashboard={dashboard} /> : null}
         <BudgetNotice />
         {dashboard ? <UpcomingBills currency={dashboard.baseCurrency} /> : null}
+        {faith ? <ZakatCard /> : null}
         {dashboard && !dashboard.planEmpty ? <BreakdownCard dashboard={dashboard} /> : null}
         <RecentTransactions />
         <NetWorthCard linkToAccounts />

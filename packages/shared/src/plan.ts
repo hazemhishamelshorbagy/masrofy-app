@@ -151,6 +151,8 @@ export const updateMeSchema = z.object({
   safeToSpendFloorMinor: positiveMinor.nullable().optional(),
   /** Yearly inflation the user wants us to use, in basis points (13.5% = 1350). Null = not set. */
   inflationRateBps: z.number().int().min(0).max(20_000).nullable().optional(),
+  /** Turn the zakat & giving features on or off. */
+  faithLayerEnabled: z.boolean().optional(),
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 

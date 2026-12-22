@@ -24,6 +24,7 @@ import {
   potRouter,
   savingsRouter,
 } from './routes/savings';
+import { zakatRouter } from './routes/zakat';
 import { transactionsRouter } from './routes/transactions';
 import { createAccountService } from './services/account-service';
 import { createAnalyticsService } from './services/analytics-service';
@@ -34,6 +35,7 @@ import { createDashboardService } from './services/dashboard-service';
 import { createFxService } from './services/fx-service';
 import { createPlanService } from './services/plan-service';
 import { createSavingsService } from './services/savings-service';
+import { createZakatService } from './services/zakat-service';
 import { createTransactionService } from './services/transaction-service';
 
 type AppDeps = {
@@ -57,6 +59,7 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   const plan = createPlanService(prisma);
   const savings = createSavingsService({ prisma, plan, clock });
   const debtPayments = createDebtPaymentService({ prisma, transactions, clock });
+  const zakat = createZakatService({ prisma, accounts, fx, plan, transactions, clock });
   const dashboard = createDashboardService({ prisma, accounts, fx, plan, savings, clock });
   const analytics = createAnalyticsService(prisma, clock);
   const budgets = createBudgetService(prisma, analytics);
@@ -86,6 +89,7 @@ export function createApp({ env, prisma, googleVerifier, clock = () => new Date(
   app.use('/sinking-funds', authenticated, potRouter(savings, 'fund'), planRoutes.sinkingFunds);
   app.use('/contributions', authenticated, contributionsRouter(savings));
   app.use('/savings', authenticated, savingsRouter(savings));
+  app.use('/zakat', authenticated, zakatRouter(zakat));
   app.use('/dashboard', authenticated, dashboardRouter(dashboard));
   app.use('/onboarding', authenticated, onboardingRouter(dashboard));
   app.use('/analytics', authenticated, analyticsRouter(analytics));

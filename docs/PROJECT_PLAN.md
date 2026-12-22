@@ -122,7 +122,7 @@ readiness %        = days held above nisab / 354
 1. **Auth** — email + password and Google sign-in (JWT access + rotating refresh), profile.
 2. **Onboarding** — income(s) → bills & installments → emergency fund → first goal → live
    safe-to-spend preview.
-3. **Home** — safe-to-spend hero, budget bar, zakat ring (if faith layer on), top 3 **chances**,
+3. **Home** — safe-to-spend hero, budget bar, a zakat line (if zakat is on), top 3 **chances**,
    shortcuts, recent transactions, Add expense.
 4. **Accounts & transactions** — banks, cash, wallets, Binance; add/edit/delete, transfers, refunds.
 5. **Spending analytics & budgets.**
@@ -214,10 +214,13 @@ gameyas           id, user_id, name, members_count, monthly_minor, start_month (
 sinking_funds     id, user_id, name, preset ('ramadan'|'eid'|'summer'|'back_to_school'|'car_license'|
                   'insurance'|'gifts'|'other'), amount_minor, due_date, repeats_yearly, is_active
                   -- monthly share = what's left ÷ months left; reserved before safe-to-spend
-zakat_profiles    user_id, nisab_karat, hawl_start_date, method_settings JSONB
-zakat_assets      id, user_id, kind, label, value_minor, currency
-zakat_payments    id, user_id, amount_minor, paid_at, recipient
-donations         id, user_id, amount_minor, recipient, recurring, occurred_at
+zakat_profiles    user_id, nisab_karat (21|24, default 21), gold_price_21_minor (user-entered,
+                  per gram), gold_price_date, hawl_start_date NULL, subtract_due_debts
+zakat_assets      id, user_id, kind ('gold'|'certificates'|'stocks'|'crypto'|'receivable'|'business'|
+                  'cash'|'other'), label, milligrams + karat (gold) | value_minor + currency (others)
+zakat_payments    id, user_id, amount_minor, paid_at, recipient, transaction_id NULL UNIQUE
+                  (the Charity expense it created from an account, if any)
+                  -- sadaqa = expenses in the 'charity' category that aren't zakat payments (no table)
 ```
 Indexes: `transactions(user_id, occurred_at DESC)`, `fx_rates(base, quote, date)`.
 
@@ -227,7 +230,7 @@ Indexes: `transactions(user_id, occurred_at DESC)`, `fx_rates(base, quote, date)
 
 ```
 POST /auth/register | /auth/login | /auth/google | /auth/refresh | /auth/logout
-GET  /me   PATCH /me     # PATCH: name, safeToSpendFloorMinor, inflationRateBps
+GET  /me   PATCH /me     # PATCH: name, safeToSpendFloorMinor, inflationRateBps, faithLayerEnabled
 CRUD /accounts           GET /net-worth          GET|POST /fx-rates
 GET  /plan               # incomes, bills, debts, gameyas, goals, sinkingFunds at once
 CRUD /income-sources     # plan parts: GET / · POST / · PUT /:id (replace) · DELETE /:id
@@ -246,8 +249,11 @@ GET  /goals/:id/entries  POST /goals/:id/contributions    (same for /sinking-fun
 DELETE /contributions/:id   # amount < 0 = take out; never more than saved (NOT_ENOUGH_SAVED)
 GET|POST /debts/:id/payments  # { amountMinor, accountId? } → accountId also records the expense
 DELETE /debt-payments/:id     # undo: amount goes back on the debt, its expense is deleted
-GET  /zakat  PUT /zakat/profile  CRUD /zakat/assets  POST /zakat/calculate  POST /zakat/payments
-CRUD /donations
+GET  /zakat              # estimate (nisab, zakatable, due, hawl, paid, left, monthly set-aside),
+                         # assets valued in EGP, payments, giving this year (zakat + sadaqa)
+PUT  /zakat/profile      CRUD /zakat/assets
+POST /zakat/payments     # { amountMinor, accountId?, recipient? } → accountId also records a Charity expense
+DELETE /zakat/payments/:id
 POST /onboarding/complete   # { cashBalanceMinor? } → creates "Cash" if no accounts; sets onboarded_at
 (+ opportunity-engine endpoints, section 11.12)
 ```
@@ -605,7 +611,11 @@ apps/worker/
    reserved before safe-to-spend, expenses "paid from savings", debt payments (optionally recorded as an
    expense) with payoff month, interest, "what if I pay more" and a snowball/avalanche plan, and an
    inflation view from a yearly rate the user enters (official CBE/CAPMAS figure).
-6. **Zakat & giving.**
+6. ✅ **Zakat & giving** (done 2026-12-22): opt-in; nisab from 85 g of gold at a price the user
+   enters (21K by default, 24K optional), zakatable = accounts + gold and other wealth − debts due
+   now + zakat already paid this year, 2.5% when at least the nisab, lunar year (354 days) from a
+   start day the user sets, monthly set-aside, payments (optionally recorded as a Charity expense),
+   and giving this year (zakat + sadaqa). Always labelled "an estimate, confirm with a scholar".
 7. **Personal chances** (no market data needed).
 8. **Engine core:** worker, plugins, ingestion, backtest CLI, ranker, Chances feed, track record.
 9. **Phase A assets:** gold (local + global), FX, certificates & funds, crypto (Binance) — with

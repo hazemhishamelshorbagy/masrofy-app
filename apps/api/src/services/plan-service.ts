@@ -40,7 +40,7 @@ type Store<Row> = {
   remove(id: string): Promise<unknown>;
 };
 
-function resource<Row, Input, Dto>(opts: {
+export function resource<Row, Input, Dto>(opts: {
   store: Store<Row>;
   toDto: (row: Row) => Dto;
   toData: (input: Input) => unknown;

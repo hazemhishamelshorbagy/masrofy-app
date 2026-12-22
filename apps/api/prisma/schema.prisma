@@ -42,6 +42,9 @@ model User {
   sinkingFunds          SinkingFund[]
   contributions         SavingsContribution[]
   debtPayments          DebtPayment[]
+  zakatProfile          ZakatProfile?
+  zakatAssets           ZakatAsset[]
+  zakatPayments         ZakatPayment[]
   currency              Currency       @relation(fields: [baseCurrency], references: [code])
 
   @@map("users")
@@ -201,6 +204,7 @@ model Transaction {
   goal            Goal?           @relation(fields: [goalId], references: [id], onDelete: SetNull)
   sinkingFund     SinkingFund?    @relation(fields: [sinkingFundId], references: [id], onDelete: SetNull)
   debtPayment     DebtPayment?
+  zakatPayment    ZakatPayment?
 
   @@index([userId, occurredAt(sort: Desc), id(sort: Desc)])
   @@index([accountId])
@@ -459,4 +463,61 @@ model DebtPayment {
 
   @@index([debtId])
   @@map("debt_payments")
+}
+
+/// Zakat settings (faith layer). The user enters the gold price and the hawl start date.
+model ZakatProfile {
+  userId           String    @id @map("user_id") @db.Uuid
+  nisabKarat       Int       @default(21) @map("nisab_karat")
+  goldPrice21Minor BigInt    @map("gold_price_21_minor")
+  goldPriceDate    DateTime  @map("gold_price_date") @db.Date
+  hawlStartDate    DateTime? @map("hawl_start_date") @db.Date
+  subtractDueDebts Boolean   @default(true) @map("subtract_due_debts")
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("zakat_profiles")
+}
+
+enum ZakatAssetKind {
+  gold
+  certificates
+  stocks
+  crypto
+  receivable
+  business
+  cash
+  other
+}
+
+/// Wealth outside the app's accounts that counts for zakat. Gold: grams (as mg) + karat; others: an amount.
+model ZakatAsset {
+  id          String         @id @default(uuid()) @db.Uuid
+  userId      String         @map("user_id") @db.Uuid
+  kind        ZakatAssetKind
+  label       String?
+  milligrams  Int?
+  karat       Int?
+  currency    String?        @db.Char(3)
+  valueMinor  BigInt?        @map("value_minor")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("zakat_assets")
+}
+
+model ZakatPayment {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @map("user_id") @db.Uuid
+  amountMinor   BigInt       @map("amount_minor")
+  recipient     String?
+  paidAt        DateTime     @map("paid_at") @db.Timestamptz
+  transactionId String?      @unique @map("transaction_id") @db.Uuid
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, paidAt])
+  @@map("zakat_payments")
 }

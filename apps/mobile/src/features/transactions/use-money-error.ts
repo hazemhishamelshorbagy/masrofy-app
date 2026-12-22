@@ -11,6 +11,8 @@ const KNOWN = [
   'CARD_PAYMENT_IS_TRANSFER',
   'DEBT_PAYMENT',
   'INVALID_SAVINGS_POT',
+  'ZAKAT_PAYMENT',
+  'ZAKAT_ACCOUNT_CURRENCY',
 ] as const;
 
 /** Friendly message for an error from the accounts/transactions API. */

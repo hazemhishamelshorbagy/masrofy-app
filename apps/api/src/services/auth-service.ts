@@ -37,6 +37,7 @@ export function toUserDto(user: User): UserDto {
     onboardedAt: user.onboardedAt?.toISOString() ?? null,
     safeToSpendFloorMinor: toNumberOrNull(user.safeToSpendFloorMinor),
     inflationRateBps: user.inflationRateBps,
+    faithLayerEnabled: user.faithLayerEnabled,
     createdAt: user.createdAt.toISOString(),
   };
 }
@@ -152,6 +153,7 @@ export function createAuthService({ prisma, env, googleVerifier }: Deps) {
             safeToSpendFloorMinor: input.safeToSpendFloorMinor === null ? null : BigInt(input.safeToSpendFloorMinor),
           }),
           ...(input.inflationRateBps !== undefined && { inflationRateBps: input.inflationRateBps }),
+          ...(input.faithLayerEnabled !== undefined && { faithLayerEnabled: input.faithLayerEnabled }),
         },
       });
       return toUserDto(user);
