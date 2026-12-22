@@ -1,3 +1,4 @@
+import { AlertsBanner } from '@/features/alerts/alerts-banner';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -30,6 +31,7 @@ export default function HomeScreen() {
           {t('home.greeting', { name })}
         </AppText>
         <SafeToSpendCard dashboard={dashboard} />
+        <AlertsBanner />
         {dashboard ? <DashboardNotices dashboard={dashboard} /> : null}
         <BudgetNotice />
         {dashboard ? <UpcomingBills currency={dashboard.baseCurrency} /> : null}

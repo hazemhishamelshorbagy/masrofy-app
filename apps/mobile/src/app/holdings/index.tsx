@@ -14,7 +14,15 @@ import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
 import { radius, spacing, useTheme } from '@/theme';
 
-const ICONS = { gold: 'diamond', fx: 'cash', crypto: 'logo-bitcoin', certificate: 'document-text', fund: 'pie-chart' } as const;
+const ICONS = {
+  gold: 'diamond',
+  silver: 'ellipse',
+  fx: 'cash',
+  crypto: 'logo-bitcoin',
+  stock: 'stats-chart',
+  certificate: 'document-text',
+  fund: 'pie-chart',
+} as const;
 
 /** What the user bought, worth today at the latest prices, and the gain or loss. */
 export default function HoldingsScreen() {

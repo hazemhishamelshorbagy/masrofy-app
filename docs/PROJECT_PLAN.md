@@ -685,15 +685,34 @@ apps/worker/
        show the gain made; a sale can be undone.
      - **"I bought it"** on a market chance opens the form for that market with the suggested amount.
      - Purchases and sales can only be changed from "What I own" (the transactions list opens them there).
-   - Next: Phase B (EGX stocks, silver, watchlist alerts).
-10. **Phase B:** EGX stocks (once a data source is chosen), silver, watchlist alerts.
+10. ✅ **Phase B** (done 2026-12-22):
+    - **EGX stocks:** 8 big, much-traded companies (CIB, Talaat Moustafa, Telecom Egypt, Eastern
+      Company, Elsewedy Electric, Abu Qir Fertilizers, EFG Holding, Fawry) with daily closes from
+      Yahoo Finance's chart data (`<code>.CA`, about 16 years of history). Yahoo is unofficial and
+      for personal use only: a public release needs a licensed EGX feed (see §13). The EGX30 index
+      itself has no usable history there, so it isn't shown.
+    - **Silver:** 999 silver per gram in EGP from livepriceofgold.com's silver page (built day by
+      day), plus world silver in dollars (Yahoo `SI=F`, years of history) so the engine can test
+      strategies on silver now, like world gold.
+    - The engine runs on the new markets as on the rest (stock and silver strategies switch on only
+      if they beat just buying out of sample). News feeds in Arabic for each stock and for silver.
+    - **What I own:** silver (grams, purity 999/925/800) and EGX shares (whole shares), valued at
+      the latest price and counted in net worth and zakat like the rest; bought from and sold into
+      accounts as in milestone 9.
+    - **Price alerts** (`price_alerts`): "tell me when <price> goes above/below <number>" for any
+      market followed, plus 21K gold. Checked by the worker after each price update and when the
+      app reads them; only prices from the day the alert was set count. Shown on Home and in
+      Chances until dismissed; can be watched again or deleted. No phone notifications yet.
+11. **Polish:** empty/loading/error states, security, export/delete, EAS builds, phone notifications
+    for price alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, EAS builds.
 
 ---
 
 ## 13. Remaining open questions
 
-- EGX data: budget for a licensed data feed, or start with end-of-day data from a cheaper vendor?
+- EGX data: Yahoo Finance (unofficial, personal use) is used for now. Before a public release: a licensed
+  end-of-day feed (EGX or a vendor such as EODHD / Twelve Data).
 - Nisab and zakat method defaults (gold karat, how stocks/crypto count) — confirm with a scholar /
   Dar al-Ifta guidance.
 - Legal review of the investment-information features before public launch.

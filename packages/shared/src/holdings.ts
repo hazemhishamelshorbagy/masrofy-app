@@ -3,13 +3,33 @@ import { z } from 'zod';
 import { clampedDate, diffDays, parseDate, shiftMonth } from './dates';
 
 /** What the user can record as bought. */
-export const HOLDING_KINDS = ['gold', 'fx', 'crypto', 'certificate', 'fund'] as const;
+export const HOLDING_KINDS = ['gold', 'silver', 'fx', 'crypto', 'stock', 'certificate', 'fund'] as const;
 export type HoldingKind = (typeof HOLDING_KINDS)[number];
 
 export const HOLDING_KARATS = [24, 21, 18] as const;
 /** Markets the app has live prices for (see the worker's catalog). */
 export const FX_HOLDING_SYMBOLS = ['USD_EGP'] as const;
 export const CRYPTO_HOLDING_SYMBOLS = ['BTC_USDT', 'ETH_USDT'] as const;
+
+/** EGX stocks the app follows (Yahoo Finance symbol = code + ".CA"); the app's symbol is EGX_<code>. */
+export const EGX_STOCKS = [
+  { code: 'COMI', name: 'CIB (Commercial International Bank)' },
+  { code: 'TMGH', name: 'Talaat Moustafa Group' },
+  { code: 'ETEL', name: 'Telecom Egypt' },
+  { code: 'EAST', name: 'Eastern Company' },
+  { code: 'SWDY', name: 'Elsewedy Electric' },
+  { code: 'ABUK', name: 'Abu Qir Fertilizers' },
+  { code: 'HRHO', name: 'EFG Holding' },
+  { code: 'FWRY', name: 'Fawry' },
+] as const;
+export const STOCK_HOLDING_SYMBOLS = EGX_STOCKS.map((s) => `EGX_${s.code}` as const);
+export type StockSymbol = (typeof STOCK_HOLDING_SYMBOLS)[number];
+
+/** Silver purity in parts per thousand: pure (999), sterling (925), older jewellery (800). */
+export const SILVER_FINENESS = [999, 925, 800] as const;
+export type SilverFineness = (typeof SILVER_FINENESS)[number];
+/** The price page lists 999 as pure silver; other purities are that share of it (925 → 0.925). */
+const silverShare = (f: SilverFineness) => (f === 999 ? 1 : f / 1000);
 export const CERTIFICATE_PAYOUTS = ['monthly', 'quarterly', 'yearly', 'maturity'] as const;
 export type CertificatePayout = (typeof CERTIFICATE_PAYOUTS)[number];
 
@@ -27,6 +47,19 @@ const common = {
 
 export const holdingInputSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('gold'), ...common, milligrams: z.number().int().positive().max(1e9), karat: z.union([z.literal(24), z.literal(21), z.literal(18)]) }),
+  z.object({
+    kind: z.literal('silver'),
+    ...common,
+    milligrams: z.number().int().positive().max(1e10),
+    fineness: z.union([z.literal(999), z.literal(925), z.literal(800)]),
+  }),
+  z.object({
+    kind: z.literal('stock'),
+    ...common,
+    assetSymbol: z.enum(STOCK_HOLDING_SYMBOLS as [StockSymbol, ...StockSymbol[]]),
+    /** Shares owned (whole shares on the EGX). */
+    quantity: z.number().int().positive().max(1e10),
+  }),
   z.object({ kind: z.literal('fx'), ...common, assetSymbol: z.enum(FX_HOLDING_SYMBOLS), quantity: z.number().positive().max(1e12) }),
   z.object({ kind: z.literal('crypto'), ...common, assetSymbol: z.enum(CRYPTO_HOLDING_SYMBOLS), quantity: z.number().positive().max(1e9) }),
   z.object({
@@ -127,6 +160,12 @@ export function valueHolding(h: HoldingInput, prices: PriceBook, today: string):
       if (!g24) return { valueMinor: null, priceDate: null };
       return { valueMinor: Math.round((h.milligrams / 1000) * g24.close * (h.karat / 24) * 100), priceDate: g24.date };
     }
+    case 'silver': {
+      const s = prices.SILVER999_EGP;
+      if (!s) return { valueMinor: null, priceDate: null };
+      return { valueMinor: Math.round((h.milligrams / 1000) * s.close * silverShare(h.fineness) * 100), priceDate: s.date };
+    }
+    case 'stock':
     case 'fx': {
       const p = prices[h.assetSymbol];
       return p ? { valueMinor: Math.round(h.quantity * p.close * 100), priceDate: p.date } : { valueMinor: null, priceDate: null };
@@ -162,7 +201,7 @@ export type HoldingSale = { soldOn: string; amountMinor: number; toAccountId: st
 
 /** How much of a holding there is, in the unit `part` uses (null for a certificate). */
 export function holdingAmountUnits(h: HoldingInput): number | null {
-  if (h.kind === 'gold') return h.milligrams;
+  if (h.kind === 'gold' || h.kind === 'silver') return h.milligrams;
   if (h.kind === 'certificate') return null;
   return h.quantity;
 }

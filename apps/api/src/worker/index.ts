@@ -9,6 +9,7 @@ import { dateInZone } from '@masrofy/shared';
 import { loadEnv } from '../config/env';
 import { createPrismaClient } from '../lib/prisma';
 import { APP_TIME_ZONE } from '../lib/time';
+import { checkAlerts } from '../services/alerts-service';
 import { generateSignals, scoreOutcomes, syncStrategies } from './engine-jobs';
 import { realFetch } from './sources/http';
 import { syncNews } from './sources/news';
@@ -26,7 +27,8 @@ async function pricesThenSignals() {
   const news = await syncNews(prisma, realFetch, new Date());
   const problems = [...synced.filter((r) => r.note).map((r) => `${r.symbol}: ${r.note}`), ...news.problems];
   const saved = synced.reduce((n, r) => n + r.saved, 0);
-  return `${saved} prices, ${news.saved} headlines${problems.length ? ` (${problems.join('; ')})` : ''}, ${await generateSignals(prisma, today())} chances`;
+  const alerts = await checkAlerts(prisma);
+  return `${saved} prices, ${news.saved} headlines${problems.length ? ` (${problems.join('; ')})` : ''}, ${await generateSignals(prisma, today())} chances, ${alerts} alerts reached`;
 }
 
 const jobs: Job[] = [

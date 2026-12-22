@@ -27,5 +27,8 @@ describe('holding text', () => {
     expect(boughtParams('ETH_USDT', 100)).toEqual({ kind: 'crypto', asset: 'ETH_USDT', cost: '100' });
     // World gold is a price signal, not something bought in Egypt.
     expect(boughtParams('GOLD_WORLD_USD', 100)).toBeNull();
+    expect(boughtParams('SILVER_WORLD_USD', 100)).toBeNull();
+    expect(boughtParams('SILVER999_EGP', 0)).toEqual({ kind: 'silver', fineness: '999' });
+    expect(boughtParams('EGX_COMI', 2_500_000)).toEqual({ kind: 'stock', asset: 'EGX_COMI', cost: '2500000' });
   });
 });

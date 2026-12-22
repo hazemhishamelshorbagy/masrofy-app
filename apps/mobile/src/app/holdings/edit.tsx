@@ -4,6 +4,9 @@ import {
   CRYPTO_HOLDING_SYMBOLS,
   HOLDING_KARATS,
   HOLDING_KINDS,
+  SILVER_FINENESS,
+  type SilverFineness,
+  STOCK_HOLDING_SYMBOLS,
   type HoldingDto,
   type HoldingInput,
   type HoldingKind,
@@ -32,7 +35,7 @@ const TERMS = ['3', '6', '12', '36', '60'] as const;
 /** "No account": bought with money the app doesn't track. */
 const NONE = 'none';
 
-type Prefill = { kind?: string; karat?: string; asset?: string; cost?: string };
+type Prefill = { kind?: string; karat?: string; fineness?: string; asset?: string; cost?: string };
 
 /** Add or edit a holding: gold, dollars, crypto, a bank certificate or a fund. A sold one shows its sale. */
 export default function HoldingEditScreen() {
@@ -101,7 +104,11 @@ function HoldingForm({ item, prefill }: { item?: HoldingDto; prefill: Prefill })
   const prefillCost = prefill.cost && /^\d+$/.test(prefill.cost) ? minorToInput(Number(prefill.cost), 2) : '';
 
   const [kind, setKind] = useState<HoldingKind>(item?.kind ?? startKind);
-  const [grams, setGrams] = useState(item?.kind === 'gold' ? gramsText(item.milligrams) : '');
+  const [grams, setGrams] = useState(item?.kind === 'gold' || item?.kind === 'silver' ? gramsText(item.milligrams) : '');
+  const [fineness, setFineness] = useState(String(item?.kind === 'silver' ? item.fineness : (prefill.fineness ?? 999)));
+  const [stock, setStock] = useState<string>(
+    item?.kind === 'stock' ? item.assetSymbol : (STOCK_HOLDING_SYMBOLS as readonly string[]).includes(prefill.asset ?? '') ? prefill.asset! : STOCK_HOLDING_SYMBOLS[0],
+  );
   const [karat, setKarat] = useState(String(item?.kind === 'gold' ? item.karat : (prefill.karat ?? 21)));
   const [crypto, setCrypto] = useState<string>(item?.kind === 'crypto' ? item.assetSymbol : (prefill.asset ?? 'BTC_USDT'));
   const [quantity, setQuantity] = useState(item && 'quantity' in item ? String(item.quantity) : '');
@@ -131,6 +138,14 @@ function HoldingForm({ item, prefill }: { item?: HoldingDto; prefill: Prefill })
       const mg = parseGrams(grams);
       next.grams = mg === null;
       if (mg) input = { kind, ...common, milligrams: mg, karat: Number(karat) as 24 | 21 | 18 };
+    } else if (kind === 'silver') {
+      const mg = parseGrams(grams);
+      next.grams = mg === null;
+      if (mg) input = { kind, ...common, milligrams: mg, fineness: Number(fineness) as SilverFineness };
+    } else if (kind === 'stock') {
+      const q = parseQuantity(quantity);
+      next.quantity = q === null || !Number.isInteger(q);
+      if (q && Number.isInteger(q)) input = { kind, ...common, assetSymbol: stock as (typeof STOCK_HOLDING_SYMBOLS)[number], quantity: q };
     } else if (kind === 'fx' || kind === 'crypto') {
       const q = parseQuantity(quantity);
       next.quantity = q === null;
@@ -192,6 +207,32 @@ function HoldingForm({ item, prefill }: { item?: HoldingDto; prefill: Prefill })
           />
         </>
       ) : null}
+      {kind === 'silver' ? (
+        <>
+          <TextField
+            label={t('zakat.form.grams')}
+            value={grams}
+            onChangeText={setGrams}
+            keyboardType="decimal-pad"
+            placeholder="100"
+            error={errors.grams ? t('zakat.form.gramsError') : undefined}
+          />
+          <ChipSelect
+            label={t('holdings.form.fineness')}
+            options={SILVER_FINENESS.map((f) => ({ value: String(f), label: t(`holdings.fineness.${f}`) }))}
+            value={fineness}
+            onChange={setFineness}
+          />
+        </>
+      ) : null}
+      {kind === 'stock' ? (
+        <ChipSelect
+          label={t('holdings.form.stock')}
+          options={STOCK_HOLDING_SYMBOLS.map((s) => ({ value: s, label: t(`invest.prices.names.${s}`) }))}
+          value={stock}
+          onChange={setStock}
+        />
+      ) : null}
       {kind === 'crypto' ? (
         <ChipSelect
           label={t('holdings.form.coin')}
@@ -209,14 +250,16 @@ function HoldingForm({ item, prefill }: { item?: HoldingDto; prefill: Prefill })
           error={errors.name ? t(fund ? 'holdings.form.fundNameError' : 'holdings.form.bankError') : undefined}
         />
       ) : null}
-      {kind === 'fx' || kind === 'crypto' || fund ? (
+      {kind === 'fx' || kind === 'crypto' || kind === 'stock' || fund ? (
         <TextField
-          label={t(kind === 'fx' ? 'holdings.form.dollars' : fund ? 'holdings.form.units' : 'holdings.form.coins')}
+          label={t(
+            kind === 'fx' ? 'holdings.form.dollars' : fund ? 'holdings.form.units' : kind === 'stock' ? 'holdings.form.shares' : 'holdings.form.coins',
+          )}
           value={quantity}
           onChangeText={setQuantity}
-          keyboardType="decimal-pad"
-          placeholder={kind === 'fx' ? '500' : fund ? '100' : '0.01'}
-          error={errors.quantity ? t('transactions.errors.amount') : undefined}
+          keyboardType={kind === 'stock' ? 'number-pad' : 'decimal-pad'}
+          placeholder={kind === 'fx' ? '500' : fund || kind === 'stock' ? '100' : '0.01'}
+          error={errors.quantity ? t(kind === 'stock' ? 'holdings.form.sharesError' : 'transactions.errors.amount') : undefined}
         />
       ) : null}
       {fund ? (

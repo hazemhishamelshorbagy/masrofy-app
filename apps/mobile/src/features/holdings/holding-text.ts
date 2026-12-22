@@ -30,6 +30,10 @@ export function holdingTitle(h: HoldingDto, t: TFunction): string {
   switch (h.kind) {
     case 'gold':
       return t('holdings.titles.gold', { karat: h.karat });
+    case 'silver':
+      return t('holdings.titles.silver', { fineness: h.fineness });
+    case 'stock':
+      return t(`invest.prices.names.${h.assetSymbol}`);
     case 'fx':
     case 'crypto':
       return t(`holdings.titles.${MARKET_NAME[h.assetSymbol]}`);
@@ -40,11 +44,14 @@ export function holdingTitle(h: HoldingDto, t: TFunction): string {
   }
 }
 
-/** How much: "10 g", "USD 500", "0.02", the bank's name, "120.5 units". */
+/** How much: "10 g", "USD 500", "0.02", "200 shares", the bank's name, "120.5 units". */
 export function holdingAmount(h: HoldingDto, t: TFunction): string {
   switch (h.kind) {
     case 'gold':
+    case 'silver':
       return `${quantityText(h.milligrams / 1000)} g`;
+    case 'stock':
+      return t('holdings.shares', { count: h.quantity, shares: quantityText(h.quantity) });
     case 'fx':
       return `USD ${quantityText(h.quantity)}`;
     case 'crypto':
@@ -65,5 +72,7 @@ export function boughtParams(symbol: string, amountMinor: number): Record<string
   if (symbol === 'GOLD24_EGP') return { kind: 'gold', karat: '24', ...cost };
   if (symbol === 'USD_EGP') return { kind: 'fx', ...cost };
   if (symbol === 'BTC_USDT' || symbol === 'ETH_USDT') return { kind: 'crypto', asset: symbol, ...cost };
+  if (symbol === 'SILVER999_EGP') return { kind: 'silver', fineness: '999', ...cost };
+  if (symbol.startsWith('EGX_')) return { kind: 'stock', asset: symbol, ...cost };
   return null;
 }

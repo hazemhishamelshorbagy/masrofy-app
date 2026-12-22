@@ -7,7 +7,10 @@ import {
   holdingDto,
   type HoldingInput,
   type HoldingsOverview,
+  EGX_STOCKS,
   holdingAmountUnits,
+  type SilverFineness,
+  type StockSymbol,
   type HoldingSale,
   type PriceBook,
   type SellInput,
@@ -36,7 +39,7 @@ const middayOf = (date: string) => new Date(`${date}T10:00:00Z`);
 
 /** The same holding with a different amount (milligrams for gold, units otherwise). */
 function resized(h: HoldingInput, amount: number): HoldingInput {
-  if (h.kind === 'gold') return { ...h, milligrams: amount };
+  if (h.kind === 'gold' || h.kind === 'silver') return { ...h, milligrams: amount };
   if (h.kind === 'certificate') return h;
   return { ...h, quantity: amount };
 }
@@ -46,6 +49,10 @@ function describe(h: HoldingInput): string {
   switch (h.kind) {
     case 'gold':
       return `Gold ${h.karat}K, ${h.milligrams / 1000} g`;
+    case 'silver':
+      return `Silver ${h.fineness}, ${h.milligrams / 1000} g`;
+    case 'stock':
+      return `${EGX_STOCKS.find((s) => `EGX_${s.code}` === h.assetSymbol)?.name ?? h.assetSymbol}, ${h.quantity} shares`;
     case 'fx':
       return `US dollars, ${h.quantity}`;
     case 'crypto':
@@ -82,6 +89,10 @@ function toInput(row: Row): HoldingInput {
   switch (row.kind) {
     case 'gold':
       return { kind: 'gold', ...common, milligrams: row.milligrams!, karat: row.karat as 24 | 21 | 18 };
+    case 'silver':
+      return { kind: 'silver', ...common, milligrams: row.milligrams!, fineness: row.fineness as SilverFineness };
+    case 'stock':
+      return { kind: 'stock', ...common, assetSymbol: row.assetSymbol as StockSymbol, quantity: Number(row.quantity) };
     case 'fx':
       return { kind: 'fx', ...common, assetSymbol: row.assetSymbol as 'USD_EGP', quantity: Number(row.quantity) };
     case 'crypto':
@@ -110,6 +121,7 @@ function toData(input: HoldingInput) {
   const empty = {
     milligrams: null,
     karat: null,
+    fineness: null,
     assetSymbol: null,
     quantity: null,
     rateBps: null,
@@ -122,8 +134,11 @@ function toData(input: HoldingInput) {
   switch (input.kind) {
     case 'gold':
       return { ...empty, ...common, milligrams: input.milligrams, karat: input.karat };
+    case 'silver':
+      return { ...empty, ...common, milligrams: input.milligrams, fineness: input.fineness };
     case 'fx':
     case 'crypto':
+    case 'stock':
       return { ...empty, ...common, assetSymbol: input.assetSymbol, quantity: input.quantity };
     case 'certificate':
       return { ...empty, ...common, rateBps: input.rateBps, termMonths: input.termMonths, payout: input.payout };
@@ -255,7 +270,9 @@ export function createHoldingsService(deps: { prisma: PrismaClient; fx: FxServic
       if (part !== undefined) {
         if (total === null) throw badRequest('SELL_WHOLE', 'A certificate is sold whole');
         if (part > total) throw badRequest('PART_TOO_BIG', 'You can’t sell more than you have');
-        if (current.kind === 'gold' && !Number.isInteger(part)) throw badRequest('INVALID_PART', 'Gold is sold in milligrams');
+        if ((current.kind === 'gold' || current.kind === 'silver' || current.kind === 'stock') && !Number.isInteger(part)) {
+          throw badRequest('INVALID_PART', 'Gold and silver are sold in milligrams, stocks in whole shares');
+        }
       }
       const whole = part === undefined || total === null || part === total;
 
@@ -267,13 +284,14 @@ export function createHoldingsService(deps: { prisma: PrismaClient; fx: FxServic
           const soldCost = Math.round(current.costMinor * share);
           const purchase = row.transactions.find((t) => t.type === 'invest');
           const sizeOf = (amount: number) =>
-            current.kind === 'gold' ? { milligrams: amount } : { quantity: amount };
+            current.kind === 'gold' || current.kind === 'silver' ? { milligrams: amount } : { quantity: amount };
           const created = await tx.holding.create({
             data: {
               userId,
               kind: row.kind,
               label: row.label,
               karat: row.karat,
+              fineness: row.fineness,
               assetSymbol: row.assetSymbol,
               rateBps: row.rateBps,
               termMonths: row.termMonths,

@@ -19,7 +19,7 @@ async function call(method: 'get' | 'post' | 'put' | 'delete', path: string, bod
 }
 
 /** Test data only: made-up prices for the markets holdings are valued with. */
-async function seedPrices(rows: Record<string, { cls: 'gold' | 'fx' | 'crypto'; currency: string; closes: [string, number][] }>) {
+async function seedPrices(rows: Record<string, { cls: 'gold' | 'fx' | 'crypto' | 'silver' | 'stock'; currency: string; closes: [string, number][] }>) {
   for (const [symbol, r] of Object.entries(rows)) {
     const asset = await prisma.asset.create({ data: { symbol, name: symbol, class: r.cls, currency: r.currency } });
     await prisma.assetPrice.createMany({ data: r.closes.map(([d, close]) => ({ assetId: asset.id, date: day(d), close, source: 'test' })) });
@@ -92,6 +92,22 @@ describe('holdings', () => {
     // Deleting an item takes its purchase back too.
     await call('delete', `/holdings/${sold.id}`, undefined, 204);
     expect(await balance(cib.id)).toBe(E(25_000));
+  });
+
+  it('values silver and EGX shares, and sells shares in whole numbers', async () => {
+    await seedPrices({
+      SILVER999_EGP: { cls: 'silver', currency: 'EGP', closes: [['2026-12-22', 70]] },
+      EGX_COMI: { cls: 'stock', currency: 'EGP', closes: [['2026-12-21', 120], ['2026-12-22', 125]] },
+    });
+    const silver = (await call('post', '/holdings', { kind: 'silver', milligrams: 100_000, fineness: 925, costMinor: E(6_000), boughtOn: '2026-10-01' }, 201)).item;
+    expect(silver).toMatchObject({ valueMinor: E(6_475), gainMinor: E(475) });
+    const cib = (await call('post', '/holdings', { kind: 'stock', assetSymbol: 'EGX_COMI', quantity: 100, costMinor: E(11_000), boughtOn: '2026-10-01' }, 201)).item;
+    expect(cib).toMatchObject({ valueMinor: E(12_500), gainMinor: E(1_500), priceDate: '2026-12-22' });
+    await call('post', `/holdings/${cib.id}/sell`, { soldOn: '2026-12-22', amountMinor: E(100), part: 0.5 }, 400);
+    await call('post', `/holdings/${cib.id}/sell`, { soldOn: '2026-12-22', amountMinor: E(5_000), part: 40 });
+    const { holdings } = await call('get', '/holdings');
+    expect(holdings.items.find((h: { id: string }) => h.id === cib.id)).toMatchObject({ quantity: 60, costMinor: E(6_600) });
+    expect(holdings.sold[0]).toMatchObject({ quantity: 40, costMinor: E(4_400), gainMinor: E(600) });
   });
 
   it('values a fund at the typed unit price and sells a certificate whole', async () => {

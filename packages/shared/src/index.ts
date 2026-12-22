@@ -17,3 +17,4 @@ export * from './inflation';
 export * from './invest';
 export * from './zakat';
 export * from './holdings';
+export * from './alerts';
