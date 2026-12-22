@@ -4,6 +4,7 @@
  * All amounts are minor units in the base currency.
  */
 import { addDays, daysInMonth, diffDays, shiftMonth } from './dates';
+import type { MarketChance, SafeToInvestLock } from './invest';
 import { extraPaymentEffect } from './payoff';
 
 export const CHANCE_KINDS = [
@@ -44,6 +45,11 @@ export type ChancesOverview = {
   chances: Chance[];
   /** Chances the user hid with "Not now" that would still show. */
   hiddenCount: number;
+  /** Market chances for this user, ranked (empty while locked). */
+  market: MarketChance[];
+  /** Why market chances are held back, when there are some. */
+  marketLock: SafeToInvestLock | null;
+  safeToInvestMinor: number;
 };
 
 /** Categories of fixed bills: they don't count as "spending faster than usual". */
@@ -356,3 +362,8 @@ export function chancesFromMonth(today: string): string {
 /** Until when "Not now" hides a chance. */
 export const CHANCE_SNOOZE_DAYS = 30;
 export const snoozeUntil = (today: string) => addDays(today, CHANCE_SNOOZE_DAYS);
+
+/** A usual month of spending: the average of the last 3 full months that had any. */
+export function typicalMonthMinor(today: string, spending: ChancesInput['spending']): number {
+  return spendingTable({ today, spending } as ChancesInput).typicalMonthMinor;
+}

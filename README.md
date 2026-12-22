@@ -5,11 +5,11 @@
 savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
 crypto opportunities, all with honest odds.
 
-> **Status: milestone 7 (personal chances) done.** The Chances tab now shows tips from your own
-> money, best first: start an emergency fund, spending faster than usual, paying a debt early,
-> money with no job, a bill that went up, duplicate subscriptions, your gam'eya turn and zakat.
-> Zakat & giving work since milestone 6. Market data (gold, dollar, certificates) comes next
-> (see [Roadmap](#roadmap)).
+> **Status: milestone 8 (opportunity engine core) done.** The engine studies price history,
+> tests each strategy on years it wasn't built on, switches on only the ones that beat simply
+> buying, and shows market chances in the Chances tab with odds, the gain after costs, a suggested
+> amount from your spare money and the track record, once your emergency fund is full.
+> Real price sources (gold, dollar, certificates, crypto) come next (see [Roadmap](#roadmap)).
 
 ---
 
@@ -180,7 +180,7 @@ docker compose exec postgres createdb -U masrofy masrofy_test
 5. ✅ **Goals, sinking funds, debt payoff, inflation view:** goal progress, yearly costs saved monthly, payments and payoff plans, real future costs.
 6. ✅ **Zakat & giving:** zakat estimate (nisab, gold and other wealth, zakat day), payments, sadaqa this year.
 7. ✅ **Personal chances:** tips from your own money in the Chances tab, best chance on Home.
-8. **Opportunity engine core:** worker, ingestion, backtests, ranker, Chances feed, track record.
+8. ✅ **Opportunity engine core:** strategies, walk-forward backtests, worker, ranker, market chances in the feed, track record.
 9. **Phase A assets:** gold, FX, certificates & funds, crypto.
 10. **Phase B:** EGX stocks, silver, watchlist alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, app-store builds.
