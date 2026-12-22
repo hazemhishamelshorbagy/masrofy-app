@@ -18,3 +18,4 @@ export * from './invest';
 export * from './zakat';
 export * from './holdings';
 export * from './alerts';
+export * from './my-data';

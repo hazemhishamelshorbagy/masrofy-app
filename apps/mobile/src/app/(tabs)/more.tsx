@@ -29,6 +29,7 @@ export default function MoreScreen() {
       <ListRow icon="notifications" title={t('alerts.title')} subtitle={t('alerts.subtitle')} onPress={() => router.push('/alerts')} />
       <ListRow icon="options" title={t('invest.profileTitle')} subtitle={t('invest.profileSubtitle')} onPress={() => router.push('/invest/profile')} />
       <ListRow icon="moon" title={t('zakat.title')} subtitle={t('zakat.moreSubtitle')} onPress={() => router.push('/zakat')} />
+      <ListRow icon="download" title={t('myData.title')} subtitle={t('myData.subtitle')} onPress={() => router.push('/my-data')} />
       <Button variant="secondary" label={t('auth.signOut')} loading={logout.isPending} onPress={() => logout.mutate()} />
       <AppText variant="caption" color="textMuted">
         {t('more.version', { version: config.version })}

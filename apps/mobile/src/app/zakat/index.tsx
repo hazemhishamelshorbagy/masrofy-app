@@ -1,11 +1,12 @@
 import { NISAB_GOLD_GRAMS, type ZakatAsset } from '@masrofy/shared';
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
 import { ProgressBar } from '@/components/progress-bar';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { useUpdateMe } from '@/features/plan/api';
 import { useUndoZakatPayment, useZakat } from '@/features/zakat/api';
@@ -21,12 +22,13 @@ const day = (date: string) => shortDate(`${date}T12:00:00`);
 export default function ZakatScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { data: z } = useZakat();
+  const zakat = useZakat();
+  const z = zakat.data;
   const updateMe = useUpdateMe();
   const undo = useUndoZakatPayment();
   const card = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }];
 
-  if (!z) return <ActivityIndicator style={styles.loading} />;
+  if (!z) return <QueryStatus queries={[zakat]} />;
   const c = z.baseCurrency;
 
   // Zakat is opt-in.
@@ -220,7 +222,6 @@ export default function ZakatScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { marginTop: spacing(10) },
   card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },

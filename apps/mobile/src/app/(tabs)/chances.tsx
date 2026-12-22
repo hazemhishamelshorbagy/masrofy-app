@@ -2,13 +2,14 @@ import type { Chance, MarketChance } from '@masrofy/shared';
 import { AlertsBanner } from '@/features/alerts/alerts-banner';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { useChances, useRestoreChances } from '@/features/chances/api';
 import { ChanceCard } from '@/features/chances/chance-card';
@@ -25,7 +26,8 @@ const isMarket = (c: Chance | MarketChance): c is MarketChance => 'chanceId' in 
 export default function ChancesScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { data, isLoading } = useChances();
+  const chances = useChances();
+  const { data } = chances;
   const restore = useRestoreChances();
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -50,8 +52,8 @@ export default function ChancesScreen() {
         value={filter}
         onChange={setFilter}
       />
-      {isLoading || !data ? (
-        <ActivityIndicator style={styles.loading} />
+      {!data ? (
+        <QueryStatus queries={[chances]} />
       ) : (
         <>
           {showLock ? (
@@ -100,6 +102,5 @@ export default function ChancesScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { marginTop: spacing(6) },
   lock: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
 });

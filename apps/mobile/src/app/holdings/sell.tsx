@@ -1,11 +1,12 @@
 import { holdingAmountUnits, parseAmount } from '@masrofy/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { useAccounts } from '@/features/accounts/api';
@@ -23,7 +24,8 @@ const NONE = 'none';
 export default function SellHoldingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
-  const { data } = useHoldings();
+  const holdings = useHoldings();
+  const data = holdings.data;
   const { data: allAccounts = [] } = useAccounts();
   const sell = useSellHolding(id);
   const errorMessage = useMoneyErrorMessage();
@@ -36,7 +38,7 @@ export default function SellHoldingScreen() {
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
   const item = data?.items.find((h) => h.id === id);
-  if (!item) return <ActivityIndicator />;
+  if (!item) return <QueryStatus queries={[holdings]} />;
   const total = holdingAmountUnits(item);
   const gold = item.kind === 'gold' || item.kind === 'silver';
   const accounts = allAccounts.filter((a) => a.currency === 'EGP');

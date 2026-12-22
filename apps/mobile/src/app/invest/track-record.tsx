@@ -1,7 +1,8 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { EmptyState } from '@/components/empty-state';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { useTrackRecord } from '@/features/invest/api';
 import { percent, signedPercent } from '@/features/invest/format';
@@ -12,8 +13,9 @@ import { radius, spacing, useTheme } from '@/theme';
 export default function TrackRecordScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { data } = useTrackRecord();
-  if (!data) return <ActivityIndicator />;
+  const record = useTrackRecord();
+  const data = record.data;
+  if (!data) return <QueryStatus queries={[record]} />;
 
   return (
     <Screen edges={['bottom']}>

@@ -1,11 +1,12 @@
 import { ASSET_CLASSES, type AssetClass, type InvestProfile, RISK_PROFILES, type RiskProfile } from '@masrofy/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { ToggleRow } from '@/components/toggle-row';
 import { useInvestProfile, useSafeToInvest, useSaveInvestProfile } from '@/features/invest/api';
@@ -18,8 +19,9 @@ const PERCENTS = ['10', '25', '50'] as const;
 
 /** How much risk the user wants, how much of their spare money a chance may use, and which markets. */
 export default function InvestProfileScreen() {
-  const { data } = useInvestProfile();
-  if (!data) return <ActivityIndicator />;
+  const profile = useInvestProfile();
+  const data = profile.data;
+  if (!data) return <QueryStatus queries={[profile]} />;
   return <ProfileForm profile={data.profile} />;
 }
 

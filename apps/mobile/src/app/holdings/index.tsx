@@ -1,11 +1,12 @@
 import type { HoldingDto } from '@masrofy/shared';
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { useHoldings } from '@/features/holdings/api';
 import { holdingAmount, holdingTitle } from '@/features/holdings/holding-text';
@@ -28,8 +29,9 @@ const ICONS = {
 export default function HoldingsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { data } = useHoldings();
-  if (!data) return <ActivityIndicator />;
+  const holdings = useHoldings();
+  const data = holdings.data;
+  if (!data) return <QueryStatus queries={[holdings]} />;
 
   const gain = data.totalGainMinor;
   const subtitle = (h: HoldingDto) => {
