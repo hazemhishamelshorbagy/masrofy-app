@@ -2,33 +2,55 @@
 
 **A personal-finance app for Egypt.** Masrofy turns *"where did my money go?"* into
 **"here's what's safe to spend today"**, then shows every **chance** to grow or protect your money:
-savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
-crypto opportunities, all with honest odds.
+savings you're missing, good moments to buy gold or dollars, how a certificate's rate compares
+with inflation, and market chances with honest odds.
 
-> **Status: milestone 8 (opportunity engine core) done.** The engine studies price history,
-> tests each strategy on years it wasn't built on, switches on only the ones that beat simply
-> buying, and shows market chances in the Chances tab with odds, the gain after costs, a suggested
-> amount from your spare money and the track record, once your emergency fund is full.
-> Milestone 9 is mostly done: the app fetches real prices by itself (gold and dollar from
-> livepriceofgold.com, crypto and world gold from Binance) and the news (Google News); you can
-> record what you own (gold, dollars, crypto, certificates) and see it in your net worth and
-> zakat, and compare a certificate's rate with inflation, gold and the dollar.
+> **Status: milestones 1–8 done, milestone 9 mostly done.**
+> - Everyday money: accounts, spending, budgets, bills, goals, debts, gam'eya and zakat.
+> - **Opportunity engine:** it tests strategies on price history and shows market chances once
+>   your emergency fund is full.
+> - **Live data:** real prices (gold and dollar from livepriceofgold.com; crypto and world gold
+>   from Binance) and the news (Google News).
+> - **What I own:** gold, dollars, crypto and certificates, valued at today's prices.
+>
+> Next: funds and conversions, then EGX stocks.
 
 ---
 
 ## Contents
+- [Screens](#screens)
 - [Why Masrofy](#why-masrofy)
 - [Features](#features)
+- [How it fits together](#how-it-fits-together)
 - [How the key numbers work](#how-the-key-numbers-work)
+- [The opportunity engine](#the-opportunity-engine)
+- [Data model](#data-model)
 - [Tech stack](#tech-stack)
 - [Repository layout](#repository-layout)
 - [Getting started](#getting-started)
+- [Running the worker](#running-the-worker)
 - [Roadmap](#roadmap)
 - [Working on this repo](#working-on-this-repo)
 - [Documentation](#documentation)
 - [Disclaimer](#disclaimer)
 
 ---
+
+## Screens
+
+Real screenshots from the app (web build, phone size). The data in them is made up for testing.
+
+| Home | Spending | Budgets |
+|:---:|:---:|:---:|
+| <img src="docs/learn/images/milestone-7/1-home.png" width="230" alt="Home: safe to spend today, budget bar and the best chance"> | <img src="docs/learn/images/milestone-4/2-overview.png" width="230" alt="Spending by category"> | <img src="docs/learn/images/milestone-4/5-budgets.png" width="230" alt="Monthly budgets with limits"> |
+| **Goals** | **Debt payoff plan** | **Inflation view** |
+| <img src="docs/learn/images/milestone-5/1-goals.png" width="230" alt="Goals and sinking funds"> | <img src="docs/learn/images/milestone-5/7-plan-avalanche.png" width="230" alt="Debt payoff plan"> | <img src="docs/learn/images/milestone-5/8-inflation.png" width="230" alt="Real future costs after inflation"> |
+| **Zakat** | **Personal chances** | **Market chance** |
+| <img src="docs/learn/images/milestone-6/5-zakat.png" width="230" alt="Zakat estimate"> | <img src="docs/learn/images/milestone-7/2-chances.png" width="230" alt="Personal chances"> | <img src="docs/learn/images/milestone-8/3-market.png" width="230" alt="Market chance with odds"> |
+| **Today's prices** | **What I own** | **Compare a certificate** |
+| <img src="docs/learn/images/milestone-9/1-prices.png" width="230" alt="Today's gold, dollar and crypto prices"> | <img src="docs/learn/images/milestone-9/3-holdings.png" width="230" alt="Holdings valued at today's prices"> | <img src="docs/learn/images/milestone-9/4-compare.png" width="230" alt="Certificate vs inflation, gold and the dollar"> |
+
+More screenshots for each milestone are in [`docs/learn/images/`](docs/learn/images/).
 
 ## Why Masrofy
 
@@ -44,30 +66,116 @@ It is built for everyday people in Egypt, for example:
 
 ## Features
 
-**MVP (Phase 1)**
-1. **Sign-in:** email + password and Google sign-in.
-2. **Onboarding:** income(s) → bills & installments → emergency fund → first goal → live safe-to-spend preview.
-3. **Home:** safe-to-spend hero, budget bar, zakat ring (optional), top 3 chances, recent transactions, quick *Add expense*.
-4. **Accounts & transactions:** banks, cash, wallets, Binance; transfers and refunds; multiple currencies.
-5. **Spending analytics & budgets:** per-category limits, alerts at 80% and on exceed.
-6. **Goals, sinking funds, installments & debts, gam'eya.**
-7. **Zakat & giving** (opt-in faith layer).
-8. **Chances:** personal opportunities and market opportunities (gold, FX, certificates & funds, EGX stocks, crypto), holdings tracker, net worth.
-9. **Settings:** income, bills, notifications, biometric/PIN, data export/delete.
+**Built so far**
 
-**Phase 2:** bank/wallet SMS parsing, statement import, push notifications, AI assistant,
-home-screen widget, Arabic UI, family/shared wallets, receipt scan.
+| Area | What you can do |
+|---|---|
+| **Sign-in & onboarding** | Email + password (Google sign-in ready); first setup walks through income, bills, installments, emergency fund and a first goal. |
+| **Home** | Safe to spend today, budget bar, upcoming bills, best chance, recent transactions, quick *Add expense*. |
+| **Accounts & transactions** | Banks, cash, wallets; transfers and refunds; many currencies converted to EGP; net worth. |
+| **Spending & budgets** | Spending by category and by day, search, monthly limits with alerts at 80% and over, subscriptions. |
+| **Plan** | Incomes, bills (monthly or yearly), installments, gam'eya, debts with payoff plans (snowball / avalanche). |
+| **Goals & funds** | Goals, sinking funds for yearly costs, real future cost after inflation. |
+| **Zakat & giving** | Zakat estimate (nisab, gold, wealth, zakat day), payments, sadaqa this year. Opt-in. |
+| **Personal chances** | Tips from your own money: emergency fund, overspending, idle cash, bills, subscriptions, gam'eya, zakat. |
+| **Market chances** | Odds from tested strategies, gain after costs, a suggested amount from spare money, track record. |
+| **Live prices & news** | Gold (24K, 21K), US dollar, world gold, Bitcoin, Ethereum; news headlines read as up or down. |
+| **What I own** | Gold, dollars, crypto and bank certificates valued at today's prices; counted in net worth and zakat. |
+| **Compare a certificate** | A bank rate vs your inflation figure, and what gold and the dollar did over the same time. |
 
-Egypt-specific by design: EGP as the base currency, Egyptian bill templates (electricity, water,
-gas, internet, mobile…), gam'eya, installment plans, gold prices for 21K/24K, and an inflation view
-that shows *real* progress on goals.
+**Later:** funds, EGX stocks, silver, watchlist alerts, bank SMS parsing, statement import,
+push notifications, Arabic UI, family wallets, receipt scan.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    subgraph Phone["📱 Mobile app (Expo)"]
+        UI[Screens<br/>Home · Spending · Goals · Chances · More]
+        Q[TanStack Query cache]
+        UI --> Q
+    end
+
+    subgraph Server["🖥️ API (Node + Express)"]
+        R[Routes<br/>auth · accounts · plan · zakat<br/>chances · invest · holdings]
+        S[Services<br/>safe-to-spend · budgets · zakat<br/>ranker · holdings]
+        R --> S
+    end
+
+    subgraph Worker["⚙️ Worker (every hour)"]
+        P[Fetch prices]
+        N[Fetch news]
+        G[Make signals]
+        O[Score old chances<br/>every 6 h]
+    end
+
+    DB[(PostgreSQL<br/>Prisma)]
+    SH[[packages/shared<br/>zod schemas · money math]]
+
+    Q -- HTTPS + JWT --> R
+    S --> DB
+    P --> DB
+    N --> DB
+    G --> DB
+    O --> DB
+    SH -.-> UI
+    SH -.-> S
+
+    LP[(livepriceofgold.com<br/>gold & dollar)] --> P
+    BN[(Binance<br/>crypto & world gold)] --> P
+    GN[(Google News<br/>headlines)] --> N
+```
+
+- **One shared package** holds the validation and the money math, so the phone and the server
+  always agree (for example, the zakat and holdings values).
+- **The worker** lives in `apps/api/src/worker/`. It uses the same database and runs on a timer
+  (no queue needed yet).
+
+### The app's screens
+
+```mermaid
+flowchart TB
+    Start([Open app]) --> Auth{Signed in?}
+    Auth -- no --> SignIn[Sign in / Register] --> Onb[Onboarding:<br/>income → bills → emergency fund → first goal]
+    Auth -- yes --> Tabs
+    Onb --> Tabs
+
+    subgraph Tabs["Bottom tabs"]
+        Home[🏠 Home]
+        Spend[📊 Spending]
+        Goals[🎯 Goals]
+        Chances[💡 Chances]
+        More[☰ More]
+    end
+
+    Home --> AddTx[Add expense / income]
+    Spend --> Budgets[Budgets] & Subs[Subscriptions] & Search[Search]
+    Goals --> Goal[Goal / sinking fund] & Debts[Debts & payoff plan] & Infl[Inflation view]
+    Chances --> Personal[Personal chances] & Market[Market chances<br/>+ news + Why?] & Track[Track record]
+    Chances --> Prices[Today's prices] & Compare[Compare a certificate] & Holdings[What I own]
+    More --> Accounts[Accounts & net worth] & Plan[Plan: incomes, bills, gam'eya] & Zakat[Zakat & giving]
+    More --> Holdings & InvestProfile[Invest profile]
+```
 
 ## How the key numbers work
 
 **Money** is always stored as an **integer in minor units plus a currency code**
-(EGP → piasters, USD → cents, KWD → fils). Floats never touch money.
+(EGP → piasters, USD → cents). Floats never touch money.
 
 **Safe to spend today**
+
+```mermaid
+flowchart LR
+    I[Expected income<br/>this cycle] --> A
+    B[Bills &<br/>installments] -->|minus| A
+    G[Goal saves, reserves,<br/>gam'eya] -->|minus| A
+    A[Monthly<br/>allowance] --> R
+    V[Variable spending<br/>so far] -->|minus| R
+    R[Remaining] --> D
+    DD[Days until<br/>next pay day] -->|divide| D
+    D[✅ Safe to spend today]
+```
+
 ```
 monthly_allowance   = expected income − bills & installments − goal saves, reserves, gam'eya
 remaining           = monthly_allowance − variable spending so far this cycle
@@ -75,46 +183,152 @@ safe_to_spend_today = max(0, remaining / days until next pay day)
 ```
 Example: 9,000 EGP left with 15 days to go → **600 EGP/day**.
 
-**Chances** are ranked by odds from past similar cases and current news, and every one shows the
-expected gain **after costs** (workmanship fees, spreads, brokerage, exchange fees) and after
-inflation. Market chances only use money that is *safe to invest*, never bills, goals or the
-emergency fund.
+**Safe to invest** is what's left after bills, goals and a full emergency fund. Market chances
+only ever suggest amounts from this money.
 
-Full formulas, including zakat: [`docs/PROJECT_PLAN.md` §3](docs/PROJECT_PLAN.md#3-core-calculations).
+**Net worth** = all accounts (converted to EGP) + what you own at today's prices.
+
+**Zakat** (an estimate) = 2.5% of zakatable wealth (cash, gold, what you own, minus debts due),
+once it is above the nisab (85 g of gold, 21K by default).
+
+Full formulas: [`docs/PROJECT_PLAN.md` §3](docs/PROJECT_PLAN.md#3-core-calculations).
+
+## The opportunity engine
+
+The engine only shows a market chance when a strategy has **proved itself on years it was not
+built on**, and only to people whose emergency fund is full.
+
+```mermaid
+flowchart TB
+    subgraph Daily["Every hour (worker)"]
+        P[Latest prices<br/>gold · dollar · crypto] --> F[Features<br/>trend, dips, volatility]
+        NW[News headlines<br/>last 3 days] --> NT[News mood<br/>up − down / count]
+    end
+
+    subgraph Test["When you run npm run backtest"]
+        H[Years of price history] --> WF[Walk-forward test:<br/>learn on the past,<br/>test on the next year]
+        WF --> Q{Beats simply buying,<br/>after costs?}
+        Q -- yes --> ON[Strategy ON]
+        Q -- no --> OFF[Strategy OFF]
+    end
+
+    F --> SIG[Signal per asset<br/>odds of a gain in 21 days]
+    ON --> SIG
+    NT --> CL{Classify}
+    SIG --> CL
+    CL -- "odds high + news > 0.2" --> SB[STRONG BUY]
+    CL -- "odds good + news ≥ 0" --> BUY[BUY]
+    CL -- otherwise --> NONE[No chance]
+
+    SB & BUY --> RK[Ranker<br/>safe-to-invest · your risk profile]
+    RK --> CARD[💡 Market card<br/>odds · gain after costs · amount · news · Why?]
+    CARD --> OUT[After 21 days:<br/>did it gain?] --> TR[📈 Track record]
+```
+
+- **Costs are always taken off** (gold workmanship, spreads, exchange fees) before a chance is shown.
+- **News can only confirm or hold back** a chance; it never creates one on its own.
+- **The track record shows every past chance**, wins and losses.
+
+## Data model
+
+The main tables (30 in total; reference tables such as currencies and categories are left out).
+
+```mermaid
+erDiagram
+    User ||--o{ Account : has
+    User ||--o{ Transaction : records
+    User ||--o{ IncomeSource : earns
+    User ||--o{ Bill : pays
+    User ||--o{ Debt : owes
+    User ||--o{ Gameya : joins
+    User ||--o{ Goal : saves_for
+    User ||--o{ SinkingFund : saves_for
+    User ||--o{ Budget : limits
+    User ||--o| ZakatProfile : sets
+    User ||--o{ ZakatAsset : declares
+    User ||--o{ ZakatPayment : pays
+    User ||--o{ Holding : owns
+    User ||--o| InvestProfile : sets
+
+    Account ||--o{ Transaction : holds
+    Category ||--o{ Transaction : groups
+    Goal ||--o{ SavingsContribution : gets
+    SinkingFund ||--o{ SavingsContribution : gets
+    Debt ||--o{ DebtPayment : gets
+    Budget ||--o{ BudgetCategoryLimit : splits
+
+    Asset ||--o{ AssetPrice : priced_daily
+    Asset ||--o{ BacktestRun : tested
+    Asset ||--o{ Opportunity : signals
+    Strategy ||--o{ Opportunity : finds
+
+    Holding {
+        enum kind "gold, fx, crypto, certificate"
+        bigint costMinor
+        int milligrams
+        decimal quantity
+        int rateBps
+    }
+    Transaction {
+        bigint amountMinor
+        string currency
+        datetime occurredAt
+    }
+    Opportunity {
+        string signal "BUY or STRONG_BUY"
+        int pUpBps "odds of a gain"
+        int netBps "gain after costs"
+        int outcomeBps "filled after 21 days"
+    }
+```
+
+`NewsItem` (headlines with an up / down / neutral tone) is linked to an asset by its symbol.
 
 ## Tech stack
 
 | Layer | Choice |
 |---|---|
 | Mobile | Expo (React Native, TypeScript, Expo Router), TanStack Query, Zustand, react-hook-form + zod |
-| API | Node + Express + TypeScript, zod validation (shared package) |
-| Database | PostgreSQL 16 + Prisma |
-| Auth | bcrypt + JWT (rotating refresh tokens), Google ID-token verification |
-| Worker | Node + TypeScript, BullMQ + Redis (prices, news, signals, alerts) |
-| Tests | Jest + React Native Testing Library (mobile), Vitest + Supertest (API/worker) |
+| API | Node + Express 5 + TypeScript, zod validation (shared package) |
+| Database | PostgreSQL 16 + Prisma 7 |
+| Auth | bcrypt + JWT (rotating refresh tokens), Google ID-token verification; tokens in SecureStore |
+| Worker | Node + TypeScript on a timer (prices, news, signals, outcomes) |
+| Data sources | livepriceofgold.com (gold, USD/EGP), Binance public data (crypto, world gold), Google News RSS |
+| Tests | Jest (mobile), Vitest + Supertest (API, worker, shared), Playwright for web checks |
 | Tooling | npm workspaces monorepo, ESLint, Prettier, Docker Compose locally |
 
 Language: **English first, RTL-ready.** Arabic will be added later without layout rework.
+The app uses a light theme.
 
 ## Repository layout
 
 ```
 masrofy-app/
 ├─ apps/
-│  ├─ mobile/          # Expo app (src/app = Expo Router screens, src/features, src/theme…)
-│  └─ api/             # Express API (prisma/ schema + migrations + seed, src/routes, src/services)
+│  ├─ mobile/                # Expo app
+│  │  └─ src/
+│  │     ├─ app/             # Expo Router screens ((tabs), holdings, invest, zakat, …)
+│  │     ├─ features/        # one folder per area: api hooks, cards, text helpers, tests
+│  │     ├─ components/      # Screen, ListRow, Button, TextField, ChipSelect, …
+│  │     ├─ theme/ i18n/ lib/
+│  └─ api/                   # Express API
+│     ├─ prisma/             # schema, migrations, seed
+│     └─ src/
+│        ├─ routes/          # HTTP endpoints
+│        ├─ services/        # business logic
+│        ├─ engine/          # features, strategies, backtest, odds, signal
+│        ├─ worker/          # timer jobs + price and news sources
+│        └─ cli/             # npm run ingest / backtest / prices
 ├─ packages/
-│  └─ shared/          # zod schemas, types, money helpers used by both app and API
-├─ docker-compose.yml  # PostgreSQL 16 + Redis 7 for local development
-├─ .claude/skills/     # working rules for Claude
+│  └─ shared/                # zod schemas, types, money, zakat and holdings math
+├─ docker-compose.yml        # PostgreSQL 16 (+ Redis, not used yet)
+├─ .claude/skills/           # working rules for Claude
 ├─ docs/
-│  ├─ PROJECT_PLAN.md  # full product + technical plan
-│  ├─ learn/           # beginner guides in Arabic
-│  └─ reports/         # simple Arabic report after every task
+│  ├─ PROJECT_PLAN.md        # full product + technical plan
+│  ├─ learn/                 # beginner guides in Arabic + screenshots
+│  └─ reports/               # simple Arabic report after every task
 └─ CLAUDE.md
 ```
-
-The worker app (`apps/worker/`, for the opportunity engine) comes in a later milestone.
 
 ## Getting started
 
@@ -128,7 +342,7 @@ iOS/Android simulator. Step-by-step instructions in Arabic:
    npm install
    ```
 
-2. Start PostgreSQL and Redis:
+2. Start PostgreSQL:
 
    ```bash
    npm run db:up
@@ -146,13 +360,25 @@ iOS/Android simulator. Step-by-step instructions in Arabic:
    npm run db:deploy --workspace @masrofy/api && npm run db:seed --workspace @masrofy/api
    ```
 
-5. Run the API (http://localhost:4000/health should answer `ok`):
+5. Fetch today's prices and news (the first run also loads years of Binance history):
+
+   ```bash
+   npm run prices --workspace @masrofy/api
+   ```
+
+6. Test the strategies so the engine knows which ones to switch on:
+
+   ```bash
+   npm run backtest --workspace @masrofy/api
+   ```
+
+7. Run the API (http://localhost:4000/health should answer `ok`):
 
    ```bash
    npm run dev:api
    ```
 
-6. In a second terminal, run the app (press `w` for web, `a` for Android, `i` for iOS):
+8. In a second terminal, run the app (press `w` for web, `a` for Android, `i` for iOS):
 
    ```bash
    cp apps/mobile/.env.example apps/mobile/.env
@@ -174,9 +400,46 @@ The API tests need PostgreSQL running and a `masrofy_test` database. Create it o
 docker compose exec postgres createdb -U masrofy masrofy_test
 ```
 
+## Running the worker
+
+The worker keeps prices, news and chances fresh. Run it in its own terminal, next to the API:
+
+```bash
+npm run worker --workspace @masrofy/api
+```
+
+```mermaid
+sequenceDiagram
+    participant W as Worker
+    participant S as Price & news sites
+    participant DB as Database
+    loop every 60 min
+        W->>S: today's gold, dollar, crypto prices
+        W->>DB: save prices
+        W->>S: latest headlines
+        W->>DB: save news + tone
+        W->>DB: make today's signals (odds + news)
+    end
+    loop every 6 h
+        W->>DB: chances older than 21 days → gained or not
+    end
+```
+
+- It stops when you close the terminal. Local gold and dollar history is built day by day, so
+  days it's off are missing.
+- Run `npm run backtest` again every week or two so strategies are re-tested on new prices.
+- To keep it running all the time, it needs a server (a VPS or a host like Railway or Render).
+
 ## Roadmap
 
-1. ✅ **Scaffold:** monorepo, Docker (Postgres + Redis), Prisma schema + seed, Express skeleton with auth, Expo shell with theme and navigation.
+```mermaid
+flowchart LR
+    M1[1 Scaffold ✅] --> M2[2 Money model ✅] --> M3[3 Onboarding +<br/>dashboard ✅] --> M4[4 Spending &<br/>budgets ✅]
+    M4 --> M5[5 Goals, debts,<br/>inflation ✅] --> M6[6 Zakat ✅] --> M7[7 Personal<br/>chances ✅] --> M8[8 Engine core ✅]
+    M8 --> M9[9 Prices, news,<br/>holdings 🟡] --> M10[10 EGX stocks,<br/>silver, alerts] --> M11[11 Polish &<br/>store builds]
+```
+
+1. ✅ **Scaffold:** monorepo, Docker, Prisma schema + seed, Express skeleton with auth, Expo shell with theme and navigation.
 2. ✅ **Core money model:** accounts, multi-currency transactions, transfers, refunds, FX rates.
 3. ✅ **Onboarding + dashboard:** incomes, bills, installments, gam'eya, emergency fund, first goal, safe-to-spend.
 4. ✅ **Transactions, analytics, budgets, subscriptions:** spending by category and day, search, monthly budgets with alerts, upcoming bills, subscriptions.
@@ -217,12 +480,14 @@ and is listed in [`docs/reports/README.md`](docs/reports/README.md).
 ## Documentation
 
 - [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md): decisions, scope, data model, API, screens, design tokens, scenarios, opportunity engine, milestones.
+- [`docs/learn/`](docs/learn/): beginner guides in Arabic, including [how to run](docs/learn/how-to-run.md).
 - [`docs/reports/`](docs/reports/README.md): Arabic reports for every task (تقارير بالعربي).
 - [`CLAUDE.md`](CLAUDE.md): rules Claude follows in this repo.
 
 ## Disclaimer
 
 Masrofy's investment features are **information only**. They show odds and explanations, never
-guarantees, and the app never executes trades or holds user funds. FX suggestions use official
-bank/CBE rates only. Crypto features are opt-in and come with a regulatory and Sharia notice.
-Zakat figures are estimates; confirm them with a scholar.
+guarantees, and the app never executes trades or holds user funds. Prices are market prices from
+public sources, not a bank or shop rate. Crypto features are opt-in and come with a regulatory and
+Sharia notice. News comes from Google News for personal, non-commercial use; a public release
+needs a licensed news source. Zakat figures are estimates; confirm them with a scholar.
