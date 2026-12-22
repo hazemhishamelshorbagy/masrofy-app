@@ -69,6 +69,7 @@ function useInvalidatePlan() {
       client.invalidateQueries({ queryKey: moneyKeys.dashboard }),
       client.invalidateQueries({ queryKey: moneyKeys.savings }),
       client.invalidateQueries({ queryKey: moneyKeys.zakat }),
+      client.invalidateQueries({ queryKey: moneyKeys.chances }),
     ]);
 }
 
@@ -124,6 +125,7 @@ export function useUpdateMe() {
         client.invalidateQueries({ queryKey: moneyKeys.dashboard }),
         client.invalidateQueries({ queryKey: moneyKeys.savings }),
         client.invalidateQueries({ queryKey: moneyKeys.zakat }),
+      client.invalidateQueries({ queryKey: moneyKeys.chances }),
       ]);
     },
   });

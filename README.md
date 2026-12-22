@@ -5,11 +5,11 @@
 savings you're missing, good moments to buy gold or dollars, better certificate rates, and stock and
 crypto opportunities, all with honest odds.
 
-> **Status: milestone 6 (zakat & giving) done.** Turn zakat on and Masrofy adds up your accounts,
-> gold and other wealth, compares them with the nisab (85 g of gold at the price you enter), and shows
-> the zakat due, the zakat day (a lunar year from the day you set), what you paid, and your sadaqa
-> this year. Goals, yearly costs, debt payoff and the inflation view work since milestone 5.
-> Personal chances come next (see [Roadmap](#roadmap)).
+> **Status: milestone 7 (personal chances) done.** The Chances tab now shows tips from your own
+> money, best first: start an emergency fund, spending faster than usual, paying a debt early,
+> money with no job, a bill that went up, duplicate subscriptions, your gam'eya turn and zakat.
+> Zakat & giving work since milestone 6. Market data (gold, dollar, certificates) comes next
+> (see [Roadmap](#roadmap)).
 
 ---
 
@@ -179,7 +179,7 @@ docker compose exec postgres createdb -U masrofy masrofy_test
 4. ✅ **Transactions, analytics, budgets, subscriptions:** spending by category and day, search, monthly budgets with alerts, upcoming bills, subscriptions.
 5. ✅ **Goals, sinking funds, debt payoff, inflation view:** goal progress, yearly costs saved monthly, payments and payoff plans, real future costs.
 6. ✅ **Zakat & giving:** zakat estimate (nisab, gold and other wealth, zakat day), payments, sadaqa this year.
-7. **Personal chances.**
+7. ✅ **Personal chances:** tips from your own money in the Chances tab, best chance on Home.
 8. **Opportunity engine core:** worker, ingestion, backtests, ranker, Chances feed, track record.
 9. **Phase A assets:** gold, FX, certificates & funds, crypto.
 10. **Phase B:** EGX stocks, silver, watchlist alerts.

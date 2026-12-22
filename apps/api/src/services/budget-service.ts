@@ -51,6 +51,7 @@ export function createBudgetService(prisma: PrismaClient, analytics: AnalyticsSe
   }
 
   return {
+    forMonth,
     current: (userId: string) => forMonth(userId, analytics.thisMonth()),
 
     /** Save the budget for this month (later months reuse it until changed). */

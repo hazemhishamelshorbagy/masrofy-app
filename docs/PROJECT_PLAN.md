@@ -555,6 +555,8 @@ opportunities       id, scope ('market'|'personal'), user_id NULL, asset_id NULL
                     n_matches, news_score, net_expected_return, real_expected_return, score,
                     risk_level, reasons JSONB, expires_at
 user_opportunity_state  user_id, opportunity_id, status ('new'|'seen'|'dismissed'|'acted')
+chance_dismissals   user_id, chance_id, until   -- built in milestone 7: personal chances are
+                    computed on each request (not stored); "Not now" hides one for 30 days
 investment_profiles user_id, risk_level, horizon_days, max_pct, allowed_classes[], preferred_gold_form
 watchlist           user_id, asset_id
 holdings            id, user_id, account_id, asset_id, quantity, unit ('gram'|'share'|'unit'|
@@ -569,6 +571,7 @@ conversions         id, user_id, from_ccy, to_ccy, amount_minor, rate, fee_minor
 GET  /invest/profile   PUT /invest/profile
 GET  /chances?type=all|gold|fx|deposits|stocks|crypto|personal
 GET  /chances/:id      POST /chances/:id/dismiss | /chances/:id/acted
+# Built in milestone 7 (personal only): GET /chances · POST /chances/:id/dismiss · DELETE /chances/dismissed
 GET  /assets?class=…   GET /assets/:id/prices?range=1y   GET /assets/:id/news
 GET  /deposits/compare?amount&term
 GET  /watchlist        POST/DELETE /watchlist/:assetId
@@ -616,7 +619,13 @@ apps/worker/
    now + zakat already paid this year, 2.5% when at least the nisab, lunar year (354 days) from a
    start day the user sets, monthly set-aside, payments (optionally recorded as a Charity expense),
    and giving this year (zakat + sadaqa). Always labelled "an estimate, confirm with a scholar".
-7. **Personal chances** (no market data needed).
+7. ✅ **Personal chances** (done 2026-12-22): computed from the user's own data on each request,
+   ranked, with "Not now" (hidden 30 days): emergency fund (3 months of spending), zakat due within
+   90 days, gam'eya payout this/next month, a category going ≥ 20% faster than usual, extra
+   payment on the debt that saves the most interest, last month's budget surplus to a goal, money
+   with no job beyond a month of spending (with the inflation loss at the user's rate), a jump in a
+   varying bill (utilities, internet & mobile), two streaming or music subscriptions. Best chance
+   on Home.
 8. **Engine core:** worker, plugins, ingestion, backtest CLI, ranker, Chances feed, track record.
 9. **Phase A assets:** gold (local + global), FX, certificates & funds, crypto (Binance) — with
    news sentiment, holdings and conversions tracking.
