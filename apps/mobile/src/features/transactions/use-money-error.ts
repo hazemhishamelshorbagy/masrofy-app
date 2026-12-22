@@ -18,6 +18,8 @@ const KNOWN = [
   'HOLDING_SOLD',
   'PART_TOO_BIG',
   'SOLD_BEFORE_BOUGHT',
+  'ALERT_ALREADY_REACHED',
+  'TOO_MANY_ALERTS',
 ] as const;
 
 /** Friendly message for an error from the accounts/transactions API. */

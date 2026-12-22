@@ -38,7 +38,7 @@ export default function SellHoldingScreen() {
   const item = data?.items.find((h) => h.id === id);
   if (!item) return <ActivityIndicator />;
   const total = holdingAmountUnits(item);
-  const gold = item.kind === 'gold';
+  const gold = item.kind === 'gold' || item.kind === 'silver';
   const accounts = allAccounts.filter((a) => a.currency === 'EGP');
 
   const submit = () => {
@@ -48,7 +48,9 @@ export default function SellHoldingScreen() {
     const next = {
       amount: amountMinor === null,
       date: soldOn === null || soldOn > today || soldOn < item.boughtOn,
-      part: whole === 'part' && (!partUnits || total === null || partUnits >= total),
+      part:
+        whole === 'part' &&
+        (!partUnits || total === null || partUnits >= total || (item.kind === 'stock' && !Number.isInteger(partUnits))),
     };
     setErrors(next);
     if (Object.values(next).some(Boolean) || amountMinor === null || !soldOn) return;

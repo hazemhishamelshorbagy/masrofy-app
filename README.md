@@ -5,16 +5,17 @@
 savings you're missing, good moments to buy gold or dollars, how a certificate's rate compares
 with inflation, and market chances with honest odds.
 
-> **Status: milestones 1–9 done.**
+> **Status: milestones 1–10 done.**
 > - Everyday money: accounts, spending, budgets, bills, goals, debts, gam'eya and zakat.
 > - **Opportunity engine:** it tests strategies on price history and shows market chances once
 >   your emergency fund is full.
-> - **Live data:** real prices (gold and dollar from livepriceofgold.com; crypto and world gold
->   from Binance) and the news (Google News).
-> - **What I own:** gold, dollars, crypto, certificates and funds, valued at today's prices;
->   buy from an account, sell all or part back into one.
+> - **Live data:** real prices (gold, silver and dollar from livepriceofgold.com; crypto and world
+>   gold from Binance; 8 big EGX stocks and world silver from Yahoo Finance) and the news (Google News).
+> - **What I own:** gold, silver, dollars, EGX stocks, crypto, certificates and funds, valued at
+>   today's prices; buy from an account, sell all or part back into one.
+> - **Price alerts:** "tell me when 21K gold drops below 5,300", shown on Home and in Chances.
 >
-> Next: EGX stocks, silver and watchlist alerts.
+> Next: polish and app-store builds.
 
 ---
 
@@ -52,6 +53,8 @@ Real screenshots from the app (web build, phone size). The data in them is made 
 | <img src="docs/learn/images/milestone-9/1-prices.png" width="230" alt="Today's gold, dollar and crypto prices"> | <img src="docs/learn/images/milestone-9/3-holdings.png" width="230" alt="Holdings valued at today's prices"> | <img src="docs/learn/images/milestone-9/4-compare.png" width="230" alt="Certificate vs inflation, gold and the dollar"> |
 | **Add a fund** | **Sell part of it** | **Owned and sold** |
 | <img src="docs/learn/images/milestone-9/5-fund-form.png" width="230" alt="Adding a fund paid from an account"> | <img src="docs/learn/images/milestone-9/6-sell.png" width="230" alt="Selling 5 g of gold into cash"> | <img src="docs/learn/images/milestone-9/7-holdings-sold.png" width="230" alt="What I own with the sold part and its gain"> |
+| **Silver and EGX stocks** | **New price alert** | **Alert reached on Home** |
+| <img src="docs/learn/images/milestone-10/1-prices.png" width="230" alt="Today's prices grouped: gold and silver, dollar and crypto, EGX stocks"> | <img src="docs/learn/images/milestone-10/3-new-alert.png" width="230" alt="New alert: 21K gold below a price"> | <img src="docs/learn/images/milestone-10/4-home-alert.png" width="230" alt="Home shows a reached price alert"> |
 
 More screenshots for each milestone are in [`docs/learn/images/`](docs/learn/images/).
 
@@ -124,8 +127,9 @@ flowchart LR
     SH -.-> UI
     SH -.-> S
 
-    LP[(livepriceofgold.com<br/>gold & dollar)] --> P
+    LP[(livepriceofgold.com<br/>gold, silver & dollar)] --> P
     BN[(Binance<br/>crypto & world gold)] --> P
+    YF[(Yahoo Finance<br/>EGX stocks & world silver)] --> P
     GN[(Google News<br/>headlines)] --> N
 ```
 
@@ -157,7 +161,8 @@ flowchart TB
     Chances --> Personal[Personal chances] & Market[Market chances<br/>+ news + Why?] & Track[Track record]
     Chances --> Prices[Today's prices] & Compare[Compare a certificate] & Holdings[What I own]
     More --> Accounts[Accounts & net worth] & Plan[Plan: incomes, bills, gam'eya] & Zakat[Zakat & giving]
-    More --> Holdings & InvestProfile[Invest profile]
+    More --> Holdings & InvestProfile[Invest profile] & Alerts[Price alerts]
+    Chances --> Alerts
 ```
 
 ## How the key numbers work
@@ -297,7 +302,7 @@ erDiagram
 | Database | PostgreSQL 16 + Prisma 7 |
 | Auth | bcrypt + JWT (rotating refresh tokens), Google ID-token verification; tokens in SecureStore |
 | Worker | Node + TypeScript on a timer (prices, news, signals, outcomes) |
-| Data sources | livepriceofgold.com (gold, USD/EGP), Binance public data (crypto, world gold), Google News RSS |
+| Data sources | livepriceofgold.com (gold, silver, USD/EGP), Binance public data (crypto, world gold), Yahoo Finance (EGX stocks, world silver; unofficial, personal use only), Google News RSS |
 | Tests | Jest (mobile), Vitest + Supertest (API, worker, shared), Playwright for web checks |
 | Tooling | npm workspaces monorepo, ESLint, Prettier, Docker Compose locally |
 
@@ -364,7 +369,7 @@ iOS/Android simulator. Step-by-step instructions in Arabic:
    npm run db:deploy --workspace @masrofy/api && npm run db:seed --workspace @masrofy/api
    ```
 
-5. Fetch today's prices and news (the first run also loads years of Binance history):
+5. Fetch today's prices and news (the first run also loads years of Binance and Yahoo history):
 
    ```bash
    npm run prices --workspace @masrofy/api
@@ -418,19 +423,22 @@ sequenceDiagram
     participant S as Price & news sites
     participant DB as Database
     loop every 60 min
-        W->>S: today's gold, dollar, crypto prices
+        W->>S: today's gold, silver, dollar, crypto, stock prices
         W->>DB: save prices
         W->>S: latest headlines
         W->>DB: save news + tone
         W->>DB: make today's signals (odds + news)
+        W->>DB: mark price alerts that were reached
     end
     loop every 6 h
         W->>DB: chances older than 21 days → gained or not
     end
 ```
 
-- It stops when you close the terminal. Local gold and dollar history is built day by day, so
-  days it's off are missing.
+- It stops when you close the terminal. Local gold, silver and dollar history is built day by day,
+  so days it's off are missing.
+- Price alerts are checked after each price update, and again when the app opens the alerts.
+  There are no phone notifications yet: the alert shows the next time the app is opened.
 - Run `npm run backtest` again every week or two so strategies are re-tested on new prices.
 - To keep it running all the time, it needs a server (a VPS or a host like Railway or Render).
 
@@ -440,7 +448,7 @@ sequenceDiagram
 flowchart LR
     M1[1 Scaffold ✅] --> M2[2 Money model ✅] --> M3[3 Onboarding +<br/>dashboard ✅] --> M4[4 Spending &<br/>budgets ✅]
     M4 --> M5[5 Goals, debts,<br/>inflation ✅] --> M6[6 Zakat ✅] --> M7[7 Personal<br/>chances ✅] --> M8[8 Engine core ✅]
-    M8 --> M9[9 Prices, news,<br/>holdings ✅] --> M10[10 EGX stocks,<br/>silver, alerts] --> M11[11 Polish &<br/>store builds]
+    M8 --> M9[9 Prices, news,<br/>holdings ✅] --> M10[10 EGX stocks,<br/>silver, alerts ✅] --> M11[11 Polish &<br/>store builds]
 ```
 
 1. ✅ **Scaffold:** monorepo, Docker, Prisma schema + seed, Express skeleton with auth, Expo shell with theme and navigation.
@@ -452,7 +460,7 @@ flowchart LR
 7. ✅ **Personal chances:** tips from your own money in the Chances tab, best chance on Home.
 8. ✅ **Opportunity engine core:** strategies, walk-forward backtests, worker, ranker, market chances in the feed, track record.
 9. ✅ **Phase A assets:** real prices, news, holdings (gold, dollars, crypto, certificates, funds), buying and selling through accounts, certificate comparison.
-10. **Phase B:** EGX stocks, silver, watchlist alerts.
+10. ✅ **Phase B:** EGX stocks (8 big companies, last close), silver (999/925/800), in-app price alerts.
 11. **Polish:** empty/loading/error states, security, export/delete, app-store builds.
 
 Open questions are listed in [`docs/PROJECT_PLAN.md` §13](docs/PROJECT_PLAN.md#13-remaining-open-questions).

@@ -46,6 +46,7 @@ model User {
   zakatAssets           ZakatAsset[]
   chanceDismissals      ChanceDismissal[]
   holdings              Holding[]
+  priceAlerts           PriceAlert[]
   investProfile         InvestProfile?
   zakatPayments         ZakatPayment[]
   currency              Currency              @relation(fields: [baseCurrency], references: [code])
@@ -671,6 +672,8 @@ enum HoldingKind {
   crypto
   certificate
   fund
+  silver
+  stock
 }
 
 enum CertificatePayout {
@@ -682,6 +685,33 @@ enum CertificatePayout {
 
 /// Something the user bought: gold (grams + karat), dollars, crypto, or a bank certificate.
 /// Valued at the latest saved prices; counted in net worth and zakat.
+enum AlertDirection {
+  above
+  below
+}
+
+/// "Tell me when 21K gold drops below 5,300": checked after every price update and when opened.
+model PriceAlert {
+  id          String         @id @default(uuid()) @db.Uuid
+  userId      String         @map("user_id") @db.Uuid
+  /// A market symbol, or GOLD21_EGP (21/24 of the 24K price).
+  assetSymbol String         @map("asset_symbol")
+  direction   AlertDirection
+  /// In the market's own currency.
+  target      Decimal        @db.Decimal(20, 8)
+  /// Set once reached (the day and price); cleared to watch again.
+  hitOn       DateTime?      @map("hit_on") @db.Date
+  hitPrice    Decimal?       @map("hit_price") @db.Decimal(20, 8)
+  /// Set when the user dismissed it from Home.
+  seenAt      DateTime?      @map("seen_at") @db.Timestamptz
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([hitOn])
+  @@map("price_alerts")
+}
+
 model Holding {
   id             String             @id @default(uuid()) @db.Uuid
   userId         String             @map("user_id") @db.Uuid
@@ -690,6 +720,8 @@ model Holding {
   label          String?
   milligrams     Int?
   karat          Int?
+  /// Silver purity in parts per thousand (999, 925, 800).
+  fineness       Int?
   /// Market for dollars / crypto (an assets.symbol, e.g. USD_EGP, BTC_USDT).
   assetSymbol    String?            @map("asset_symbol")
   quantity       Decimal?           @db.Decimal(28, 10)

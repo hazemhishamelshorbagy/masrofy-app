@@ -20,6 +20,17 @@ export const NEWS_FEEDS: Record<string, string[]> = {
   GOLD_WORLD_USD: [feed('gold price', 'en')],
   BTC_USDT: [feed('bitcoin price', 'en')],
   ETH_USDT: [feed('ethereum price', 'en')],
+  SILVER999_EGP: [feed('سعر الفضة في مصر', 'ar')],
+  SILVER_WORLD_USD: [feed('silver price', 'en')],
+  // EGX stocks: Arabic news about each company's share ("سهم …").
+  EGX_COMI: [feed('سهم البنك التجاري الدولي', 'ar')],
+  EGX_TMGH: [feed('سهم طلعت مصطفى', 'ar')],
+  EGX_ETEL: [feed('سهم المصرية للاتصالات', 'ar')],
+  EGX_EAST: [feed('سهم الشرقية للدخان', 'ar')],
+  EGX_SWDY: [feed('سهم السويدي إليكتريك', 'ar')],
+  EGX_ABUK: [feed('سهم أبوقير للأسمدة', 'ar')],
+  EGX_HRHO: [feed('سهم هيرميس', 'ar')],
+  EGX_FWRY: [feed('سهم فوري', 'ar')],
 };
 
 export type Headline = { title: string; link: string; source: string | null; publishedAt: Date };

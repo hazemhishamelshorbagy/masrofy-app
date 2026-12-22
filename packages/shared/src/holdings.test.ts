@@ -71,4 +71,15 @@ describe('holdings', () => {
     const broken = holdingDto('c', cert, prices, '2026-12-22', { soldOn: '2026-04-15', amountMinor: 9_900_000, toAccountId: null });
     expect(broken.gainMinor).toBe(3 * 200_000 - 100_000);
   });
+
+  it('values silver by purity and EGX shares at the latest close', () => {
+    const book = { SILVER999_EGP: { close: 71.11, date: '2026-12-22' }, EGX_COMI: { close: 126.49, date: '2026-12-21' } };
+    // 100 g of sterling (925) silver = 100 × 71.11 × 0.925 = 6,577.68 EGP; 999 counts as pure.
+    expect(valueHolding({ ...base, kind: 'silver', milligrams: 100_000, fineness: 925, costMinor: 0 }, book, '2026-12-22').valueMinor).toBe(657_768);
+    expect(valueHolding({ ...base, kind: 'silver', milligrams: 100_000, fineness: 999, costMinor: 0 }, book, '2026-12-22').valueMinor).toBe(711_100);
+    // 200 CIB shares × 126.49
+    expect(valueHolding({ ...base, kind: 'stock', assetSymbol: 'EGX_COMI', quantity: 200, costMinor: 0 }, book, '2026-12-22')).toEqual({ valueMinor: 2_529_800, priceDate: '2026-12-21' });
+    expect(holdingInputSchema.safeParse({ ...base, kind: 'stock', assetSymbol: 'EGX_COMI', quantity: 1.5, costMinor: 0 }).success).toBe(false);
+    expect(holdingInputSchema.safeParse({ ...base, kind: 'stock', assetSymbol: 'EGX_NOPE', quantity: 1, costMinor: 0 }).success).toBe(false);
+  });
 });
