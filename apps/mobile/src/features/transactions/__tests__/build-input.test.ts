@@ -10,6 +10,7 @@ const base: DraftValues = {
   note: '',
   rate: '',
   occurredAt: '2026-12-21T12:00:00+02:00',
+  paidFrom: '',
 };
 const egp = { accountCurrency: 'EGP' as const, baseCurrency: 'EGP' as const };
 
@@ -24,6 +25,12 @@ describe('buildTransactionInput', () => {
       occurredAt: base.occurredAt,
       note: undefined,
     });
+  });
+
+  it('marks an expense paid from savings, but never an income', () => {
+    expect(buildTransactionInput({ ...base, paidFrom: 'fund:f1' }, egp).input).toMatchObject({ paidFrom: { kind: 'fund', id: 'f1' } });
+    const income = buildTransactionInput({ ...base, kind: 'income', categoryId: 'salary', paidFrom: 'goal:g1' }, egp).input;
+    expect(income && 'paidFrom' in income).toBe(false);
   });
 
   it('accepts Arabic digits', () => {

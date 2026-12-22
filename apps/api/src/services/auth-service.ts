@@ -36,6 +36,7 @@ export function toUserDto(user: User): UserDto {
     hasGoogle: user.googleSub !== null,
     onboardedAt: user.onboardedAt?.toISOString() ?? null,
     safeToSpendFloorMinor: toNumberOrNull(user.safeToSpendFloorMinor),
+    inflationRateBps: user.inflationRateBps,
     createdAt: user.createdAt.toISOString(),
   };
 }
@@ -150,6 +151,7 @@ export function createAuthService({ prisma, env, googleVerifier }: Deps) {
           ...(input.safeToSpendFloorMinor !== undefined && {
             safeToSpendFloorMinor: input.safeToSpendFloorMinor === null ? null : BigInt(input.safeToSpendFloorMinor),
           }),
+          ...(input.inflationRateBps !== undefined && { inflationRateBps: input.inflationRateBps }),
         },
       });
       return toUserDto(user);

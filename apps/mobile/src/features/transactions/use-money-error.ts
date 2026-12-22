@@ -1,7 +1,17 @@
 import { ApiRequestError } from '@/lib/api-client';
 import { useTranslation } from '@/i18n';
 
-const KNOWN = ['REFUND_TOO_LARGE', 'HAS_REFUNDS', 'ACCOUNT_ARCHIVED', 'SAME_ACCOUNT'] as const;
+const KNOWN = [
+  'REFUND_TOO_LARGE',
+  'HAS_REFUNDS',
+  'ACCOUNT_ARCHIVED',
+  'SAME_ACCOUNT',
+  'NOT_ENOUGH_SAVED',
+  'PAYMENT_TOO_LARGE',
+  'CARD_PAYMENT_IS_TRANSFER',
+  'DEBT_PAYMENT',
+  'INVALID_SAVINGS_POT',
+] as const;
 
 /** Friendly message for an error from the accounts/transactions API. */
 export function useMoneyErrorMessage() {

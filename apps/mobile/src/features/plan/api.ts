@@ -10,6 +10,8 @@ import type {
   IncomeSource,
   IncomeSourceInput,
   Plan,
+  SinkingFund,
+  SinkingFundInput,
   UpdateMeInput,
   User,
 } from '@masrofy/shared';
@@ -20,7 +22,7 @@ import { apiRequest } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth-store';
 
 /** The five parts of the monthly plan, and where each one lives on the API. */
-export const PLAN_KINDS = ['incomes', 'bills', 'debts', 'gameyas', 'goals'] as const;
+export const PLAN_KINDS = ['incomes', 'bills', 'debts', 'gameyas', 'goals', 'sinkingFunds'] as const;
 export type PlanKind = (typeof PLAN_KINDS)[number];
 
 const PATHS: Record<PlanKind, string> = {
@@ -29,6 +31,7 @@ const PATHS: Record<PlanKind, string> = {
   debts: '/debts',
   gameyas: '/gameyas',
   goals: '/goals',
+  sinkingFunds: '/sinking-funds',
 };
 
 export type PlanItem = {
@@ -37,6 +40,7 @@ export type PlanItem = {
   debts: Debt;
   gameyas: Gameya;
   goals: Goal;
+  sinkingFunds: SinkingFund;
 };
 export type PlanInput = {
   incomes: IncomeSourceInput;
@@ -44,6 +48,7 @@ export type PlanInput = {
   debts: DebtInput;
   gameyas: GameyaInput;
   goals: GoalInput;
+  sinkingFunds: SinkingFundInput;
 };
 
 export function isPlanKind(value: string): value is PlanKind {
@@ -62,6 +67,7 @@ function useInvalidatePlan() {
     Promise.all([
       client.invalidateQueries({ queryKey: planKey }),
       client.invalidateQueries({ queryKey: moneyKeys.dashboard }),
+      client.invalidateQueries({ queryKey: moneyKeys.savings }),
     ]);
 }
 
@@ -113,7 +119,10 @@ export function useUpdateMe() {
       apiRequest<{ user: User }>('/me', { method: 'PATCH', body: input }).then((r) => r.user),
     onSuccess: (user) => {
       setUser(user);
-      return client.invalidateQueries({ queryKey: moneyKeys.dashboard });
+      return Promise.all([
+        client.invalidateQueries({ queryKey: moneyKeys.dashboard }),
+        client.invalidateQueries({ queryKey: moneyKeys.savings }),
+      ]);
     },
   });
 }

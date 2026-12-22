@@ -46,3 +46,17 @@ export function monthFrom(date: string, n = 0): string {
   const index = y * 12 + (m - 1) + n;
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
+
+/** "22.5" or "٢٢٫٥" (percent a year) → 2250 basis points. Empty → null. Undefined when not a valid percent. */
+export function parsePercent(text: string, max = 100): number | null | undefined {
+  const cleaned = normalizeDigits(text.trim()).replace('٫', '.').replace(',', '.').replace('%', '').trim();
+  if (cleaned === '') return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return undefined;
+  const bps = Math.round(Number(cleaned) * 100);
+  return bps <= max * 100 ? bps : undefined;
+}
+
+/** 2250 → "22.5" (for pre-filling a form). */
+export function bpsToInput(bps: number | null | undefined): string {
+  return bps === null || bps === undefined ? '' : String(bps / 100);
+}

@@ -1,4 +1,4 @@
-import { monthFrom, parseDateInput, parseDay, parseMonth, parseWhole } from '../parse';
+import { monthFrom, parseDateInput, parseDay, parseMonth, parseWhole, bpsToInput, parsePercent } from '../parse';
 
 describe('plan input parsing', () => {
   it('reads a day of the month, also in Arabic digits', () => {
@@ -35,5 +35,18 @@ describe('plan input parsing', () => {
     expect(monthFrom('2027-01-10')).toBe('2027-01');
     expect(monthFrom('2026-12-31', 1)).toBe('2027-01');
     expect(monthFrom('2027-01-10', 13)).toBe('2028-02');
+  });
+});
+
+describe('percent', () => {
+  it('reads a yearly percent as basis points', () => {
+    expect(parsePercent('22.5')).toBe(2250);
+    expect(parsePercent('٢٢٫٥')).toBe(2250);
+    expect(parsePercent('13%')).toBe(1300);
+    expect(parsePercent('')).toBeNull();
+    expect(parsePercent('abc')).toBeUndefined();
+    expect(parsePercent('150')).toBeUndefined();
+    expect(bpsToInput(2250)).toBe('22.5');
+    expect(bpsToInput(null)).toBe('');
   });
 });

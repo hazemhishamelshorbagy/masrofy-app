@@ -41,6 +41,7 @@ export const userSchema = z.object({
   /** Null until onboarding is finished. */
   onboardedAt: z.string().nullable(),
   safeToSpendFloorMinor: z.number().nullable(),
+  inflationRateBps: z.number().nullable(),
   createdAt: z.string(),
 });
 export type User = z.infer<typeof userSchema>;

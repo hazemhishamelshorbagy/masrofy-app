@@ -171,7 +171,8 @@ masrofy-app/
 ```
 users             id, email, password_hash NULL, google_sub NULL, name, base_currency ('EGP'),
                   faith_layer_enabled, onboarded_at NULL, starting_balance_minor NULL,
-                  safe_to_spend_floor_minor NULL, created_at
+                  safe_to_spend_floor_minor NULL, inflation_rate_bps NULL (user-entered, e.g. 1300 = 13%),
+                  created_at
 refresh_tokens    id, user_id, token_hash, expires_at, revoked_at
 currencies        code, minor_digits, name
 fx_rates          user_id NULL (NULL = official), date, base, quote, rate (exact decimal),
@@ -192,6 +193,8 @@ transactions      id, user_id, account_id, amount_minor (> 0), currency, fx_rate
                   'goal_transfer'|'investment'), category_id, merchant, note, occurred_at,
                   to_account_id + to_amount_minor (transfers: ONE row, can cross currencies),
                   refund_of_id (refund → the expense it returns money for),
+                  goal_id NULL | sinking_fund_id NULL ("paid from savings": lowers that pot,
+                  not safe-to-spend; a refund of it goes back to the same pot),
                   source ('manual'|'sms'|'import')
 budgets           id, user_id, month ('YYYY-MM', unique per user), total_limit_minor NULL,
                   notify_80, notify_exceed     -- a month without a row reuses the latest earlier one
@@ -199,12 +202,18 @@ budget_category_limits  budget_id, category_id, limit_minor
 goals             id, user_id, type ('car'|'wedding'|'travel'|'hajj_umrah'|'home'|'education'|
                   'emergency'|'other'), name, target_minor, target_date NULL,
                   auto_save_minor NULL, is_active      -- emergency fund = a goal of type 'emergency'
-goal_contributions id, goal_id, amount_minor, occurred_at, source ('auto'|'manual')
+savings_contributions id, user_id, goal_id NULL | sinking_fund_id NULL (exactly one), amount_minor
+                  (≠ 0; < 0 = taken out), note, occurred_at  -- a label on money that stays in accounts
 debts             id, user_id, name, lender, kind ('loan'|'installment'|'bnpl'|'credit_card'|
-                  'personal'), remaining_minor, instalment_minor, due_day, end_date NULL
+                  'personal'), remaining_minor, instalment_minor, due_day, end_date NULL,
+                  interest_rate_bps NULL (yearly, e.g. 2400 = 24%)
+debt_payments     id, user_id, debt_id, amount_minor (> 0, lowers remaining), occurred_at,
+                  transaction_id NULL UNIQUE (the expense it created from an account, if any)
 gameyas           id, user_id, name, members_count, monthly_minor, start_month ('YYYY-MM'),
                   my_turn_month ('YYYY-MM')
-sinking_funds     id, user_id, name, yearly_minor, due_date
+sinking_funds     id, user_id, name, preset ('ramadan'|'eid'|'summer'|'back_to_school'|'car_license'|
+                  'insurance'|'gifts'|'other'), amount_minor, due_date, repeats_yearly, is_active
+                  -- monthly share = what's left ÷ months left; reserved before safe-to-spend
 zakat_profiles    user_id, nisab_karat, hawl_start_date, method_settings JSONB
 zakat_assets      id, user_id, kind, label, value_minor, currency
 zakat_payments    id, user_id, amount_minor, paid_at, recipient
@@ -218,20 +227,25 @@ Indexes: `transactions(user_id, occurred_at DESC)`, `fx_rates(base, quote, date)
 
 ```
 POST /auth/register | /auth/login | /auth/google | /auth/refresh | /auth/logout
-GET  /me   PATCH /me     # PATCH: name, safeToSpendFloorMinor
+GET  /me   PATCH /me     # PATCH: name, safeToSpendFloorMinor, inflationRateBps
 CRUD /accounts           GET /net-worth          GET|POST /fx-rates
-GET  /plan               # incomes, bills, debts, gameyas, goals at once
+GET  /plan               # incomes, bills, debts, gameyas, goals, sinkingFunds at once
 CRUD /income-sources     # plan parts: GET / · POST / · PUT /:id (replace) · DELETE /:id
 CRUD /bills              GET /reference/bill-templates   # Egyptian templates
 GET  /bills/upcoming?days=7   # next due date per bill, soonest first
-CRUD /debts              CRUD /gameyas               CRUD /sinking-funds
+CRUD /debts              CRUD /gameyas
 GET  /dashboard          # safe-to-spend (+ later: budget %, zakat summary, top chances)
 CRUD /transactions       ?from&to&month&q&accountId&categoryId&type&cursor   (PUT replaces)
                          # POST also returns budget `alerts` (crossed 80% / passed a limit)
 GET  /transactions/merchants  # places paid before + last category (quick entry)
 GET  /analytics/spending?month=2026-12   # total, vs same days last month, by category, by day
 GET  /budgets/current    PUT /budgets/current
-CRUD /goals              POST /goals/:id/contributions
+CRUD /goals              CRUD /sinking-funds
+GET  /savings            # goals + funds with progress, monthly share, inflation view
+GET  /goals/:id/entries  POST /goals/:id/contributions    (same for /sinking-funds/:id)
+DELETE /contributions/:id   # amount < 0 = take out; never more than saved (NOT_ENOUGH_SAVED)
+GET|POST /debts/:id/payments  # { amountMinor, accountId? } → accountId also records the expense
+DELETE /debt-payments/:id     # undo: amount goes back on the debt, its expense is deleted
 GET  /zakat  PUT /zakat/profile  CRUD /zakat/assets  POST /zakat/calculate  POST /zakat/payments
 CRUD /donations
 POST /onboarding/complete   # { cashBalanceMinor? } → creates "Cash" if no accounts; sets onboarded_at
@@ -585,7 +599,12 @@ apps/worker/
    and by day (Egypt calendar days, net of refunds, bills included), search and filters, merchant
    memory, monthly budgets (total + per category, carried over, alerts at 80% and 100%), bills due
    this week, subscriptions with yearly cost.
-5. **Goals, sinking funds, debt payoff, inflation view.**
+5. ✅ **Goals, sinking funds, debt payoff, inflation view** (done 2026-12-22): money put aside
+   for (or taken out of) goals and yearly costs (as labels: it stays in the accounts), progress and
+   "on track" per goal, sinking funds (Ramadan, Eid, summer, school, car license…) whose monthly share is
+   reserved before safe-to-spend, expenses "paid from savings", debt payments (optionally recorded as an
+   expense) with payoff month, interest, "what if I pay more" and a snowball/avalanche plan, and an
+   inflation view from a yearly rate the user enters (official CBE/CAPMAS figure).
 6. **Zakat & giving.**
 7. **Personal chances** (no market data needed).
 8. **Engine core:** worker, plugins, ingestion, backtest CLI, ranker, Chances feed, track record.

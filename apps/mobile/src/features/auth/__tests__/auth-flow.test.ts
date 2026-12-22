@@ -20,6 +20,7 @@ const user = {
   hasGoogle: false,
   onboardedAt: null,
   safeToSpendFloorMinor: null,
+  inflationRateBps: null,
   createdAt: '2026-12-20T00:00:00.000Z',
 };
 

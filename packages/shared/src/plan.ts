@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { SinkingFund } from './savings';
+
 import { CURRENCY_CODES } from './currencies';
 
 /**
@@ -77,8 +79,19 @@ export const debtInputSchema = z.object({
   dueDay: dayOfMonth,
   /** Last payment date, if known. */
   endDate: z.iso.date().nullable().default(null),
+  /** Yearly interest in basis points (22.5% = 2250). Null/0 = no interest (most BNPL and shop installments). */
+  interestRateBps: z.number().int().min(0).max(10_000).nullable().default(null),
 });
 export type DebtInput = z.infer<typeof debtInputSchema>;
+
+/** POST /debts/:id/payments. With an account, the payment is also recorded as an expense from it. */
+export const debtPaymentInputSchema = z.object({
+  amountMinor: positiveMinor,
+  accountId: z.uuid().optional(),
+  occurredAt: z.iso.datetime({ offset: true }).optional(),
+});
+export type DebtPaymentInput = z.infer<typeof debtPaymentInputSchema>;
+export type DebtPayment = { id: string; debtId: string; amountMinor: number; occurredAt: string; transactionId: string | null };
 export type Debt = Omit<DebtInput, 'lender'> & { id: string; lender: string | null };
 
 // ─── Gam'eya (rotating savings circle) ────────────────────────────────────────
@@ -136,6 +149,8 @@ export const updateMeSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   /** If the daily amount drops below this, goal auto-saves pause this cycle. Null = no floor. */
   safeToSpendFloorMinor: positiveMinor.nullable().optional(),
+  /** Yearly inflation the user wants us to use, in basis points (13.5% = 1350). Null = not set. */
+  inflationRateBps: z.number().int().min(0).max(20_000).nullable().optional(),
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
@@ -145,4 +160,5 @@ export type Plan = {
   debts: Debt[];
   gameyas: Gameya[];
   goals: Goal[];
+  sinkingFunds: SinkingFund[];
 };

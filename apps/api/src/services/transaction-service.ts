@@ -39,6 +39,11 @@ function toDto(t: Row): TransactionDto {
     toAmountMinor: toNumberOrNull(t.toAmountMinor),
     toCurrency: t.toAccount?.currency ?? null,
     refundOfId: t.refundOfId,
+    paidFrom: t.goalId
+      ? { kind: 'goal', id: t.goalId }
+      : t.sinkingFundId
+        ? { kind: 'fund', id: t.sinkingFundId }
+        : null,
     createdAt: t.createdAt.toISOString(),
   };
 }
@@ -107,12 +112,23 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
           data: { userId, base: currency, quote: base, rate, date: toDateOnly(input.occurredAt), source: 'manual' },
         });
       }
+      // "Paid from savings": the goal or fund must be yours.
+      const paidFrom = input.type === 'expense' ? input.paidFrom : undefined;
+      if (paidFrom) {
+        const pot =
+          paidFrom.kind === 'goal'
+            ? await prisma.goal.findFirst({ where: { id: paidFrom.id, userId } })
+            : await prisma.sinkingFund.findFirst({ where: { id: paidFrom.id, userId } });
+        if (!pot) throw badRequest('INVALID_SAVINGS_POT', 'Choose one of your goals or funds');
+      }
       return {
         ...common,
         categoryId: category.id,
         merchant: input.merchant || null,
         fxRateToBase: rate,
         baseAmountMinor: BigInt(convertMinor(input.amountMinor, currency, base, rate)),
+        goalId: paidFrom?.kind === 'goal' ? paidFrom.id : null,
+        sinkingFundId: paidFrom?.kind === 'fund' ? paidFrom.id : null,
       };
     }
 
@@ -153,6 +169,9 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
       ...common,
       refundOfId: original.id,
       categoryId: original.categoryId,
+      // Money back for something paid from savings goes back to that goal or fund.
+      goalId: original.goalId,
+      sinkingFundId: original.sinkingFundId,
       merchant: original.merchant,
       fxRateToBase: rate,
       baseAmountMinor: BigInt(convertMinor(input.amountMinor, currency, base, rate)),
@@ -246,6 +265,8 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
         toAccountId: null,
         toAmountMinor: null,
         refundOfId: null,
+        goalId: null,
+        sinkingFundId: null,
       };
       const updated = await prisma.transaction.update({
         where: { id },
@@ -260,6 +281,9 @@ export function createTransactionService(prisma: PrismaClient, accounts: Account
       const refunds = await prisma.transaction.count({ where: { refundOfId: id } });
       if (refunds > 0) {
         throw new AppError(409, 'HAS_REFUNDS', 'Delete the refunds of this expense first');
+      }
+      if (await prisma.debtPayment.count({ where: { transactionId: id } })) {
+        throw new AppError(409, 'DEBT_PAYMENT', 'This is a debt payment: undo it from the debt');
       }
       await prisma.transaction.delete({ where: { id } });
     },
