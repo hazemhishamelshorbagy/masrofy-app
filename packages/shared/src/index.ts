@@ -7,3 +7,6 @@ export * from './transactions';
 export * from './dates';
 export * from './plan';
 export * from './safe-to-spend';
+export * from './analytics';
+export * from './budgets';
+export * from './bills';

@@ -63,6 +63,9 @@ export default function RootLayout() {
             <Stack.Screen name="accounts/[id]" options={{ ...withHeader, title: t('accounts.edit') }} />
             <Stack.Screen name="transactions/new" options={{ ...withHeader, title: t('transactions.add') }} />
             <Stack.Screen name="transactions/[id]" options={{ ...withHeader, title: t('transactions.edit') }} />
+            <Stack.Screen name="budgets/index" options={{ ...withHeader, title: t('budgets.title') }} />
+            <Stack.Screen name="budgets/edit" options={{ ...withHeader, title: t('budgets.editTitle') }} />
+            <Stack.Screen name="subscriptions/index" options={{ ...withHeader, title: t('subscriptions.title') }} />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedIn' && !onboarded}>
             <Stack.Screen name="onboarding/index" />

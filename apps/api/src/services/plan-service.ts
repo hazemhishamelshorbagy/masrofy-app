@@ -114,7 +114,12 @@ export function createPlanService(prisma: PrismaClient) {
         throw new AppError(400, 'INVALID_TEMPLATE', 'Unknown bill template');
       }
     },
-    toData: (b) => ({ ...b, provider: b.provider || null, amountMinor: BigInt(b.amountMinor) }),
+    toData: (b) => ({
+      ...b,
+      provider: b.provider || null,
+      amountMinor: BigInt(b.amountMinor),
+      dueMonth: b.frequency === 'monthly' ? null : b.dueMonth,
+    }),
     toDto: (r) => ({
       id: r.id,
       name: r.name,
@@ -124,6 +129,7 @@ export function createPlanService(prisma: PrismaClient) {
       amountMinor: toNumber(r.amountMinor),
       frequency: r.frequency as BillFrequency,
       dueDay: r.dueDay,
+      dueMonth: r.dueMonth,
       isPrepaid: r.isPrepaid,
       isActive: r.isActive,
     }),

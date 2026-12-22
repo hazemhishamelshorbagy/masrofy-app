@@ -1,75 +1,45 @@
-import type { Account } from '@masrofy/shared';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Button } from '@/components/button';
-import { EmptyState } from '@/components/empty-state';
+import { ChipSelect } from '@/components/chip-select';
 import { Fab } from '@/components/fab';
-import { useAccounts } from '@/features/accounts/api';
-import { type Category, useCategories } from '@/features/reference/api';
-import { useTransactions } from '@/features/transactions/api';
-import { TransactionRow } from '@/features/transactions/transaction-row';
+import { Screen } from '@/components/screen';
+import { SpendingOverview } from '@/features/analytics/spending-overview';
+import { TransactionList } from '@/features/transactions/transaction-list';
 import { useTranslation } from '@/i18n';
-import { spacing, useTheme } from '@/theme';
+
+type View_ = 'overview' | 'transactions';
 
 export default function SpendingScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const list = useTransactions();
-  const accounts = useAccounts(true);
-  const categories = useCategories();
-
-  const accountMap = useMemo(() => new Map<string, Account>((accounts.data ?? []).map((a) => [a.id, a])), [accounts.data]);
-  const categoryMap = useMemo(
-    () => new Map<string, Category>((categories.data ?? []).map((c) => [c.id, c])),
-    [categories.data],
-  );
-  const items = list.data?.pages.flatMap((p) => p.items) ?? [];
+  const [view, setView] = useState<View_>('overview');
 
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]} edges={['top']}>
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.content}
-        ListHeaderComponent={
-          <AppText variant="title" accessibilityRole="header">
-            {t('spending.title')}
-          </AppText>
-        }
-        renderItem={({ item }) => <TransactionRow item={item} accounts={accountMap} categories={categoryMap} />}
-        ListEmptyComponent={
-          list.isLoading ? (
-            <ActivityIndicator />
-          ) : (
-            <EmptyState icon="receipt-outline" title={t('spending.title')} message={t('spending.empty')} />
-          )
-        }
-        ListFooterComponent={
-          list.hasNextPage ? (
-            <Button
-              variant="ghost"
-              label={t('spending.loadMore')}
-              loading={list.isFetchingNextPage}
-              onPress={() => void list.fetchNextPage()}
-            />
-          ) : (
-            <View style={styles.fabSpace} />
-          )
-        }
-        refreshing={list.isRefetching}
-        onRefresh={() => void list.refetch()}
-      />
+    <View style={styles.flex}>
+      <Screen edges={['top']}>
+        <AppText variant="title" accessibilityRole="header">
+          {t('spending.title')}
+        </AppText>
+        <ChipSelect<View_>
+          options={[
+            { value: 'overview', label: t('spending.overview') },
+            { value: 'transactions', label: t('spending.transactions') },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+        {view === 'overview' ? <SpendingOverview /> : <TransactionList />}
+        {/* Room so the floating button never covers the last row. */}
+        <View style={styles.fabSpace} />
+      </Screen>
       <Fab label={t('transactions.add')} onPress={() => router.push('/transactions/new')} />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: spacing(5), gap: spacing(3) },
-  fabSpace: { height: 80 },
+  fabSpace: { height: 64 },
 });

@@ -184,7 +184,8 @@ income_sources    id, user_id, name, type ('salary'|'freelance'|'rent'|'remittan
                   is_variable, paid_early_on_weekend
 categories        id, user_id NULL (NULL = default), name, icon, kind ('expense'|'bill'|'income')
 bills             id, user_id, template_id NULL, name, provider, amount_minor (one payment),
-                  frequency ('monthly'|'bimonthly'|'quarterly'|'yearly'), due_day, category_id,
+                  frequency ('monthly'|'bimonthly'|'quarterly'|'yearly'), due_day,
+                  due_month NULL (1–12, non-monthly bills: when it is due), category_id,
                   is_prepaid, is_active
 transactions      id, user_id, account_id, amount_minor (> 0), currency, fx_rate_to_base,
                   base_amount_minor, type ('expense'|'income'|'transfer'|'refund'; later 'bill'|
@@ -192,7 +193,8 @@ transactions      id, user_id, account_id, amount_minor (> 0), currency, fx_rate
                   to_account_id + to_amount_minor (transfers: ONE row, can cross currencies),
                   refund_of_id (refund → the expense it returns money for),
                   source ('manual'|'sms'|'import')
-budgets           id, user_id, period_start, total_limit_minor NULL, notify_80, notify_exceed
+budgets           id, user_id, month ('YYYY-MM', unique per user), total_limit_minor NULL,
+                  notify_80, notify_exceed     -- a month without a row reuses the latest earlier one
 budget_category_limits  budget_id, category_id, limit_minor
 goals             id, user_id, type ('car'|'wedding'|'travel'|'hajj_umrah'|'home'|'education'|
                   'emergency'|'other'), name, target_minor, target_date NULL,
@@ -221,10 +223,13 @@ CRUD /accounts           GET /net-worth          GET|POST /fx-rates
 GET  /plan               # incomes, bills, debts, gameyas, goals at once
 CRUD /income-sources     # plan parts: GET / · POST / · PUT /:id (replace) · DELETE /:id
 CRUD /bills              GET /reference/bill-templates   # Egyptian templates
+GET  /bills/upcoming?days=7   # next due date per bill, soonest first
 CRUD /debts              CRUD /gameyas               CRUD /sinking-funds
 GET  /dashboard          # safe-to-spend (+ later: budget %, zakat summary, top chances)
-CRUD /transactions       ?from&to&accountId&categoryId&type&cursor   (PUT replaces)
-GET  /analytics/spending?month=2026-12
+CRUD /transactions       ?from&to&month&q&accountId&categoryId&type&cursor   (PUT replaces)
+                         # POST also returns budget `alerts` (crossed 80% / passed a limit)
+GET  /transactions/merchants  # places paid before + last category (quick entry)
+GET  /analytics/spending?month=2026-12   # total, vs same days last month, by category, by day
 GET  /budgets/current    PUT /budgets/current
 CRUD /goals              POST /goals/:id/contributions
 GET  /zakat  PUT /zakat/profile  CRUD /zakat/assets  POST /zakat/calculate  POST /zakat/payments
@@ -576,7 +581,10 @@ apps/worker/
    transactions, transfers, refunds, FX rates.
 3. ✅ **Onboarding + dashboard** (done 2026-12-21): incomes (fixed/irregular/foreign), bills, installments, gam'eya,
    emergency fund, first goal; safe-to-spend with all edge cases unit-tested.
-4. **Transactions, analytics, budgets, subscriptions.**
+4. ✅ **Transactions, analytics, budgets, subscriptions** (done 2026-12-21): spending by category
+   and by day (Egypt calendar days, net of refunds, bills included), search and filters, merchant
+   memory, monthly budgets (total + per category, carried over, alerts at 80% and 100%), bills due
+   this week, subscriptions with yearly cost.
 5. **Goals, sinking funds, debt payoff, inflation view.**
 6. **Zakat & giving.**
 7. **Personal chances** (no market data needed).

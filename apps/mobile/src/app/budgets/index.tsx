@@ -1,0 +1,75 @@
+import { DEFAULT_CURRENCY } from '@masrofy/shared';
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import { EmptyState } from '@/components/empty-state';
+import { Screen } from '@/components/screen';
+import { useBudget } from '@/features/budgets/api';
+import { BudgetProgress } from '@/features/budgets/budget-progress';
+import { type Category, useCategories } from '@/features/reference/api';
+import { useTranslation } from '@/i18n';
+import { money } from '@/lib/format';
+import { radius, spacing, useTheme } from '@/theme';
+import { useAuthStore } from '@/store/auth-store';
+
+/** This month's budget: total and per-category limits with progress. */
+export default function BudgetsScreen() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { data: budget } = useBudget();
+  const categories = useCategories();
+  const currency = useAuthStore((s) => s.user?.baseCurrency) ?? DEFAULT_CURRENCY;
+  const categoryMap = useMemo(
+    () => new Map<string, Category>((categories.data ?? []).map((c) => [c.id, c])),
+    [categories.data],
+  );
+  const card = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }];
+
+  if (!budget) return <ActivityIndicator style={styles.loading} />;
+
+  return (
+    <Screen edges={['bottom']}>
+      {budget.isEmpty ? (
+        <EmptyState icon="speedometer-outline" title={t('budgets.emptyTitle')} message={t('budgets.empty')} />
+      ) : (
+        <>
+          {budget.inherited ? <AppText color="textMuted">{t('budgets.inherited')}</AppText> : null}
+          <View style={card}>
+            <AppText variant="label" color="textMuted">
+              {t('budgets.spentThisMonth')}
+            </AppText>
+            <AppText variant="hero">{money(budget.totalSpentMinor, currency)}</AppText>
+            {budget.total ? <BudgetProgress label={t('budgets.total')} line={budget.total} currency={currency} /> : null}
+          </View>
+          {budget.categories.length ? (
+            <View style={card}>
+              <AppText variant="subtitle" accessibilityRole="header">
+                {t('budgets.byCategory')}
+              </AppText>
+              {budget.categories.map((line) => (
+                <BudgetProgress
+                  key={line.categoryId}
+                  label={categoryMap.get(line.categoryId)?.name ?? line.categoryId}
+                  line={line}
+                  currency={currency}
+                />
+              ))}
+            </View>
+          ) : null}
+          <AppText variant="caption" color="textMuted">
+            {t('budgets.alertsInfo')}
+          </AppText>
+        </>
+      )}
+      <Button label={budget.isEmpty ? t('budgets.create') : t('budgets.edit')} onPress={() => router.push('/budgets/edit')} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: { marginTop: spacing(10) },
+  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(3) },
+});

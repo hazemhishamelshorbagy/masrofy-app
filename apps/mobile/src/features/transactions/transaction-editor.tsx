@@ -8,6 +8,8 @@ import { Button } from '@/components/button';
 import { useAccounts } from '@/features/accounts/api';
 import { useCategories } from '@/features/reference/api';
 import { useTranslation } from '@/i18n';
+import { showMessage } from '@/lib/confirm';
+import { money } from '@/lib/format';
 import { useAuthStore } from '@/store/auth-store';
 
 import { useSaveTransaction } from './api';
@@ -44,7 +46,27 @@ export function TransactionEditor({ existing, refundOf }: Props) {
       refundOf={refundOf}
       saving={save.isPending}
       error={errorMessage(save.error)}
-      onSubmit={(input) => save.mutate(input, { onSuccess: () => router.back() })}
+      onSubmit={(input) =>
+        save.mutate(input, {
+          onSuccess: async ({ alerts = [] }) => {
+            // A new expense crossed 80% or 100% of a budget: say so once, then go back.
+            if (alerts.length) {
+              const lines = alerts.map((a) => {
+                const name = a.categoryId
+                  ? (categories.data?.find((c) => c.id === a.categoryId)?.name ?? a.categoryId)
+                  : t('budgets.monthly');
+                return t(a.level === 'over' ? 'budgets.alertOver' : 'budgets.alertWarning', {
+                  name,
+                  percent: a.percent,
+                  limit: money(a.limitMinor, baseCurrency),
+                });
+              });
+              await showMessage(t('budgets.alertTitle'), lines.join('\n'));
+            }
+            router.back();
+          },
+        })
+      }
     />
   );
 }

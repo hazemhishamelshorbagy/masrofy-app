@@ -52,6 +52,8 @@ export const billInputSchema = z.object({
   amountMinor: positiveMinor,
   frequency: z.enum(BILL_FREQUENCIES),
   dueDay: dayOfMonth,
+  /** For bills not paid every month: one month when it is due (1–12), e.g. school fees in September = 9. */
+  dueMonth: z.number().int().min(1).max(12).nullable().default(null),
   /** Prepaid meter / card: the amount is the usual top-up. */
   isPrepaid: z.boolean().default(false),
   isActive: z.boolean().default(true),

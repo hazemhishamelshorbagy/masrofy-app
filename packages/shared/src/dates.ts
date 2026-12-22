@@ -78,3 +78,38 @@ export function dateInZone(instant: Date, timeZone: string): string {
     .reduce<Record<string, string>>((acc, p) => ({ ...acc, [p.type]: p.value }), {});
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
+
+/** Minutes a zone is ahead of UTC at an instant (Cairo: +120 in winter, +180 in summer time). */
+function zoneOffsetMinutes(instant: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+    .formatToParts(instant)
+    .reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.type]: Number(p.value) }), {});
+  const asUtc = Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!);
+  return Math.round((asUtc - Math.floor(instant.getTime() / 60_000) * 60_000) / 60_000);
+}
+
+/** The instant a calendar day starts in a time zone: ("2026-12-01", "Africa/Cairo") → 2026-11-30T22:00:00Z. */
+export function startOfDayInZone(date: string, timeZone: string): Date {
+  const midnightUtc = Date.parse(`${date}T00:00:00Z`);
+  let guess = midnightUtc - zoneOffsetMinutes(new Date(midnightUtc), timeZone) * 60_000;
+  guess = midnightUtc - zoneOffsetMinutes(new Date(guess), timeZone) * 60_000;
+  return new Date(guess);
+}
+
+/** "2026-12" → the instants [start, end) of that month in a time zone. */
+export function monthRangeInZone(month: string, timeZone: string): { start: Date; end: Date } {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const next = shiftMonth(y, m, 1);
+  return {
+    start: startOfDayInZone(`${month}-01`, timeZone),
+    end: startOfDayInZone(`${next.y}-${String(next.m).padStart(2, '0')}-01`, timeZone),
+  };
+}

@@ -12,3 +12,14 @@ export function confirmAsync(message: string, confirmLabel: string, cancelLabel:
     ]);
   });
 }
+
+/** Show a short message with an OK button. Phones: Alert; web: window.alert. */
+export function showMessage(title: string, message: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    globalThis.alert?.(`${title}\n\n${message}`);
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    Alert.alert(title, message, [{ text: 'OK', onPress: () => resolve() }], { onDismiss: () => resolve() });
+  });
+}
