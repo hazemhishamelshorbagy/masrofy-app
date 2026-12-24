@@ -172,6 +172,14 @@ flowchart TB
     Chances --> Alerts
 ```
 
+### Full code map
+
+![Masrofy code map](docs/images/floorplan-masrofy.png)
+
+An interactive map of the whole codebase, made with the [Floorplan](https://github.com/haydenschmitty/floorplan) skill: 288 files, 93 server addresses, and the outside services (Postgres, Google sign-in, Binance, Yahoo Finance, the gold price site, Google News). Every part, file and address has a plain-language name and one-line description, with three walk-through flows (safe to spend, add an expense, money chances) and a short tour.
+
+To explore it, download [`docs/floorplan/masrofy-map.html`](docs/floorplan/masrofy-map.html) and open it in any browser. It is one file and needs no internet. To rebuild it after big changes, ask Claude to "update the floorplan".
+
 ## How the key numbers work
 
 **Money** is always stored as an **integer in minor units plus a currency code**
@@ -510,7 +518,7 @@ and is listed in [`docs/reports/README.md`](docs/reports/README.md).
 | `feature-workflow` | Plan → logic → UI → verify → review → Arabic report → commit |
 | `review-checklist` | Checks before a change is called done |
 | `arabic-report` | How to write the Arabic report |
-| `floorplan` | Draws an interactive map of the codebase (`floorplan/index.html`, local only). Vendored from [haydenschmitty/floorplan](https://github.com/haydenschmitty/floorplan) 0.11.0, MIT |
+| `floorplan` | Draws an interactive map of the codebase (`floorplan/index.html`, local only; a copy is kept in [`docs/floorplan/`](docs/floorplan/masrofy-map.html)). Vendored from [haydenschmitty/floorplan](https://github.com/haydenschmitty/floorplan) 0.11.0, MIT |
 
 ## Documentation
 
