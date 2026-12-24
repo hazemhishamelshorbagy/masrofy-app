@@ -18,3 +18,7 @@ android/
 
 # Prisma generated client
 apps/api/src/generated/
+
+# floorplan skill output (generated map, local only)
+floorplan/
+CLAUDE.local.md
