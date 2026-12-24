@@ -511,7 +511,6 @@ and is listed in [`docs/reports/README.md`](docs/reports/README.md).
 | `review-checklist` | Checks before a change is called done |
 | `arabic-report` | How to write the Arabic report |
 | `floorplan` | Draws an interactive map of the codebase (`floorplan/index.html`, local only). Vendored from [haydenschmitty/floorplan](https://github.com/haydenschmitty/floorplan) 0.11.0, MIT |
-| `agent-reach` | Read-only reading of social platforms, YouTube subtitles, Reddit, X, GitHub and more. Needs the separate `agent-reach` program on your computer (see its `SOURCE.md`). Vendored from [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) 1.6.3, MIT |
 
 ## Documentation
 
