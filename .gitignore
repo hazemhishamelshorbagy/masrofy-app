@@ -20,5 +20,5 @@ android/
 apps/api/src/generated/
 
 # floorplan skill output (generated map, local only)
-floorplan/
+/floorplan/
 CLAUDE.local.md
