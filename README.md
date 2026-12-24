@@ -178,7 +178,7 @@ flowchart TB
 
 An interactive map of the whole codebase, made with the [Floorplan](https://github.com/haydenschmitty/floorplan) skill: 288 files, 93 server addresses, and the outside services (Postgres, Google sign-in, Binance, Yahoo Finance, the gold price site, Google News). Every part, file and address has a plain-language name and one-line description, with three walk-through flows (safe to spend, add an expense, money chances) and a short tour.
 
-To explore it, download [`docs/floorplan/masrofy-map.html`](docs/floorplan/masrofy-map.html) and open it in any browser. It is one file and needs no internet. To rebuild it after big changes, ask Claude to "update the floorplan".
+To explore it, download [`docs/floorplan/masrofy-map.html`](docs/floorplan/masrofy-map.html) and open it in any browser. It is one file and needs no internet. To rebuild it after big changes, ask Claude to "update the floorplan" (the Floorplan skill is installed on the owner's computer).
 
 ## How the key numbers work
 
@@ -346,7 +346,7 @@ masrofy-app/
 ├─ packages/
 │  └─ shared/                # zod schemas, types, money, zakat and holdings math
 ├─ docker-compose.yml        # PostgreSQL 16 (+ Redis, not used yet)
-├─ .claude/skills/           # working rules for Claude
+├─ .claude/skills/           # the arabic-report skill for Claude
 ├─ docs/
 │  ├─ PROJECT_PLAN.md        # full product + technical plan
 │  ├─ learn/                 # beginner guides in Arabic + screenshots
@@ -509,16 +509,9 @@ prefixes, then a pull request into `main`:
 **Arabic report.** After every task, a short, simple Arabic report goes in `docs/reports/`
 and is listed in [`docs/reports/README.md`](docs/reports/README.md).
 
-**Claude skills.** Claude Code follows the skills in `.claude/skills/`:
-
-| Skill | What it covers |
-|---|---|
-| `rn-expo-standards` | Mobile code conventions: layout, styling, state, forms, RTL, i18n |
-| `expense-domain` | Money in minor units, currencies, transactions, categories, periods, budgets |
-| `feature-workflow` | Plan → logic → UI → verify → review → Arabic report → commit |
-| `review-checklist` | Checks before a change is called done |
-| `arabic-report` | How to write the Arabic report |
-| `floorplan` | Draws an interactive map of the codebase (`floorplan/index.html`, local only; a copy is kept in [`docs/floorplan/`](docs/floorplan/masrofy-map.html)). Vendored from [haydenschmitty/floorplan](https://github.com/haydenschmitty/floorplan) 0.11.0, MIT |
+**Claude skills.** Only `arabic-report` (how to write the Arabic report) lives in this repo, in
+`.claude/skills/`. The other skills (`rn-expo-standards`, `expense-domain`, `feature-workflow`,
+`review-checklist`, `floorplan`) are kept on the owner's computer in `~/.claude/skills/`, not on GitHub.
 
 ## Documentation
 

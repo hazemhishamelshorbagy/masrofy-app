@@ -6,6 +6,7 @@
 
 | التاريخ | التقرير | الموضوع |
 |---|---|---|
+| 2026-12-24 | [2026-12-24-skills-to-laptop.md](2026-12-24-skills-to-laptop.md) | نقل مهارات Claude من GitHub للابتوب (ما عدا التقرير العربي) |
 | 2026-12-24 | [2026-12-24-code-map.md](2026-12-24-code-map.md) | خريطة كاملة لمشروعي مصروفي وTrafind في الـ README |
 | 2026-12-24 | [2026-12-24-remove-agent-reach.md](2026-12-24-remove-agent-reach.md) | حذف مهارة Agent-Reach لأنها غير آمنة |
 | 2026-12-24 | [2026-12-24-agent-reach-skill.md](2026-12-24-agent-reach-skill.md) | إضافة مهارة Agent-Reach لقراءة مواقع التواصل، مع تنبيهات مهمة |
