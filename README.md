@@ -510,6 +510,7 @@ and is listed in [`docs/reports/README.md`](docs/reports/README.md).
 | `feature-workflow` | Plan → logic → UI → verify → review → Arabic report → commit |
 | `review-checklist` | Checks before a change is called done |
 | `arabic-report` | How to write the Arabic report |
+| `floorplan` | Draws an interactive map of the codebase (`floorplan/index.html`, local only). Vendored from [haydenschmitty/floorplan](https://github.com/haydenschmitty/floorplan) 0.11.0, MIT |
 
 ## Documentation
 
