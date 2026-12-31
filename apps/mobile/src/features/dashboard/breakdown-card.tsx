@@ -37,13 +37,20 @@ export function BreakdownCard({ dashboard }: { dashboard: Dashboard }) {
       </AppText>
       {lines.map((line) => (
         <View key={line.label} style={styles.line}>
-          <AppText color="textMuted">{line.label}</AppText>
-          <AppText>{`${line.minus ? '−' : ''}${money(line.value, c)}`}</AppText>
+          {/* The label wraps if it must; the amount always stays on one line. */}
+          <AppText color="textMuted" style={styles.label}>
+            {line.label}
+          </AppText>
+          <AppText variant="amount" numberOfLines={1} style={styles.amount}>
+            {`${line.minus ? '−' : ''}${money(line.value, c)}`}
+          </AppText>
         </View>
       ))}
       <View style={[styles.line, styles.total, { borderTopColor: colors.border }]}>
-        <AppText variant="subtitle">{t('home.remaining')}</AppText>
-        <AppText variant="subtitle" color={s.remainingMinor < 0 ? 'danger' : 'text'}>
+        <AppText variant="subtitle" style={styles.label}>
+          {t('home.remaining')}
+        </AppText>
+        <AppText variant="subtitle" numberOfLines={1} style={styles.amount} color={s.remainingMinor < 0 ? 'danger' : 'text'}>
           {money(s.remainingMinor, c)}
         </AppText>
       </View>
@@ -53,6 +60,8 @@ export function BreakdownCard({ dashboard }: { dashboard: Dashboard }) {
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
-  line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing(3) },
+  line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing(3) },
+  label: { flex: 1 },
+  amount: { flexShrink: 0, textAlign: 'right' },
   total: { borderTopWidth: 1, paddingTop: spacing(2), marginTop: spacing(1) },
 });
