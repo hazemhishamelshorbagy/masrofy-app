@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
@@ -13,7 +14,7 @@ import { holdingAmount, holdingTitle } from '@/features/holdings/holding-text';
 import { signedPercent } from '@/features/invest/format';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 const ICONS = {
   gold: 'diamond',
@@ -52,7 +53,7 @@ export default function HoldingsScreen() {
     <Screen edges={['bottom']}>
       <AppText color="textMuted">{t('holdings.intro')}</AppText>
       {data.items.length > 0 ? (
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <GradientCard>
           <AppText variant="label" color="textMuted">
             {t('holdings.worthToday')}
           </AppText>
@@ -65,7 +66,7 @@ export default function HoldingsScreen() {
               {t('holdings.unpriced', { count: data.unpricedCount })}
             </AppText>
           ) : null}
-        </View>
+        </GradientCard>
       ) : (
         <EmptyState icon="wallet-outline" title={t('holdings.emptyTitle')} message={t('holdings.empty')} />
       )}
@@ -109,5 +110,5 @@ export default function HoldingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(1) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(1) },
 });

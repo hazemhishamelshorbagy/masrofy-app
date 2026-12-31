@@ -279,17 +279,22 @@ Navigation: bottom tabs **Home · Spending · Chances · Goals · More**, floati
 
 ## 9. Design tokens
 
-**Current look: "clean ledger" (2026-12-31).** Chosen by the developer from three directions.
-- **Page:** white `#FFFFFF`; text `#111111`; muted text `#5F5F5F`; hairlines `#E6E6E6`; muted fill `#F4F4F4`.
-- **Red** `#C21F31` (a little deeper than the logo red, for readable text on white) is kept for the one
-  number that matters (safe to spend today), actions and the open tab. Spending amounts are black;
-  money in is green `#15803D`.
-- **Fonts:** Inter for words; Space Grotesk for big money numbers and amounts in lists.
-- **Shapes:** cards are white with a 1px hairline border, no shadows, no colored side stripes. Notices
-  use a small colored dot plus words. Tab icons are line icons; the open tab is filled.
-- **Charts:** black bars; red only marks a day over the daily amount, and the words under the chart
-  say the same thing.
+**Current look: "soft gradient" (2026-12-31).** Chosen by the developer, inspired by a community Figma
+expense-tracker kit (same feel, our own content; no copied logos or assets).
+- **Page:** lavender `#F3EFFF`; cards white with a soft lavender shadow (no borders); text `#2B2A55`;
+  muted text `#62618A` (both pass 4.5:1 on white and on the page).
+- **Purple** `#5B4BE8` for actions, links, the open tab, charts. Gradient cards purple `#7A5AF8` →
+  indigo `#4C44E0` with white text hold the big number at the top of a screen (total balance,
+  spent this month, saved, left to pay...). A second gradient yellow `#FFC24B` → orange `#F2783A`
+  (dark text) is ready for a second card.
+- **Home:** a white "safe to spend" card with a small ring, the gradient total-balance card, then a
+  white sheet that rises over the page with a smooth line chart of the last 7 days (biggest day
+  picked, tap to pick another) and tiles for where the money went this month.
+- **Fonts:** Poppins for everything. **Radius:** 14 buttons, 20 cards, 28 the sheet.
+- Inside a gradient card, all text and progress bars turn white by themselves; the words, not the
+  color, say what is good or bad.
 
+The "clean ledger" look (white page, black text, one red number) was used briefly the same day.
 The tokens below are the first look, from the deck (slide 16), kept for history.
 
 - **Font:** Poppins (Display 40/32, H1 28, H2 22, H3 18, H4 16, Body 16/14, Label 13/12,

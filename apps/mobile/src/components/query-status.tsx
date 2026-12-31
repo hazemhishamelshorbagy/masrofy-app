@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useTranslation } from '@/i18n';
 import { ApiRequestError } from '@/lib/api-client';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
 import { Button } from './button';
@@ -46,6 +46,6 @@ export function QueryStatus({ queries, compact = false }: { queries: QueryLike[]
 const styles = StyleSheet.create({
   loading: { paddingVertical: spacing(12), alignItems: 'center' },
   compact: { paddingVertical: spacing(4) },
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(6), alignItems: 'center', gap: spacing(3), margin: spacing(4) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(6), alignItems: 'center', gap: spacing(3), margin: spacing(4) },
   center: { textAlign: 'center' },
 });

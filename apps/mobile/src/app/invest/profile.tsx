@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
 import { QueryStatus } from '@/components/query-status';
@@ -13,7 +14,7 @@ import { useInvestProfile, useSafeToInvest, useSaveInvestProfile } from '@/featu
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
 import { useAuthStore } from '@/store/auth-store';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 const PERCENTS = ['10', '25', '50'] as const;
 
@@ -48,7 +49,7 @@ function ProfileForm({ profile }: { profile: InvestProfile }) {
   return (
     <Screen edges={['bottom']}>
       {safe ? (
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <GradientCard>
           <AppText variant="label" color="textMuted">
             {t('invest.safe.title')}
           </AppText>
@@ -65,7 +66,7 @@ function ProfileForm({ profile }: { profile: InvestProfile }) {
               </View>
             ))
           )}
-        </View>
+        </GradientCard>
       ) : null}
       <ChipSelect<RiskProfile>
         label={t('invest.risk')}
@@ -101,7 +102,7 @@ function ProfileForm({ profile }: { profile: InvestProfile }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },
 });

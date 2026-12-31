@@ -12,7 +12,7 @@ import { useCompareCertificate } from '@/features/holdings/api';
 import { bpsText, parsePercentBps } from '@/features/holdings/holding-text';
 import { signedPercent } from '@/features/invest/format';
 import { useTranslation } from '@/i18n';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 const TERMS = ['3', '6', '12', '36', '60'] as const;
 
@@ -90,7 +90,7 @@ export default function CompareCertificateScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(2) },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },
 });

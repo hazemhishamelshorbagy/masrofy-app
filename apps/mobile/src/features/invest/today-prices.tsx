@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { useTranslation } from '@/i18n';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 import { useTodayPrices } from './api';
 import { priceText, signedPercent } from './format';
@@ -77,7 +77,7 @@ export function TodayPrices() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(2) },
   group: { gap: spacing(2) },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },

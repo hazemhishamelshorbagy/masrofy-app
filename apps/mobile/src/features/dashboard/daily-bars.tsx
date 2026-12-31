@@ -2,14 +2,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { useSpendingAnalytics } from '@/features/analytics/api';
 import { currentMonth, shiftMonthKey } from '@/features/analytics/month';
-import { useTranslation } from '@/i18n';
-import { money } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
-
 import { AppText } from '@/components/app-text';
+import { LineChart } from '@/components/line-chart';
+import { deviceLocale, useTranslation } from '@/i18n';
+import { money } from '@/lib/format';
+import { spacing } from '@/theme';
 
 const DAYS = 14;
-const HEIGHT = 56;
+const WEEK = 7;
 
 type Day = { date: string; totalMinor: number };
 
@@ -26,55 +26,44 @@ export function lastDays(daily: Day[], today = new Date(), count = DAYS): Day[] 
   });
 }
 
+/** "2026-12-31" → "Thu" in the device language. */
+function weekday(date: string): string {
+  return new Intl.DateTimeFormat(deviceLocale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+}
+
 /**
- * Spending per day for the last two weeks, as small black bars. Days over today's daily amount are red,
- * so a glance shows how often you go over. The words under it say the same, so color is never alone.
+ * Spending per day for the last 7 days as a smooth line over soft columns. The biggest day is picked
+ * at first; tap a column to see another day. The words under it count the days over the daily amount.
  */
 export function DailyBars({ dailyMinor, currency }: { dailyMinor: number; currency: string }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const month = currentMonth();
-  // Early in the month, the last two weeks start in the month before.
-  const needLast = new Date().getDate() < DAYS;
+  // Early in the month, the last week starts in the month before.
+  const needLast = new Date().getDate() < WEEK;
   const thisMonth = useSpendingAnalytics(month);
   const lastMonth = useSpendingAnalytics(needLast ? shiftMonthKey(month, -1) : month);
 
   if (!thisMonth.data) return null;
-  const days = lastDays([...(needLast ? (lastMonth.data?.daily ?? []) : []), ...thisMonth.data.daily]);
-  const max = Math.max(1, ...days.map((d) => d.totalMinor));
+  const days = lastDays([...(needLast ? (lastMonth.data?.daily ?? []) : []), ...thisMonth.data.daily], new Date(), WEEK);
+  const biggest = days.reduce((a, b) => (b.totalMinor > a.totalMinor ? b : a), days[0]!);
   const over = dailyMinor > 0 ? days.filter((d) => d.totalMinor > dailyMinor).length : 0;
-  const total = days.reduce((sum, d) => sum + d.totalMinor, 0);
+  const overText = t('home.daysOverWeek', { count: over, amount: money(dailyMinor, currency) });
+  const points = days.map((d) => ({ key: d.date, label: weekday(d.date), value: d.totalMinor, valueText: money(d.totalMinor, currency) }));
 
   return (
     <View style={styles.section}>
       <View style={styles.row}>
-        <AppText variant="label">{t('home.lastTwoWeeks')}</AppText>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {t('home.lastWeek')}
+        </AppText>
         <AppText variant="caption" color="textMuted">
-          {t('home.dailyAverage', { amount: money(Math.round(total / DAYS), currency) })}
+          {t('home.dailyAverage', { amount: money(Math.round(days.reduce((s, d) => s + d.totalMinor, 0) / WEEK), currency) })}
         </AppText>
       </View>
-      <View
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={`${t('home.lastTwoWeeks')}. ${t('home.daysOver', { count: over, amount: money(dailyMinor, currency) })}`}
-        style={styles.bars}>
-        {days.map((d) => (
-          <View
-            key={d.date}
-            style={[
-              styles.bar,
-              {
-                height: d.totalMinor > 0 ? Math.max(3, (d.totalMinor / max) * HEIGHT) : 2,
-                backgroundColor:
-                  d.totalMinor === 0 ? colors.border : dailyMinor > 0 && d.totalMinor > dailyMinor ? colors.primary : colors.text,
-              },
-            ]}
-          />
-        ))}
-      </View>
+      <LineChart points={points} initialKey={biggest.date} summary={`${t('home.lastWeek')}. ${dailyMinor > 0 ? overText : ''}`} />
       {dailyMinor > 0 ? (
         <AppText variant="caption" color="textMuted">
-          {t('home.daysOver', { count: over, amount: money(dailyMinor, currency) })}
+          {overText}
         </AppText>
       ) : null}
     </View>
@@ -82,8 +71,6 @@ export function DailyBars({ dailyMinor, currency }: { dailyMinor: number; curren
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing(2) },
+  section: { gap: spacing(3) },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing(2) },
-  bars: { height: HEIGHT, flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
-  bar: { flex: 1, borderTopLeftRadius: radius.bar, borderTopRightRadius: radius.bar },
 });

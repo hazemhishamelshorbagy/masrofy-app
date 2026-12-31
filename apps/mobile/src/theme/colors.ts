@@ -28,27 +28,41 @@ export type ColorTokens = {
   info: string;
   gold: string;
   shadow: string;
+  /** Main gradient card (accounts, the add button): purple → indigo. White text on it. */
+  heroStart: string;
+  heroEnd: string;
+  /** Second gradient card (cash): yellow → orange. Dark text on it. */
+  accentStart: string;
+  accentEnd: string;
+  onAccent: string;
+  /** The picked column behind a chart's line. */
+  highlight: string;
 };
 
 /**
  * The app uses the light theme only (product decision 2026-12-21: no dark mode).
- * Look: "clean ledger" (2026-12-31): a white page, black text, hairline lines, and red kept
- * for the one number that matters and for actions.
+ * Look: "soft gradient" (2026-12-31): a lavender page, white cards with soft shadows,
+ * purple → indigo gradient cards, smooth line charts. Text colors pass 4.5:1 on white and on the page.
  */
 export const lightColors: ColorTokens = {
-  // A little deeper than the logo red, so red text on white is easy to read (about 5.7:1).
-  primary: '#C21F31',
+  primary: '#5B4BE8',
   onPrimary: palette.white,
-  background: palette.white,
+  background: '#F3EFFF',
   surface: palette.white,
-  surfaceMuted: '#F4F4F4',
-  border: '#E6E6E6',
-  text: '#111111',
-  textMuted: '#5F5F5F',
+  surfaceMuted: '#F4F2FA',
+  border: '#ECE8F7',
+  text: '#2B2A55',
+  textMuted: '#62618A',
   success: '#15803D',
-  warning: palette.orange,
+  warning: '#C2410C',
   danger: palette.red,
   info: palette.blue,
   gold: palette.gold,
-  shadow: palette.black,
+  shadow: '#4B3FD1',
+  heroStart: '#7A5AF8',
+  heroEnd: '#4C44E0',
+  accentStart: '#FFC24B',
+  accentEnd: '#F2783A',
+  onAccent: '#3B1600',
+  highlight: '#ECE7FF',
 };

@@ -12,7 +12,7 @@ import { monthAfter } from '@/features/debts/payoff-text';
 import { usePlan } from '@/features/plan/api';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 /** Snowball vs avalanche: in what order to pay debts off, with an extra amount each month. */
 export default function PayoffPlanScreen() {
@@ -92,5 +92,5 @@ export default function PayoffPlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
 });

@@ -17,7 +17,7 @@ import { MarketCard } from '@/features/chances/market-card';
 import { mergeByScore } from '@/features/invest/format';
 import { TodayPrices } from '@/features/invest/today-prices';
 import { useTranslation } from '@/i18n';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 type Filter = 'all' | 'personal' | 'market';
 const isMarket = (c: Chance | MarketChance): c is MarketChance => 'chanceId' in c;
@@ -102,5 +102,5 @@ export default function ChancesScreen() {
 }
 
 const styles = StyleSheet.create({
-  lock: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
+  lock: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(2) },
 });

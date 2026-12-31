@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { useCategories } from '@/features/reference/api';
 import { useTranslation } from '@/i18n';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 import { useBudget } from './api';
 
@@ -46,7 +46,7 @@ export function BudgetNotice() {
 }
 
 const styles = StyleSheet.create({
-  notice: { borderRadius: radius.button, borderWidth: 1, padding: spacing(4) },
+  notice: { borderRadius: radius.card, ...softShadow, padding: spacing(4) },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },
 });
