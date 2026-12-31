@@ -43,33 +43,25 @@ with inflation, and market chances with honest odds.
 
 ## Screens
 
-Real screenshots from the app (web build, phone size). The data in them is made up for testing.
+Real screenshots from the app in its current look, "soft gradient" (web build, phone size). The data
+in them is made up for testing.
 
-**The current look, "soft gradient"** (lavender page, white cards with soft shadows, purple gradient cards, smooth charts):
-
-| Home | Spending | Goals | Accounts |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/learn/images/design-soft-gradient/1-home.png" width="200" alt="Home: safe to spend card, purple total balance card, and a smooth chart of the last 7 days"> | <img src="docs/learn/images/design-soft-gradient/2-spending.png" width="200" alt="Spending: the month's total on a purple gradient card"> | <img src="docs/learn/images/design-soft-gradient/3-goals.png" width="200" alt="Goals: money put aside on a purple gradient card"> | <img src="docs/learn/images/design-soft-gradient/4-accounts.png" width="200" alt="Accounts: total balance on a purple gradient card"> |
-
-Screens from earlier milestones (older look):
-
-| Home | Spending | Budgets |
+| | | |
 |:---:|:---:|:---:|
-| <img src="docs/learn/images/milestone-7/1-home.png" width="230" alt="Home: safe to spend today, budget bar and the best chance"> | <img src="docs/learn/images/milestone-4/2-overview.png" width="230" alt="Spending by category"> | <img src="docs/learn/images/milestone-4/5-budgets.png" width="230" alt="Monthly budgets with limits"> |
-| **Goals** | **Debt payoff plan** | **Inflation view** |
-| <img src="docs/learn/images/milestone-5/1-goals.png" width="230" alt="Goals and sinking funds"> | <img src="docs/learn/images/milestone-5/7-plan-avalanche.png" width="230" alt="Debt payoff plan"> | <img src="docs/learn/images/milestone-5/8-inflation.png" width="230" alt="Real future costs after inflation"> |
-| **Zakat** | **Personal chances** | **Market chance** |
-| <img src="docs/learn/images/milestone-6/5-zakat.png" width="230" alt="Zakat estimate"> | <img src="docs/learn/images/milestone-7/2-chances.png" width="230" alt="Personal chances"> | <img src="docs/learn/images/milestone-8/3-market.png" width="230" alt="Market chance with odds"> |
-| **Today's prices** | **What I own** | **Compare a certificate** |
-| <img src="docs/learn/images/milestone-9/1-prices.png" width="230" alt="Today's gold, dollar and crypto prices"> | <img src="docs/learn/images/milestone-9/3-holdings.png" width="230" alt="Holdings valued at today's prices"> | <img src="docs/learn/images/milestone-9/4-compare.png" width="230" alt="Certificate vs inflation, gold and the dollar"> |
-| **Add a fund** | **Sell part of it** | **Owned and sold** |
-| <img src="docs/learn/images/milestone-9/5-fund-form.png" width="230" alt="Adding a fund paid from an account"> | <img src="docs/learn/images/milestone-9/6-sell.png" width="230" alt="Selling 5 g of gold into cash"> | <img src="docs/learn/images/milestone-9/7-holdings-sold.png" width="230" alt="What I own with the sold part and its gain"> |
-| **Silver and EGX stocks** | **New price alert** | **Alert reached on Home** |
-| <img src="docs/learn/images/milestone-10/1-prices.png" width="230" alt="Today's prices grouped: gold and silver, dollar and crypto, EGX stocks"> | <img src="docs/learn/images/milestone-10/3-new-alert.png" width="230" alt="New alert: 21K gold below a price"> | <img src="docs/learn/images/milestone-10/4-home-alert.png" width="230" alt="Home shows a reached price alert"> |
-| **Can't load? Try again** | **My data** | **Delete the account** |
-| <img src="docs/learn/images/milestone-11/1-offline.png" width="230" alt="A screen that couldn't load, with Try again"> | <img src="docs/learn/images/milestone-11/2-my-data.png" width="230" alt="Download a copy as CSV or JSON"> | <img src="docs/learn/images/milestone-11/3-delete-wrong-password.png" width="230" alt="Deleting the account needs the email and password">
+| **Sign in** | **Home** | **Spending** |
+| <img src="docs/learn/images/design-soft-gradient/01-sign-in.png" width="230" alt="Sign in screen"> | <img src="docs/learn/images/design-soft-gradient/02-home.png" width="230" alt="Home: safe to spend today, total balance on a purple card, the last 7 days chart"> | <img src="docs/learn/images/design-soft-gradient/03-spending.png" width="230" alt="Spent this month on a purple card and where the money went"> |
+| **Transactions** | **Chances** | **Goals** |
+| <img src="docs/learn/images/design-soft-gradient/04-transactions.png" width="230" alt="Search and filter every transaction"> | <img src="docs/learn/images/design-soft-gradient/06-chances.png" width="230" alt="Personal chances and today's gold and silver prices"> | <img src="docs/learn/images/design-soft-gradient/07-goals.png" width="230" alt="Goals and big yearly costs"> |
+| **A goal** | **Prices going up** | **Monthly plan** |
+| <img src="docs/learn/images/design-soft-gradient/08-goal.png" width="230" alt="One goal: saved, left and the date at this pace"> | <img src="docs/learn/images/design-soft-gradient/09-inflation.png" width="230" alt="Inflation rate used for real future costs"> | <img src="docs/learn/images/design-soft-gradient/10-plan.png" width="230" alt="Income, bills, installments and debts"> |
+| **Accounts** | **Budgets** | **Subscriptions** |
+| <img src="docs/learn/images/design-soft-gradient/11-accounts.png" width="230" alt="Total balance and each account"> | <img src="docs/learn/images/design-soft-gradient/12-budgets.png" width="230" alt="Monthly limits, total and per category"> | <img src="docs/learn/images/design-soft-gradient/13-subscriptions.png" width="230" alt="Subscriptions per month and per year"> |
+| **What I own** | **Price alerts** | **Zakat** |
+| <img src="docs/learn/images/design-soft-gradient/14-holdings.png" width="230" alt="Gold, dollars and a certificate at today's prices"> | <img src="docs/learn/images/design-soft-gradient/15-alerts.png" width="230" alt="Alerts on the dollar and 21K gold"> | <img src="docs/learn/images/design-soft-gradient/16-zakat.png" width="230" alt="Zakat estimate and how it was worked out"> |
+| **Investing preferences** |   |   |
+| <img src="docs/learn/images/design-soft-gradient/17-invest-profile.png" width="230" alt="Safe to invest, risk and markets to show"> |   |   |
 
-More screenshots for each milestone are in [`docs/learn/images/`](docs/learn/images/).
+Screenshots of the older look, milestone by milestone, are in [`docs/learn/images/`](docs/learn/images/).
 
 ## Why Masrofy
 
