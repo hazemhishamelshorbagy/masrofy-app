@@ -41,6 +41,11 @@ with inflation, and market chances with honest odds.
 
 ---
 
+## Landing page
+
+A marketing page for the app, with every feature and the screenshots, is in [`site/`](site/)
+(open `site/index.html` in a browser).
+
 ## Screens
 
 Real screenshots from the app in its current look, "soft gradient" (web build, phone size). The data
