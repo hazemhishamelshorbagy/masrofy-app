@@ -15,7 +15,7 @@ type Props = {
 export function EmptyState({ icon, title, message }: Props) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Ionicons name={icon} size={40} color={colors.primary} accessibilityElementsHidden />
       <AppText variant="subtitle">{title}</AppText>
       <AppText color="textMuted" style={styles.center}>
@@ -26,6 +26,6 @@ export function EmptyState({ icon, title, message }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, padding: spacing(6), alignItems: 'center', gap: spacing(2) },
+  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(6), alignItems: 'center', gap: spacing(2) },
   center: { textAlign: 'center' },
 });

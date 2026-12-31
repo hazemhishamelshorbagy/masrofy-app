@@ -45,6 +45,14 @@ with inflation, and market chances with honest odds.
 
 Real screenshots from the app (web build, phone size). The data in them is made up for testing.
 
+**The current look, "clean ledger"** (white page, black text, one red number):
+
+| Home | Spending | Chances |
+|:---:|:---:|:---:|
+| <img src="docs/learn/images/design-clean-ledger/1-home.png" width="230" alt="Home in the clean-ledger look: the safe amount in big red numbers, a ring, and 14 daily bars"> | <img src="docs/learn/images/design-clean-ledger/2-spending.png" width="230" alt="Spending overview in the clean-ledger look"> | <img src="docs/learn/images/design-clean-ledger/3-chances.png" width="230" alt="Chances and today's prices in the clean-ledger look"> |
+
+Screens from earlier milestones (older look):
+
 | Home | Spending | Budgets |
 |:---:|:---:|:---:|
 | <img src="docs/learn/images/milestone-7/1-home.png" width="230" alt="Home: safe to spend today, budget bar and the best chance"> | <img src="docs/learn/images/milestone-4/2-overview.png" width="230" alt="Spending by category"> | <img src="docs/learn/images/milestone-4/5-budgets.png" width="230" alt="Monthly budgets with limits"> |

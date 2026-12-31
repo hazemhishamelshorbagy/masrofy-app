@@ -50,10 +50,14 @@ export function DashboardNotices({ dashboard }: { dashboard: Dashboard }) {
   return (
     <>
       {notices.map((n) => (
-        <View key={n.key} style={[styles.notice, { borderColor: colors[n.tone], backgroundColor: colors.surface }]}>
-          <AppText variant="body" accessibilityRole="alert">
-            {n.text}
-          </AppText>
+        <View key={n.key} style={[styles.notice, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <View style={styles.row}>
+            {/* A small dot in the notice's color; the words carry the meaning. */}
+            <View style={[styles.dot, { backgroundColor: colors[n.tone] }]} />
+            <AppText variant="body" accessibilityRole="alert" style={styles.flex}>
+              {n.text}
+            </AppText>
+          </View>
           {n.action ? <Button variant="secondary" label={n.action.label} onPress={n.action.onPress} /> : null}
         </View>
       ))}
@@ -62,5 +66,8 @@ export function DashboardNotices({ dashboard }: { dashboard: Dashboard }) {
 }
 
 const styles = StyleSheet.create({
-  notice: { borderRadius: radius.card, borderWidth: 1, borderStartWidth: 4, padding: spacing(4), gap: spacing(3) },
+  notice: { borderRadius: radius.button, borderWidth: 1, padding: spacing(4), gap: spacing(3) },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing(3) },
+  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 7 },
+  flex: { flex: 1 },
 });

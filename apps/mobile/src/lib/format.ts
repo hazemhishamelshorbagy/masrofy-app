@@ -1,4 +1,4 @@
-import { type CurrencyCode, formatMoney, isCurrencyCode } from '@masrofy/shared';
+import { type CurrencyCode, formatMoney, isCurrencyCode, minorDigits } from '@masrofy/shared';
 
 import { deviceLocale } from '@/i18n';
 
@@ -6,6 +6,13 @@ import { deviceLocale } from '@/i18n';
 export function money(amountMinor: number, currency: string): string {
   if (!isCurrencyCode(currency)) return `${amountMinor} ${currency}`;
   return formatMoney({ amountMinor, currency: currency as CurrencyCode }, deviceLocale);
+}
+
+/** The whole part of an amount, rounded down, with digit grouping and no currency: 45075 EGP → "450". */
+export function wholeAmount(amountMinor: number, currency: string): string {
+  const digits = isCurrencyCode(currency) ? minorDigits(currency as CurrencyCode) : 2;
+  const whole = Math.floor(amountMinor / 10 ** digits);
+  return new Intl.NumberFormat(deviceLocale, { maximumFractionDigits: 0 }).format(whole);
 }
 
 /** "21 Dec 2026" in the device language. */

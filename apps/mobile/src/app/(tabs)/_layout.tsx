@@ -7,18 +7,19 @@ import { fonts, spacing, useTheme } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const TABS: { name: string; titleKey: string; icon: IconName }[] = [
-  { name: 'index', titleKey: 'tabs.home', icon: 'home' },
-  { name: 'spending', titleKey: 'tabs.spending', icon: 'pie-chart' },
-  { name: 'chances', titleKey: 'tabs.chances', icon: 'trending-up' },
-  { name: 'goals', titleKey: 'tabs.goals', icon: 'flag' },
-  { name: 'more', titleKey: 'tabs.more', icon: 'menu' },
+/** Line icons; the open tab gets the filled one. */
+const TABS: { name: string; titleKey: string; icon: IconName; active: IconName }[] = [
+  { name: 'index', titleKey: 'tabs.home', icon: 'home-outline', active: 'home' },
+  { name: 'spending', titleKey: 'tabs.spending', icon: 'pie-chart-outline', active: 'pie-chart' },
+  { name: 'chances', titleKey: 'tabs.chances', icon: 'trending-up-outline', active: 'trending-up' },
+  { name: 'goals', titleKey: 'tabs.goals', icon: 'flag-outline', active: 'flag' },
+  { name: 'more', titleKey: 'tabs.more', icon: 'menu-outline', active: 'menu' },
 ];
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  // Poppins is taller than the system font, so give the bar room above the phone's home indicator.
+  // Give the bar room above the phone's home indicator.
   const { bottom } = useSafeAreaInsets();
 
   return (
@@ -42,8 +43,8 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: t(tab.titleKey),
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={tab.icon} color={typeof color === 'string' ? color : colors.textMuted} size={size} />
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons name={focused ? tab.active : tab.icon} color={typeof color === 'string' ? color : colors.textMuted} size={size} />
             ),
           }}
         />

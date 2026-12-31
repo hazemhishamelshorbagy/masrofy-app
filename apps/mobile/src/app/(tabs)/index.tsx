@@ -18,9 +18,11 @@ import { UpcomingBills } from '@/features/dashboard/upcoming-bills';
 import { ZakatCard } from '@/features/zakat/zakat-card';
 import { useTranslation } from '@/i18n';
 import { useAuthStore } from '@/store/auth-store';
+import { useTheme } from '@/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const name = useAuthStore((s) => s.user?.name ?? '');
   const faith = useAuthStore((s) => s.user?.faithLayerEnabled ?? false);
   const dashboardQuery = useDashboard();
@@ -33,6 +35,8 @@ export default function HomeScreen() {
           {t('home.greeting', { name })}
         </AppText>
         {dashboardQuery.isError && !dashboard ? <QueryStatus queries={[dashboardQuery]} /> : <SafeToSpendCard dashboard={dashboard} />}
+        {/* The ledger rule: a black line between "today's number" and everything else. */}
+        <View style={[styles.rule, { backgroundColor: colors.text }]} />
         <AlertsBanner />
         {dashboard ? <DashboardNotices dashboard={dashboard} /> : null}
         <BudgetNotice />
@@ -53,4 +57,5 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   fabSpace: { height: 64 },
+  rule: { height: 1 },
 });

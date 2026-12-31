@@ -8,7 +8,7 @@ import { money, shortDate } from '@/lib/format';
 
 type Props = { item: Transaction; accounts: Map<string, Account>; categories: Map<string, Category> };
 
-/** One line in the transactions list. Spending is red with "−", money in is green with "+". */
+/** One line in the transactions list. Spending is plain black with "−", money in is green with "+". */
 export function TransactionRow({ item, accounts, categories }: Props) {
   const { t } = useTranslation();
   const account = accounts.get(item.accountId)?.name ?? '';
@@ -23,7 +23,7 @@ export function TransactionRow({ item, accounts, categories }: Props) {
         ? t(`transactions.${item.type}Title`, { what: item.note ?? '' })
         : (item.merchant ?? category ?? t(`transactions.types.${item.type}`));
   const sign = item.type === 'expense' || item.type === 'invest' ? '−' : item.type === 'transfer' ? '' : '+';
-  const color = item.type === 'expense' ? 'danger' : item.type === 'transfer' || holding ? 'text' : 'success';
+  const color = item.type === 'expense' || item.type === 'transfer' || holding ? 'text' : 'success';
   const icon = item.type === 'transfer' ? 'swap-horizontal' : holding ? 'wallet' : item.type === 'expense' ? 'arrow-up' : 'arrow-down';
   const open = () =>
     holding && item.holdingId
