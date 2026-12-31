@@ -67,8 +67,8 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-/** Call the API. If the access token expired (401), refresh once and try again. */
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+/** Send the request; if the access token expired (401), refresh once and send it again. */
+async function send(path: string, options: RequestOptions): Promise<Response> {
   let res = await rawRequest(path, options);
 
   if (res.status === 401 && options.auth !== false) {
@@ -80,6 +80,17 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   if (!res.ok) throw await toError(res);
+  return res;
+}
+
+/** Call the API and read its JSON answer. */
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const res = await send(path, options);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+/** Call the API and read the answer as plain text (e.g. a CSV export). */
+export async function apiRequestText(path: string, options: RequestOptions = {}): Promise<string> {
+  return (await send(path, options)).text();
 }

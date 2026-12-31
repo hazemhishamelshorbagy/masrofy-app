@@ -8,7 +8,7 @@ import { ProgressBar } from '@/components/progress-bar';
 import { monthLabel } from '@/features/analytics/month';
 import { useTranslation } from '@/i18n';
 import { money, shortDate } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 function Card({ children, onPress, label }: { children: React.ReactNode; onPress: () => void; label: string }) {
   const { colors } = useTheme();
@@ -99,7 +99,7 @@ export function FundCard({ item, currency }: { item: FundWithStatus; currency: s
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(2) },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing(1) },

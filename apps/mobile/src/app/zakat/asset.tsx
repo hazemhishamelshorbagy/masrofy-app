@@ -9,11 +9,12 @@ import {
 } from '@masrofy/shared';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { useMoneyErrorMessage } from '@/features/transactions/use-money-error';
@@ -26,8 +27,9 @@ import { minorToInput } from '@/lib/format';
 /** Add or edit gold (grams + karat) or other wealth that counts for zakat (certificates, stocks…). */
 export default function ZakatAssetScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { data: z } = useZakat();
-  if (!z) return <ActivityIndicator />;
+  const zakat = useZakat();
+  const z = zakat.data;
+  if (!z) return <QueryStatus queries={[zakat]} />;
   const asset = id ? z.assets.find((a) => a.id === id) : undefined;
   return <AssetForm key={asset?.id ?? 'new'} asset={asset} baseCurrency={z.baseCurrency} />;
 }

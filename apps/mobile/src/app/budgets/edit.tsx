@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ToggleRow } from '@/components/toggle-row';
@@ -11,13 +11,14 @@ import { useBudget, useSaveBudget } from '@/features/budgets/api';
 import { type BudgetDraft, budgetInputFromDraft, draftFromBudget } from '@/features/budgets/budget-form';
 import { useCategories } from '@/features/reference/api';
 import { useTranslation } from '@/i18n';
-import { spacing } from '@/theme';
 
 /** Set the monthly limits. Leave a field empty for "no limit". */
 export default function EditBudgetScreen() {
-  const { data: budget } = useBudget();
-  const { data: categories } = useCategories();
-  if (!budget || !categories) return <ActivityIndicator style={styles.loading} />;
+  const budgetQuery = useBudget();
+  const categoriesQuery = useCategories();
+  const budget = budgetQuery.data;
+  const categories = categoriesQuery.data;
+  if (!budget || !categories) return <QueryStatus queries={[budgetQuery, categoriesQuery]} />;
   return <BudgetEditor initial={draftFromBudget(budget.isEmpty ? undefined : budget)} />;
 }
 
@@ -82,5 +83,3 @@ function BudgetEditor({ initial }: { initial: BudgetDraft }) {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ loading: { marginTop: spacing(10) } });

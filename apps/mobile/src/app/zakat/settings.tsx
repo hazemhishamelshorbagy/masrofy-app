@@ -1,11 +1,12 @@
 import { NISAB_KARATS, parseAmount } from '@masrofy/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ToggleRow } from '@/components/toggle-row';
@@ -18,8 +19,9 @@ import { minorToInput, money, nowIso } from '@/lib/format';
 
 /** Gold price (for the nisab), the zakat start day, and whether to subtract debts due now. */
 export default function ZakatSettingsScreen() {
-  const { data: z } = useZakat();
-  if (!z) return <ActivityIndicator />;
+  const zakat = useZakat();
+  const z = zakat.data;
+  if (!z) return <QueryStatus queries={[zakat]} />;
   return <ZakatSettingsForm profile={z.profile} />;
 }
 

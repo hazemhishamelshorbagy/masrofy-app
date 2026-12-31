@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
+
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { useDeleteTransaction, useTransaction } from '@/features/transactions/api';
 import { TransactionEditor } from '@/features/transactions/transaction-editor';
@@ -13,11 +14,12 @@ import { confirmAsync } from '@/lib/confirm';
 export default function EditTransactionScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: transaction } = useTransaction(id);
+  const query = useTransaction(id);
+  const transaction = query.data;
   const remove = useDeleteTransaction();
   const errorMessage = useMoneyErrorMessage();
 
-  if (!transaction) return <ActivityIndicator />;
+  if (!transaction) return <QueryStatus queries={[query]} />;
 
   const onDelete = async () => {
     if (await confirmAsync(t('common.confirmDelete'), t('common.delete'), t('common.cancel'))) {

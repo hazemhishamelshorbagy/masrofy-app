@@ -1,7 +1,8 @@
 import type { Account, TransactionType } from '@masrofy/shared';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { QueryStatus } from '@/components/query-status';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
 import { EmptyState } from '@/components/empty-state';
@@ -58,8 +59,8 @@ export function TransactionList() {
         value={type}
         onChange={setType}
       />
-      {list.isLoading ? (
-        <ActivityIndicator />
+      {list.isLoading || (list.isError && !list.data) ? (
+        <QueryStatus queries={[list]} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={filtered ? 'search' : 'receipt-outline'}

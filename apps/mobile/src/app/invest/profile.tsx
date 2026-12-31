@@ -1,25 +1,28 @@
 import { ASSET_CLASSES, type AssetClass, type InvestProfile, RISK_PROFILES, type RiskProfile } from '@masrofy/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { ChipSelect } from '@/components/chip-select';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { ToggleRow } from '@/components/toggle-row';
 import { useInvestProfile, useSafeToInvest, useSaveInvestProfile } from '@/features/invest/api';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
 import { useAuthStore } from '@/store/auth-store';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 const PERCENTS = ['10', '25', '50'] as const;
 
 /** How much risk the user wants, how much of their spare money a chance may use, and which markets. */
 export default function InvestProfileScreen() {
-  const { data } = useInvestProfile();
-  if (!data) return <ActivityIndicator />;
+  const profile = useInvestProfile();
+  const data = profile.data;
+  if (!data) return <QueryStatus queries={[profile]} />;
   return <ProfileForm profile={data.profile} />;
 }
 
@@ -46,7 +49,7 @@ function ProfileForm({ profile }: { profile: InvestProfile }) {
   return (
     <Screen edges={['bottom']}>
       {safe ? (
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <GradientCard>
           <AppText variant="label" color="textMuted">
             {t('invest.safe.title')}
           </AppText>
@@ -63,7 +66,7 @@ function ProfileForm({ profile }: { profile: InvestProfile }) {
               </View>
             ))
           )}
-        </View>
+        </GradientCard>
       ) : null}
       <ChipSelect<RiskProfile>
         label={t('invest.risk')}
@@ -99,7 +102,7 @@ function ProfileForm({ profile }: { profile: InvestProfile }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },
 });

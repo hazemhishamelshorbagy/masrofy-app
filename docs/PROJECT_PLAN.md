@@ -277,7 +277,25 @@ Navigation: bottom tabs **Home · Spending · Chances · Goals · More**, floati
 
 ---
 
-## 9. Design tokens (from the deck, slide 16)
+## 9. Design tokens
+
+**Current look: "soft gradient" (2026-12-31).** Chosen by the developer, inspired by a community Figma
+expense-tracker kit (same feel, our own content; no copied logos or assets).
+- **Page:** lavender `#F3EFFF`; cards white with a soft lavender shadow (no borders); text `#2B2A55`;
+  muted text `#62618A` (both pass 4.5:1 on white and on the page).
+- **Purple** `#5B4BE8` for actions, links, the open tab, charts. Gradient cards purple `#7A5AF8` →
+  indigo `#4C44E0` with white text hold the big number at the top of a screen (total balance,
+  spent this month, saved, left to pay...). A second gradient yellow `#FFC24B` → orange `#F2783A`
+  (dark text) is ready for a second card.
+- **Home:** a white "safe to spend" card with a small ring, the gradient total-balance card, then a
+  white sheet that rises over the page with a smooth line chart of the last 7 days (biggest day
+  picked, tap to pick another) and tiles for where the money went this month.
+- **Fonts:** Poppins for everything. **Radius:** 14 buttons, 20 cards, 28 the sheet.
+- Inside a gradient card, all text and progress bars turn white by themselves; the words, not the
+  color, say what is good or bad.
+
+The "clean ledger" look (white page, black text, one red number) was used briefly the same day.
+The tokens below are the first look, from the deck (slide 16), kept for history.
 
 - **Font:** Poppins (Display 40/32, H1 28, H2 22, H3 18, H4 16, Body 16/14, Label 13/12,
   Caption 11). For Arabic later: a matching Arabic face (e.g. Cairo / IBM Plex Sans Arabic).
@@ -703,8 +721,22 @@ apps/worker/
       market followed, plus 21K gold. Checked by the worker after each price update and when the
       app reads them; only prices from the day the alert was set count. Shown on Home and in
       Chances until dismissed; can be watched again or deleted. No phone notifications yet.
-11. **Polish:** empty/loading/error states, security, export/delete, EAS builds, phone notifications
-    for price alerts.
+11. **Polish**
+    - ✅ Part 1 (done 2026-12-22):
+      - **Loading and error states:** every screen shows a spinner while loading and, if a request
+        fails, says so in plain words ("You're offline" / "This didn't load") with *Try again*,
+        instead of spinning forever.
+      - **My data:** `GET /me/export?format=csv|json`. The CSV has the transactions, oldest first,
+        with names in place of ids; cells a spreadsheet would run as formulas are made plain; a BOM
+        for Arabic in Excel. The JSON has every table of the user, without password hashes, Google
+        ids or tokens. On phones the file opens the share sheet; on the web it downloads.
+      - **Delete the account:** `POST /me/delete` with the email (and the password for password
+        accounts) removes the user and all their rows in one database transaction.
+      - **Security checks:** cross-user tests on every kind of id, rate limits (per user for export
+        and delete, per address overall, and on token refresh), 413 for big bodies, database
+        "not found" answers no longer show as 500s.
+    - Next: phone notifications (bills, price alerts), EAS builds for the stores (needs the
+      developer's Expo account).
 11. **Polish:** empty/loading/error states, security, export/delete, EAS builds.
 
 ---

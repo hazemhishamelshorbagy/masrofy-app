@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
+
 
 import { Button } from '@/components/button';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { AccountForm } from '@/features/accounts/account-form';
 import { useAccounts, useDeleteAccount, useSaveAccount } from '@/features/accounts/api';
@@ -12,13 +13,14 @@ import { confirmAsync } from '@/lib/confirm';
 export default function EditAccountScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: accounts } = useAccounts(true);
+  const accountsQuery = useAccounts(true);
+  const accounts = accountsQuery.data;
   const save = useSaveAccount(id);
   const remove = useDeleteAccount();
   const errorMessage = useMoneyErrorMessage();
   const account = accounts?.find((a) => a.id === id);
 
-  if (!account) return <ActivityIndicator />;
+  if (!account) return <QueryStatus queries={[accountsQuery]} />;
 
   const onDelete = async () => {
     if (await confirmAsync(t('common.confirmDelete'), t('common.delete'), t('common.cancel'))) {

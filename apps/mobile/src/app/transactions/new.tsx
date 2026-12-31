@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
 
+
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { useTransaction } from '@/features/transactions/api';
 import { TransactionEditor } from '@/features/transactions/transaction-editor';
@@ -15,7 +16,7 @@ export default function NewTransactionScreen() {
   return (
     <Screen keyboard edges={['bottom']}>
       <Stack.Screen options={{ title: refundOf ? t('transactions.refundTitle') : t('transactions.add') }} />
-      {refundOf && !original.data ? <ActivityIndicator /> : <TransactionEditor refundOf={original.data} />}
+      {refundOf && !original.data ? <QueryStatus queries={[original]} /> : <TransactionEditor refundOf={original.data} />}
     </Screen>
   );
 }

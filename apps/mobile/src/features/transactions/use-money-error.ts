@@ -20,6 +20,9 @@ const KNOWN = [
   'SOLD_BEFORE_BOUGHT',
   'ALERT_ALREADY_REACHED',
   'TOO_MANY_ALERTS',
+  'EMAIL_MISMATCH',
+  'WRONG_PASSWORD',
+  'TOO_MANY_REQUESTS',
 ] as const;
 
 /** Friendly message for an error from the accounts/transactions API. */

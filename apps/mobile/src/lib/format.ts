@@ -1,4 +1,4 @@
-import { type CurrencyCode, formatMoney, isCurrencyCode } from '@masrofy/shared';
+import { type CurrencyCode, formatMoney, isCurrencyCode, minorDigits } from '@masrofy/shared';
 
 import { deviceLocale } from '@/i18n';
 
@@ -6,6 +6,14 @@ import { deviceLocale } from '@/i18n';
 export function money(amountMinor: number, currency: string): string {
   if (!isCurrencyCode(currency)) return `${amountMinor} ${currency}`;
   return formatMoney({ amountMinor, currency: currency as CurrencyCode }, deviceLocale);
+}
+
+/** An amount with its decimals and digit grouping but no currency: 45075 EGP → "450.75". */
+export function amountOnly(amountMinor: number, currency: string): string {
+  const digits = isCurrencyCode(currency) ? minorDigits(currency as CurrencyCode) : 2;
+  return new Intl.NumberFormat(deviceLocale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(
+    amountMinor / 10 ** digits,
+  );
 }
 
 /** "21 Dec 2026" in the device language. */

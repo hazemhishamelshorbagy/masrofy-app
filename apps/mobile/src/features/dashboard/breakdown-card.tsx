@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 /** "How we got this": income − commitments − spending = remaining. Builds trust in the number. */
 export function BreakdownCard({ dashboard }: { dashboard: Dashboard }) {
@@ -52,7 +52,7 @@ export function BreakdownCard({ dashboard }: { dashboard: Dashboard }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing(3) },
   total: { borderTopWidth: 1, paddingTop: spacing(2), marginTop: spacing(1) },
 });

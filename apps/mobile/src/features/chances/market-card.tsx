@@ -9,7 +9,7 @@ import { boughtParams } from '@/features/holdings/holding-text';
 import { percent, signedPercent } from '@/features/invest/format';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { radius, spacing, TOUCH_TARGET, useTheme } from '@/theme';
+import { radius, softShadow, spacing, TOUCH_TARGET, useTheme } from '@/theme';
 
 import { useDismissChance } from './api';
 
@@ -110,7 +110,7 @@ export function MarketCard({ chance, currency }: { chance: MarketChance; currenc
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(2) },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing(3) },
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },

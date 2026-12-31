@@ -83,6 +83,7 @@ export default function RootLayout() {
             <Stack.Screen name="holdings/sell" options={{ ...withHeader, title: t('holdings.sell.title') }} />
             <Stack.Screen name="alerts/index" options={{ ...withHeader, title: t('alerts.title') }} />
             <Stack.Screen name="alerts/new" options={{ ...withHeader, title: t('alerts.add') }} />
+            <Stack.Screen name="my-data" options={{ ...withHeader, title: t('myData.title') }} />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedIn' && !onboarded}>
             <Stack.Screen name="onboarding/index" />

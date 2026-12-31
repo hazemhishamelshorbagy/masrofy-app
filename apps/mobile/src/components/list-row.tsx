@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 
-import { type ColorTokens, radius, spacing, TOUCH_TARGET, useTheme } from '@/theme';
+import { type ColorTokens, radius, softShadow, spacing, TOUCH_TARGET, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
 
@@ -24,7 +24,10 @@ export function ListRow({ title, subtitle, value, valueColor = 'text', icon, ico
       accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { backgroundColor: colors.surface, opacity: pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: pressed ? colors.surfaceMuted : colors.surface, borderColor: colors.border },
+      ]}>
       {icon ? <Ionicons name={icon} size={22} color={colors[iconColor]} /> : null}
       <View style={styles.text}>
         <AppText variant="subtitle" numberOfLines={1}>
@@ -37,7 +40,7 @@ export function ListRow({ title, subtitle, value, valueColor = 'text', icon, ico
         ) : null}
       </View>
       {value ? (
-        <AppText variant="subtitle" color={valueColor}>
+        <AppText variant="amount" color={valueColor}>
           {value}
         </AppText>
       ) : null}
@@ -61,7 +64,8 @@ const styles = StyleSheet.create({
     gap: spacing(3),
     paddingHorizontal: spacing(4),
     paddingVertical: spacing(3),
-    borderRadius: radius.card,
+    borderRadius: radius.card - 4,
+    ...softShadow,
   },
   text: { flex: 1, gap: spacing(0.5) },
   flip: { transform: [{ scaleX: -1 }] },

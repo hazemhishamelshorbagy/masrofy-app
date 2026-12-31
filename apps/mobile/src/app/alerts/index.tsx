@@ -1,11 +1,12 @@
 import type { PriceAlert } from '@masrofy/shared';
 import { router } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
+
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { alertCurrency, alertHitText, alertTitle } from '@/features/alerts/alert-text';
 import { useAlerts, useDeleteAlert, useRearmAlert } from '@/features/alerts/api';
@@ -16,10 +17,11 @@ import { confirmAsync } from '@/lib/confirm';
 /** The watchlist: "tell me when…" alerts on prices, shown in the app when reached. */
 export default function AlertsScreen() {
   const { t } = useTranslation();
-  const { data } = useAlerts();
+  const alerts = useAlerts();
+  const data = alerts.data;
   const rearm = useRearmAlert();
   const remove = useDeleteAlert();
-  if (!data) return <ActivityIndicator />;
+  if (!data) return <QueryStatus queries={[alerts]} />;
 
   const subtitle = (a: PriceAlert) => {
     if (a.status !== 'waiting') return alertHitText(a, t);

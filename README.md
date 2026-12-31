@@ -5,7 +5,7 @@
 savings you're missing, good moments to buy gold or dollars, how a certificate's rate compares
 with inflation, and market chances with honest odds.
 
-> **Status: milestones 1–10 done.**
+> **Status: milestones 1–10 done; milestone 11 (polish) part 1 done.**
 > - Everyday money: accounts, spending, budgets, bills, goals, debts, gam'eya and zakat.
 > - **Opportunity engine:** it tests strategies on price history and shows market chances once
 >   your emergency fund is full.
@@ -14,8 +14,10 @@ with inflation, and market chances with honest odds.
 > - **What I own:** gold, silver, dollars, EGX stocks, crypto, certificates and funds, valued at
 >   today's prices; buy from an account, sell all or part back into one.
 > - **Price alerts:** "tell me when 21K gold drops below 5,300", shown on Home and in Chances.
+> - **Your data:** download a copy (CSV or JSON) or delete the account for good; every screen says
+>   when it can't load and offers *Try again*.
 >
-> Next: polish and app-store builds.
+> Next: phone notifications and app-store builds.
 
 ---
 
@@ -31,6 +33,7 @@ with inflation, and market chances with honest odds.
 - [Repository layout](#repository-layout)
 - [Getting started](#getting-started)
 - [Running the worker](#running-the-worker)
+- [Security and your data](#security-and-your-data)
 - [Roadmap](#roadmap)
 - [Working on this repo](#working-on-this-repo)
 - [Documentation](#documentation)
@@ -41,6 +44,14 @@ with inflation, and market chances with honest odds.
 ## Screens
 
 Real screenshots from the app (web build, phone size). The data in them is made up for testing.
+
+**The current look, "soft gradient"** (lavender page, white cards with soft shadows, purple gradient cards, smooth charts):
+
+| Home | Spending | Goals | Accounts |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/learn/images/design-soft-gradient/1-home.png" width="200" alt="Home: safe to spend card, purple total balance card, and a smooth chart of the last 7 days"> | <img src="docs/learn/images/design-soft-gradient/2-spending.png" width="200" alt="Spending: the month's total on a purple gradient card"> | <img src="docs/learn/images/design-soft-gradient/3-goals.png" width="200" alt="Goals: money put aside on a purple gradient card"> | <img src="docs/learn/images/design-soft-gradient/4-accounts.png" width="200" alt="Accounts: total balance on a purple gradient card"> |
+
+Screens from earlier milestones (older look):
 
 | Home | Spending | Budgets |
 |:---:|:---:|:---:|
@@ -55,6 +66,8 @@ Real screenshots from the app (web build, phone size). The data in them is made 
 | <img src="docs/learn/images/milestone-9/5-fund-form.png" width="230" alt="Adding a fund paid from an account"> | <img src="docs/learn/images/milestone-9/6-sell.png" width="230" alt="Selling 5 g of gold into cash"> | <img src="docs/learn/images/milestone-9/7-holdings-sold.png" width="230" alt="What I own with the sold part and its gain"> |
 | **Silver and EGX stocks** | **New price alert** | **Alert reached on Home** |
 | <img src="docs/learn/images/milestone-10/1-prices.png" width="230" alt="Today's prices grouped: gold and silver, dollar and crypto, EGX stocks"> | <img src="docs/learn/images/milestone-10/3-new-alert.png" width="230" alt="New alert: 21K gold below a price"> | <img src="docs/learn/images/milestone-10/4-home-alert.png" width="230" alt="Home shows a reached price alert"> |
+| **Can't load? Try again** | **My data** | **Delete the account** |
+| <img src="docs/learn/images/milestone-11/1-offline.png" width="230" alt="A screen that couldn't load, with Try again"> | <img src="docs/learn/images/milestone-11/2-my-data.png" width="230" alt="Download a copy as CSV or JSON"> | <img src="docs/learn/images/milestone-11/3-delete-wrong-password.png" width="230" alt="Deleting the account needs the email and password">
 
 More screenshots for each milestone are in [`docs/learn/images/`](docs/learn/images/).
 
@@ -85,12 +98,14 @@ It is built for everyday people in Egypt, for example:
 | **Zakat & giving** | Zakat estimate (nisab, gold, wealth, zakat day), payments, sadaqa this year. Opt-in. |
 | **Personal chances** | Tips from your own money: emergency fund, overspending, idle cash, bills, subscriptions, gam'eya, zakat. |
 | **Market chances** | Odds from tested strategies, gain after costs, a suggested amount from spare money, track record. |
-| **Live prices & news** | Gold (24K, 21K), US dollar, world gold, Bitcoin, Ethereum; news headlines read as up or down. |
-| **What I own** | Gold, dollars, crypto, bank certificates and funds valued at today's prices; counted in net worth and zakat. Pay from an account and sell all or part back into one (neither is spending nor income). "I bought it" on a market chance fills the form. |
+| **Live prices & news** | Gold (24K, 21K), silver, US dollar, 8 EGX stocks, world gold and silver, Bitcoin, Ethereum; news headlines read as up or down. |
+| **What I own** | Gold, silver, dollars, EGX stocks, crypto, bank certificates and funds valued at today's prices; counted in net worth and zakat. Pay from an account and sell all or part back into one (neither is spending nor income). "I bought it" on a market chance fills the form. |
 | **Compare a certificate** | A bank rate vs your inflation figure, and what gold and the dollar did over the same time. |
+| **Price alerts** | Above or below a number for any price followed (and 21K gold); shown on Home and in Chances. |
+| **My data** | Transactions as a CSV spreadsheet (opens in Excel / Sheets), everything as JSON, delete the account and all its data. |
 
-**Later:** EGX stocks, silver, watchlist alerts, bank SMS parsing, statement import,
-push notifications, Arabic UI, family wallets, receipt scan.
+**Later:** phone notifications, bank SMS parsing, statement import, Arabic UI, family wallets,
+receipt scan.
 
 ## How it fits together
 
@@ -164,6 +179,14 @@ flowchart TB
     More --> Holdings & InvestProfile[Invest profile] & Alerts[Price alerts]
     Chances --> Alerts
 ```
+
+### Full code map
+
+![Masrofy code map](docs/images/floorplan-masrofy.png)
+
+An interactive map of the whole codebase, made with the [Floorplan](https://github.com/haydenschmitty/floorplan) skill: 288 files, 93 server addresses, and the outside services (Postgres, Google sign-in, Binance, Yahoo Finance, the gold price site, Google News). Every part, file and address has a plain-language name and one-line description, with three walk-through flows (safe to spend, add an expense, money chances) and a short tour.
+
+To explore it, download [`docs/floorplan/masrofy-map.html`](docs/floorplan/masrofy-map.html) and open it in any browser. It is one file and needs no internet. To rebuild it after big changes, ask Claude to "update the floorplan" (the Floorplan skill is installed on the owner's computer).
 
 ## How the key numbers work
 
@@ -331,7 +354,7 @@ masrofy-app/
 ├─ packages/
 │  └─ shared/                # zod schemas, types, money, zakat and holdings math
 ├─ docker-compose.yml        # PostgreSQL 16 (+ Redis, not used yet)
-├─ .claude/skills/           # working rules for Claude
+├─ .claude/skills/           # the arabic-report skill for Claude
 ├─ docs/
 │  ├─ PROJECT_PLAN.md        # full product + technical plan
 │  ├─ learn/                 # beginner guides in Arabic + screenshots
@@ -442,13 +465,27 @@ sequenceDiagram
 - Run `npm run backtest` again every week or two so strategies are re-tested on new prices.
 - To keep it running all the time, it needs a server (a VPS or a host like Railway or Render).
 
+## Security and your data
+
+- Passwords are hashed with bcrypt; sign-in tokens are short-lived (15 min) and refresh tokens are
+  stored hashed and rotated. On the phone, tokens live only in the secure store.
+- Every request is checked against its owner: one user can't read, change or use another
+  user's accounts, transactions, holdings, goals or alerts (tested in `apps/api/test/security.test.ts`).
+- Limits: 20 sign-in tries per 15 minutes, 5 account-deletion tries and 10 exports per 15
+  minutes, and a ceiling of 300 requests a minute per address. Bodies over 100 KB are refused.
+- Helmet security headers; error answers never show internal details.
+- **Export:** transactions as CSV (text that a spreadsheet would run as a formula is made plain)
+  and everything as JSON, without passwords or tokens.
+- **Delete:** the account and all of its data go for good, after the email (and the password,
+  for password accounts) are typed again.
+
 ## Roadmap
 
 ```mermaid
 flowchart LR
     M1[1 Scaffold ✅] --> M2[2 Money model ✅] --> M3[3 Onboarding +<br/>dashboard ✅] --> M4[4 Spending &<br/>budgets ✅]
     M4 --> M5[5 Goals, debts,<br/>inflation ✅] --> M6[6 Zakat ✅] --> M7[7 Personal<br/>chances ✅] --> M8[8 Engine core ✅]
-    M8 --> M9[9 Prices, news,<br/>holdings ✅] --> M10[10 EGX stocks,<br/>silver, alerts ✅] --> M11[11 Polish &<br/>store builds]
+    M8 --> M9[9 Prices, news,<br/>holdings ✅] --> M10[10 EGX stocks,<br/>silver, alerts ✅] --> M11[11 Polish &<br/>store builds ⏳]
 ```
 
 1. ✅ **Scaffold:** monorepo, Docker, Prisma schema + seed, Express skeleton with auth, Expo shell with theme and navigation.
@@ -461,7 +498,8 @@ flowchart LR
 8. ✅ **Opportunity engine core:** strategies, walk-forward backtests, worker, ranker, market chances in the feed, track record.
 9. ✅ **Phase A assets:** real prices, news, holdings (gold, dollars, crypto, certificates, funds), buying and selling through accounts, certificate comparison.
 10. ✅ **Phase B:** EGX stocks (8 big companies, last close), silver (999/925/800), in-app price alerts.
-11. **Polish:** empty/loading/error states, security, export/delete, app-store builds.
+11. **Polish** (part 1 ✅): loading / error states with *Try again*, data export (CSV, JSON), account deletion, security checks.
+    Still to do: phone notifications, app-store builds.
 
 Open questions are listed in [`docs/PROJECT_PLAN.md` §13](docs/PROJECT_PLAN.md#13-remaining-open-questions).
 
@@ -479,15 +517,9 @@ prefixes, then a pull request into `main`:
 **Arabic report.** After every task, a short, simple Arabic report goes in `docs/reports/`
 and is listed in [`docs/reports/README.md`](docs/reports/README.md).
 
-**Claude skills.** Claude Code follows the skills in `.claude/skills/`:
-
-| Skill | What it covers |
-|---|---|
-| `rn-expo-standards` | Mobile code conventions: layout, styling, state, forms, RTL, i18n |
-| `expense-domain` | Money in minor units, currencies, transactions, categories, periods, budgets |
-| `feature-workflow` | Plan → logic → UI → verify → review → Arabic report → commit |
-| `review-checklist` | Checks before a change is called done |
-| `arabic-report` | How to write the Arabic report |
+**Claude skills.** Only `arabic-report` (how to write the Arabic report) lives in this repo, in
+`.claude/skills/`. The other skills (`rn-expo-standards`, `expense-domain`, `feature-workflow`,
+`review-checklist`, `floorplan`) are kept on the owner's computer in `~/.claude/skills/`, not on GitHub.
 
 ## Documentation
 

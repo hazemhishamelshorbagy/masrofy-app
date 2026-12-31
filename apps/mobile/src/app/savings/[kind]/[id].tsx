@@ -1,19 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
 import { ProgressBar } from '@/components/progress-bar';
+import { QueryStatus } from '@/components/query-status';
 import { Screen } from '@/components/screen';
 import { monthLabel } from '@/features/analytics/month';
 import { type PotKind, useContribute, usePotEntries, useRemoveContribution, useSavings } from '@/features/savings/api';
 import { useTranslation } from '@/i18n';
 import { confirmAsync } from '@/lib/confirm';
 import { money, nowIso, shortDate } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 /** One goal or sinking fund: progress, what to do next, the inflation view and the history. */
 export default function PotScreen() {
@@ -21,12 +23,13 @@ export default function PotScreen() {
   const { colors } = useTheme();
   const { kind: rawKind, id } = useLocalSearchParams<{ kind: string; id: string }>();
   const kind: PotKind = rawKind === 'fund' ? 'fund' : 'goal';
-  const { data: savings } = useSavings();
+  const savingsQuery = useSavings();
+  const savings = savingsQuery.data;
   const { data: entries = [] } = usePotEntries(kind, id);
   const contribute = useContribute(kind, id);
   const remove = useRemoveContribution();
 
-  if (!savings) return <ActivityIndicator style={styles.loading} />;
+  if (!savings) return <QueryStatus queries={[savingsQuery]} />;
   const goal = kind === 'goal' ? savings.goals.find((g) => g.goal.id === id) : undefined;
   const fund = kind === 'fund' ? savings.funds.find((f) => f.fund.id === id) : undefined;
   if (!goal && !fund) return <EmptyState icon="alert-circle" title={t('goals.title')} message={t('common.somethingWrong')} />;
@@ -72,7 +75,7 @@ export default function PotScreen() {
   return (
     <Screen edges={['bottom']}>
       <Stack.Screen options={{ title: name }} />
-      <View style={card}>
+      <GradientCard>
         <AppText variant="label" color="textMuted">
           {t('savings.saved')}
         </AppText>
@@ -86,7 +89,7 @@ export default function PotScreen() {
             {line}
           </AppText>
         ))}
-      </View>
+      </GradientCard>
 
       {quick > 0 && doneThisMonth ? (
         <View style={styles.done}>
@@ -177,8 +180,7 @@ export default function PotScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { marginTop: spacing(10) },
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
   row: { flexDirection: 'row', gap: spacing(3) },
   done: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing(2), paddingVertical: spacing(2) },
   flex: { flex: 1 },
