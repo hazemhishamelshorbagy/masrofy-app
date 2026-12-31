@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masrofy money app</title>
+<meta name="claude:search" content="A marketing landing page for Masrofy, a personal finance mobile app for Egypt. It shows phone screenshots in a lavender and purple style, explains every feature from safe-to-spend today to zakat and gold prices, and links to the source code on GitHub. Like an app store product page or a startup homepage.">
+<meta name="description" content="Masrofy (مصروفي) tells you how much you can safely spend today, in Egyptian pounds, after bills, installments, gam'eya and savings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F3EFFF;--card:#fff;--ink:#2B2A55;--muted:#5E5D86;--p:#5B4BE8;--p2:#4C44E0;--soft:#ECE7FF;--sun:#FFC24B;--line:#E2DCF7}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--p)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(36px,5.2vw,58px);letter-spacing:-.02em}
+h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.01em}
+h3{font-size:19px;font-weight:600;line-height:1.3}
+p{margin:0}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(243,239,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#7A5AF8,var(--p2));display:grid;place-items:center;color:#fff;font:700 17px Cairo,sans-serif;font-style:normal}
+nav .links{display:flex;gap:22px;margin-inline-start:auto}
+nav .links a{color:var(--muted);text-decoration:none;font-weight:500;font-size:15px}
+nav .links a:hover{color:var(--p)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:14px;font-weight:600;text-decoration:none;font-size:16px}
+.btn.main{background:var(--p);color:#fff;box-shadow:0 10px 24px rgba(91,75,232,.3)}
+.btn.main:hover{background:var(--p2)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 6px 16px rgba(75,63,209,.1)}
+.btn svg{width:20px;height:20px;fill:currentColor}
+nav .btn{min-height:42px;padding:0 16px;font-size:15px}
+@media(max-width:760px){nav .links{display:none}nav .btn{margin-inline-start:auto}}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#7A5AF8 0%,var(--p2) 70%);color:#fff;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{width:620px;height:620px;right:-180px;top:-260px}
+.hero::after{width:420px;height:420px;left:-160px;bottom:-220px}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:clamp(48px,7vw,96px) 0}
+.ar{font:700 clamp(22px,2.6vw,30px) Cairo,sans-serif;opacity:.9;margin-bottom:10px;display:inline-block}
+.hero p.lead{font-size:clamp(17px,1.6vw,19px);opacity:.92;margin:20px 0 30px;max-width:34em}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .btn.main{background:#fff;color:var(--p);box-shadow:0 12px 30px rgba(20,10,80,.3)}
+.hero .btn.main:hover{background:var(--soft)}
+.hero .btn.alt{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.35)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;font-size:14px;opacity:.9}
+.facts span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-inline-end:8px;vertical-align:middle}
+.phones{position:relative;height:clamp(440px,48vw,600px);align-self:end}
+.phone{position:absolute;bottom:-40px;width:min(270px,46%);border-radius:38px;background:#1d1b3a;padding:9px;box-shadow:0 30px 60px rgba(15,8,70,.45)}
+.phone img{border-radius:30px;width:100%}
+.phone.a{left:6%;transform:rotate(-6deg);bottom:-70px;width:min(240px,41%)}
+.phone.b{left:31%;z-index:2;bottom:-20px}
+.phone.c{right:2%;transform:rotate(6deg);bottom:-80px;width:min(240px,41%)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.phones{height:clamp(360px,90vw,520px)}}
+
+/* number band */
+.band{padding-block:clamp(56px,8vw,104px)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.intro p{color:var(--muted);font-size:17px;margin-top:16px;max-width:34em}
+.sum{background:#fff;border-radius:24px;padding:28px;box-shadow:0 14px 40px rgba(75,63,209,.1)}
+.sum .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:var(--muted)}
+.sum .row b{color:var(--ink);font-weight:600;white-space:nowrap}
+.sum .tot{border-top:1px solid var(--line);margin-top:8px;padding-top:16px;color:var(--ink);font-weight:600}
+.sum .day{margin-top:18px;background:linear-gradient(135deg,#7A5AF8,var(--p2));color:#fff;border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sum .day strong{font-size:clamp(26px,3vw,34px);white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+@media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}}
+
+/* features */
+.head{max-width:40em;margin-bottom:40px}
+.head p{color:var(--muted);font-size:17px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.f{background:#fff;border-radius:22px;padding:24px;box-shadow:0 8px 24px rgba(75,63,209,.07)}
+.f .ic{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;margin-bottom:16px}
+.f .ic svg{width:24px;height:24px;stroke:var(--p);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f p{color:var(--muted);margin-top:8px;font-size:15px}
+
+/* showcase rows */
+.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:72px}
+.show:nth-child(even) .shot{order:2}
+.shot{display:flex;justify-content:center}
+.shot .phone{position:static;transform:none;width:min(290px,80%)}
+.show ul{padding:0;margin:20px 0 0;list-style:none;display:grid;gap:12px}
+.show li{padding-inline-start:32px;position:relative;color:var(--muted)}
+.show li::before{content:"";position:absolute;left:0;top:4px;width:20px;height:20px;border-radius:50%;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5' stroke='%235B4BE8' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px}
+.show li b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;background:var(--soft);color:var(--p);font-weight:600;font-size:14px;padding:6px 14px;border-radius:99px;margin-bottom:14px}
+@media(max-width:860px){.show{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:56px}.show:nth-child(even) .shot{order:0}}
+
+/* gallery */
+.dark{background:var(--ink);color:#fff}
+.dark .head p{color:#C9C7EA}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 24px;scrollbar-width:thin}
+.rail figure{flex:0 0 auto;width:min(230px,62vw);margin:0;scroll-snap-align:start}
+.rail img{border-radius:26px;border:7px solid #1d1b3a;box-shadow:0 18px 40px rgba(0,0,0,.35);background:#fff}
+.rail figcaption{margin-top:12px;font-weight:500;font-size:15px;color:#DCDAF5}
+.ctrl{display:flex;gap:10px;justify-content:flex-end;margin-top:-20px;margin-bottom:22px}
+.ctrl button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.ctrl button:hover{background:rgba(255,255,255,.1)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
+.step{background:#fff;border-radius:22px;padding:26px;box-shadow:0 8px 24px rgba(75,63,209,.07)}
+.step .n{width:40px;height:40px;border-radius:12px;background:var(--p);color:#fff;font-weight:700;display:grid;place-items:center;margin-bottom:16px}
+.step p{color:var(--muted);margin-top:8px;font-size:15px}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+.trust div{border-top:3px solid var(--p);padding-top:18px}
+.trust p{color:var(--muted);margin-top:8px;font-size:15px}
+
+/* github */
+.gh{background:linear-gradient(135deg,#7A5AF8,var(--p2));color:#fff;border-radius:32px;padding:clamp(32px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:center;position:relative;overflow:hidden}
+.gh::after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:rgba(255,255,255,.08);right:-120px;bottom:-200px}
+.gh p{opacity:.92;margin-top:14px;font-size:17px}
+.gh .btn.main{background:#fff;color:var(--p)}
+.gh pre{position:relative;z-index:1;background:rgba(20,12,80,.35);border-radius:16px;padding:18px;margin:0;font:14px/1.7 ui-monospace,Menlo,monospace;color:#fff;overflow-x:auto}
+@media(max-width:860px){.gh{grid-template-columns:minmax(0,1fr)}}
+
+footer{padding:40px 0 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><i>م</i>Masrofy</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Your data</a>
+    </div>
+    <a class="btn main" href="https://github.com/hazemhishamelshorbagy/masrofy-app">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="ar" lang="ar" dir="rtl">مصروفي</span>
+      <h1>Know what you can safely spend today.</h1>
+      <p class="lead">Masrofy takes your salary, bills, installments, gam'eya and savings, and gives you one number each morning: what's left to spend today, in Egyptian pounds. Then it helps your spare money work, with gold, dollar and certificate info made for Egypt.</p>
+      <div class="cta">
+        <a class="btn main" href="https://github.com/hazemhishamelshorbagy/masrofy-app">View the code on GitHub</a>
+        <a class="btn alt" href="#features">See the features</a>
+      </div>
+      <div class="facts"><span>Made for Egypt</span><span>EGP first, other currencies too</span><span>Open source</span></div>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone a"><img src="screens/03-spending.png" alt=""></div>
+      <div class="phone b"><img src="screens/02-home.png" alt=""></div>
+      <div class="phone c"><img src="screens/07-goals.png" alt=""></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap intro">
+    <div>
+      <h2>One honest number, and how we got it.</h2>
+      <p>Most money apps tell you what you already spent. Masrofy looks ahead: it sets aside everything you've promised to pay before pay day, then splits what's left across the days you have. Overspend today and tomorrow's number goes down a little. Spend less and it goes up.</p>
+      <p>Every number opens up into "How we got this", so you never have to trust a black box.</p>
+    </div>
+    <div class="sum" role="img" aria-label="Example: salary 30,000 minus rent, internet, car installment, gam'eya and savings leaves 14,000, which is about 560 a day for 25 days">
+      <div class="row"><span>Salary</span><b>EGP 30,000</b></div>
+      <div class="row"><span>Rent and home internet</span><b>− EGP 7,500</b></div>
+      <div class="row"><span>Car loan installment</span><b>− EGP 4,000</b></div>
+      <div class="row"><span>Gam'eya</span><b>− EGP 2,000</b></div>
+      <div class="row"><span>Goals and Ramadan fund</span><b>− EGP 2,500</b></div>
+      <div class="row tot"><span>Left for this cycle</span><b>EGP 14,000</b></div>
+      <div class="day"><span>Safe to spend today<br><small>25 days to pay day</small></span><strong>EGP 560</strong></div>
+      <p class="note">Example numbers, not real data.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>Everything an Egyptian budget really has.</h2>
+      <p>Gam'eya, valU, Ramadan, school fees, the car license, gold you keep at home: the things other apps forget are built in.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap" id="shows"></div>
+</section>
+
+<section class="band dark" id="screens">
+  <div class="wrap">
+    <div class="head">
+      <h2>Take a look inside.</h2>
+      <p>Real screens from the app. The money in them is made-up test data.</p>
+    </div>
+    <div class="ctrl"><button id="prev" aria-label="Previous screens">‹</button><button id="next" aria-label="Next screens">›</button></div>
+    <div class="rail" id="rail" tabindex="0" aria-label="App screenshots"></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head"><h2>Set up in about five minutes.</h2></div>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" id="privacy" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>Your money, your data.</h2></div>
+    <div class="trust" id="trust"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="gh">
+      <div style="position:relative;z-index:1">
+        <h2>Open source, built in the open.</h2>
+        <p>Masrofy is in active development and not in the app stores yet. The full code is on GitHub: an Expo (React Native) app, a Node and Express API and a PostgreSQL database. Read it, run it on your own phone, or follow along.</p>
+        <div class="cta" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px">
+          <a class="btn main" href="https://github.com/hazemhishamelshorbagy/masrofy-app">Open the repository</a>
+        </div>
+      </div>
+      <pre aria-label="Commands to run it">git clone https://github.com/
+  hazemhishamelshorbagy/masrofy-app
+cd masrofy-app
+npm install
+# database setup: see the README
+npm run dev:api
+npm run dev:mobile</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Masrofy · مصروفي · personal finance for Egypt</span>
+    <span>Investment features are information only, not financial advice. Zakat is an estimate: confirm with a scholar.</span>
+  </div>
+</footer>
+
+<script>
+{
+  const icon = {
+    wallet:'<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4v4"/><circle cx="16.5" cy="14" r="1.3"/>',
+    chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+    gauge:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+    loan:'<rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M6 15h4"/>',
+    people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 6 5"/>',
+    up:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
+    gem:'<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6"/>',
+    bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'
+  };
+  const features = [
+    ['wallet','Safe to spend today','One number each morning, after bills, installments and savings are set aside. Works with a salary, freelance income, or money in dollars.'],
+    ['chart','Where the money went','Spending by category and by day, a smooth chart of the last week, and a search for every transaction. It remembers your usual shops.'],
+    ['gauge','Monthly budgets','A total limit and limits per category, with a gentle warning at 80% and at 100%. Limits carry over to next month.'],
+    ['cal','Bills and subscriptions','Rent, electricity, internet and school fees, with what\'s due this week. See what your subscriptions really cost a year.'],
+    ['flag','Goals and big yearly costs','Save for a car or a wedding, and for Ramadan, Eid, summer and the car license, a little each month so they don\'t break one month.'],
+    ['loan','Installments and debts','Bank loans, credit cards and buy-now-pay-later. See the payoff month, the interest, and what paying a bit more saves.'],
+    ['people','Gam\'eya','Track your monthly share and the month your turn pays out, and plan what to do with it.'],
+    ['up','Prices going up','Enter the yearly inflation rate and see what your goals will really cost, and how much savings lose if they just sit.'],
+    ['moon','Zakat and giving','Optional. Nisab from today\'s 21K gold price, the lunar year, payments and sadaqa. Always labelled an estimate.'],
+    ['gem','What I own','Gold by grams and karat, silver, dollars, Egyptian stocks, crypto, bank certificates and funds, valued at the latest prices.'],
+    ['bell','Prices and alerts','Today\'s gold, silver, dollar and EGX prices. Ask to be told when 21K gold goes below a number, or the dollar above one.'],
+    ['spark','Chances for you','Tips from your own money first: fill the emergency fund, pay off the costly debt, cancel a double subscription. Market info only once you\'re ready.']
+  ];
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('grid').innerHTML = features.map(([i,t,d]) =>
+    `<article class="f"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[i]}</svg></div><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('');
+
+  const shows = [
+    ['Home','Your day at a glance','02-home.png','Home screen with safe to spend today and total balance',[
+      ['Safe to spend today','with a ring that shows how much of the cycle is used'],
+      ['Total balance','across bank accounts, cash, wallets and what you own'],
+      ['Last 7 days','tap a day to see what you spent'],
+      ['Due this week','so rent never surprises you']]],
+    ['Goals','Save for what matters','08-goal.png','A car goal with money saved and the date at this pace',[
+      ['Progress you can feel','saved, left to go, and the month you\'ll get there at this pace'],
+      ['What it takes','the monthly amount to make it by your date'],
+      ['Real future cost','after inflation, at the rate you choose']]],
+    ['What I own','Gold, dollars and certificates in one place','14-holdings.png','Holdings: gold, US dollars and a certificate valued today',[
+      ['Today\'s value','gold and silver at the market price per gram, stocks at the last close'],
+      ['Your gain','compared with what you paid'],
+      ['Buy and sell from accounts','without it counting as spending or income'],
+      ['Compare a certificate','against inflation, gold and the dollar over the same time']]],
+    ['Zakat','A calm estimate, not a guess','16-zakat.png','Zakat estimate with how it was worked out',[
+      ['Nisab from 85 g of gold','at today\'s 21K price, or one you enter'],
+      ['Counts what\'s zakatable','accounts plus gold and other wealth, minus debts due now'],
+      ['Shows its work','line by line, and reminds you to confirm with a scholar']]]
+  ];
+  document.getElementById('shows').innerHTML = shows.map(([tag,title,img,alt,pts]) =>
+    `<div class="show"><div class="shot"><div class="phone"><img src="screens/${img}" alt="${esc(alt)}"></div></div>
+     <div><span class="tag">${esc(tag)}</span><h2>${esc(title)}</h2><ul>${pts.map(([b,t]) => `<li><b>${esc(b)}</b>: ${esc(t)}</li>`).join('')}</ul></div></div>`).join('');
+
+  const shots = [
+    ['02-home','Home'],['03-spending','Spending'],['04-transactions','Transactions'],['12-budgets','Budgets'],
+    ['10-plan','Monthly plan'],['13-subscriptions','Subscriptions'],['07-goals','Goals'],['08-goal','A goal'],
+    ['09-inflation','Prices going up'],['11-accounts','Accounts'],['14-holdings','What I own'],['15-alerts','Price alerts'],
+    ['06-chances','Chances'],['16-zakat','Zakat'],['17-invest-profile','Investing preferences'],['01-sign-in','Sign in']
+  ];
+  const rail = document.getElementById('rail');
+  rail.innerHTML = shots.map(([f,c]) => `<figure><img src="screens/${f}.png" alt="${esc(c)} screen" width="585" height="1266"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+  const move = (dir) => rail.scrollBy({ left: dir * rail.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  document.getElementById('prev').addEventListener('click', () => move(-1));
+  document.getElementById('next').addEventListener('click', () => move(1));
+  rail.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); } });
+
+  const steps = [
+    ['Add your money','Your bank accounts, cash and wallets, in pounds or other currencies.'],
+    ['Tell it what\'s coming','Your income and pay day, then bills, installments, gam\'eya and goals.'],
+    ['Get your number','Masrofy works out what\'s safe to spend each day until pay day.'],
+    ['Log as you go','Add an expense in seconds. The number updates as you spend.']
+  ];
+  document.getElementById('steps').innerHTML = steps.map(([t,d],i) => `<div class="step"><div class="n">${i+1}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+
+  const trust = [
+    ['No bank login needed','You enter your own numbers. Masrofy never asks for your bank password.'],
+    ['Take it with you','Download everything as a spreadsheet (CSV) or as JSON, at any time.'],
+    ['Delete means delete','One step removes your account and every row of your data.'],
+    ['Information, not advice','Market chances show odds and history, never a promise. The decision is yours.']
+  ];
+  document.getElementById('trust').innerHTML = trust.map(([t,d]) => `<div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+}
+</script>
+</body>
+</html>
