@@ -6,6 +6,7 @@
 
 | التاريخ | التقرير | الموضوع |
 |---|---|---|
+| 2026-12-31 | [2026-12-31-readme-screenshots.md](2026-12-31-readme-screenshots.md) | صور جديدة لـ 16 شاشة في README بالشكل الجديد |
 | 2026-12-31 | [2026-12-31-home-cards-fix.md](2026-12-31-home-cards-fix.md) | تصليح كارت «المسموح تصرفه» و«How we got this» في الرئيسية |
 | 2026-12-31 | [2026-12-31-soft-gradient-all-screens.md](2026-12-31-soft-gradient-all-screens.md) | شكل «التدرّج الناعم» بالبنفسجي على كل شاشات التطبيق |
 | 2026-12-31 | [2026-12-31-soft-gradient-design.md](2026-12-31-soft-gradient-design.md) | تصميم «التدرّج الناعم» زي ملف الفيجما: شاشتين في لوحة التصميم |

@@ -34,7 +34,7 @@ export function CategoryTiles({ currency }: { currency: string }) {
       <View style={styles.grid}>
         {top.map((row) => {
           const category = categories.find((c) => c.id === row.categoryId);
-          const name = category?.name ?? t('analytics.other');
+          const name = category?.name ?? t('analytics.otherCategories');
           const tint = category?.color ?? colors.primary;
           const pct = sharePercent(row.totalMinor, data.totalMinor);
           return (
