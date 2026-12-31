@@ -43,8 +43,8 @@ with inflation, and market chances with honest odds.
 
 ## Landing page
 
-A marketing page for the app, with every feature and the screenshots, is in [`site/`](site/)
-(open `site/index.html` in a browser).
+A marketing page for the app, with every feature and the screenshots:
+**https://hazemhishamelshorbagy.github.io/masrofy-app/** (source in [`site/`](site/)).
 
 ## Screens
 

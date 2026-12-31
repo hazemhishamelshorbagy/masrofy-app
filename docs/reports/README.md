@@ -6,6 +6,7 @@
 
 | التاريخ | التقرير | الموضوع |
 |---|---|---|
+| 2026-12-31 | [2026-12-31-github-pages.md](2026-12-31-github-pages.md) | نشر صفحة التسويق على GitHub Pages |
 | 2026-12-31 | [2026-12-31-landing-page.md](2026-12-31-landing-page.md) | صفحة تسويق للتطبيق بالمميزات والصور ولينك GitHub |
 | 2026-12-31 | [2026-12-31-readme-screenshots.md](2026-12-31-readme-screenshots.md) | صور جديدة لـ 16 شاشة في README بالشكل الجديد |
 | 2026-12-31 | [2026-12-31-home-cards-fix.md](2026-12-31-home-cards-fix.md) | تصليح كارت «المسموح تصرفه» و«How we got this» في الرئيسية |
