@@ -27,27 +27,28 @@ export type ColorTokens = {
   danger: string;
   info: string;
   gold: string;
-  heroStart: string;
-  heroEnd: string;
   shadow: string;
 };
 
-/** The app uses the light theme only (product decision 2026-12-21: no dark mode). */
+/**
+ * The app uses the light theme only (product decision 2026-12-21: no dark mode).
+ * Look: "clean ledger" (2026-12-31): a white page, black text, hairline lines, and red kept
+ * for the one number that matters and for actions.
+ */
 export const lightColors: ColorTokens = {
-  primary: palette.brand,
+  // A little deeper than the logo red, so red text on white is easy to read (about 5.7:1).
+  primary: '#C21F31',
   onPrimary: palette.white,
-  background: '#F5F4F2',
+  background: palette.white,
   surface: palette.white,
-  surfaceMuted: '#EBEAE8',
-  border: '#DAD8D5',
-  text: palette.ink,
-  textMuted: '#6B6B6B',
-  success: palette.green,
+  surfaceMuted: '#F4F4F4',
+  border: '#E6E6E6',
+  text: '#111111',
+  textMuted: '#5F5F5F',
+  success: '#15803D',
   warning: palette.orange,
   danger: palette.red,
   info: palette.blue,
   gold: palette.gold,
-  heroStart: palette.brandDark,
-  heroEnd: palette.brandDeep,
   shadow: palette.black,
 };

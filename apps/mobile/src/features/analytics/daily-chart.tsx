@@ -19,7 +19,7 @@ const HEIGHT = 120;
 const GAP = 2;
 
 /**
- * Spending per day as thin columns (one brand color). A dashed line marks the daily average.
+ * Spending per day as thin black columns (the clean-ledger look). A dashed line marks the daily average.
  * Tap a column to see that day's amount.
  */
 export function DailyChart({ daily, currency, lastDay }: Props) {
@@ -71,7 +71,7 @@ export function DailyChart({ daily, currency, lastDay }: Props) {
                     styles.column,
                     {
                       height: v > 0 ? Math.max(2, (v / max) * HEIGHT) : 0,
-                      backgroundColor: colors.primary,
+                      backgroundColor: colors.text,
                       opacity: selected && !isSelected ? 0.35 : 1,
                     },
                   ]}

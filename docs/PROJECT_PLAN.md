@@ -277,7 +277,20 @@ Navigation: bottom tabs **Home · Spending · Chances · Goals · More**, floati
 
 ---
 
-## 9. Design tokens (from the deck, slide 16)
+## 9. Design tokens
+
+**Current look: "clean ledger" (2026-12-31).** Chosen by the developer from three directions.
+- **Page:** white `#FFFFFF`; text `#111111`; muted text `#5F5F5F`; hairlines `#E6E6E6`; muted fill `#F4F4F4`.
+- **Red** `#C21F31` (a little deeper than the logo red, for readable text on white) is kept for the one
+  number that matters (safe to spend today), actions and the open tab. Spending amounts are black;
+  money in is green `#15803D`.
+- **Fonts:** Inter for words; Space Grotesk for big money numbers and amounts in lists.
+- **Shapes:** cards are white with a 1px hairline border, no shadows, no colored side stripes. Notices
+  use a small colored dot plus words. Tab icons are line icons; the open tab is filled.
+- **Charts:** black bars; red only marks a day over the daily amount, and the words under the chart
+  say the same thing.
+
+The tokens below are the first look, from the deck (slide 16), kept for history.
 
 - **Font:** Poppins (Display 40/32, H1 28, H2 22, H3 18, H4 16, Body 16/14, Label 13/12,
   Caption 11). For Arabic later: a matching Arabic face (e.g. Cairo / IBM Plex Sans Arabic).
