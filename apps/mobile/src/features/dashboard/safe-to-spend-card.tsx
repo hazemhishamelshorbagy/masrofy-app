@@ -4,10 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Ring } from '@/components/ring';
 import { useTranslation } from '@/i18n';
-import { money, shortDate, wholeAmount } from '@/lib/format';
-import { spacing } from '@/theme';
-
-import { DailyBars } from './daily-bars';
+import { amountOnly, money, shortDate } from '@/lib/format';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 type Props = { dashboard: Dashboard | undefined };
 
@@ -19,35 +17,31 @@ export function cycleSpentPercent(s: Dashboard['safeToSpend']): number | null {
 }
 
 /**
- * The top of Home: the one red number (what is still safe to spend today), a ring for how much of
- * this cycle's money is gone, and small bars for the last two weeks.
+ * The top of Home: a soft white card with what is still safe to spend today,
+ * and a small ring for how much of this cycle's money is gone.
  */
 export function SafeToSpendCard({ dashboard }: Props) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const s = dashboard?.safeToSpend;
   const currency = dashboard?.baseCurrency ?? 'EGP';
   const big = s ? money(s.leftTodayMinor, currency) : '—';
   const percent = s ? cycleSpentPercent(s) : null;
 
   return (
-    <View style={styles.section}>
+    <View style={[styles.card, softShadow, { backgroundColor: colors.surface }]}>
       <View style={styles.top}>
         <View accessible accessibilityLabel={`${t('home.safeToSpend')}: ${big}`} style={styles.numbers}>
-          <AppText variant="label" color="textMuted">
+          <AppText variant="caption" color="textMuted">
             {t('home.safeToSpend')}
           </AppText>
           {s ? (
-            // The whole amount, big; the currency small next to it. Rounded down, so it never says more than you have.
             <AppText numberOfLines={1} adjustsFontSizeToFit>
-              <AppText variant="display" color="primary">
-                {wholeAmount(s.leftTodayMinor, currency)}
-              </AppText>
-              <AppText variant="subtitle">{` ${currency}`}</AppText>
+              <AppText variant="label" color="textMuted">{`${currency} `}</AppText>
+              <AppText variant="display">{amountOnly(s.leftTodayMinor, currency)}</AppText>
             </AppText>
           ) : (
-            <AppText variant="display" color="primary">
-              —
-            </AppText>
+            <AppText variant="display">—</AppText>
           )}
           {s ? (
             <AppText variant="caption" color="textMuted">
@@ -55,7 +49,7 @@ export function SafeToSpendCard({ dashboard }: Props) {
             </AppText>
           ) : null}
         </View>
-        {percent !== null ? <Ring percent={percent} label={t('home.cycleSpent', { percent })} /> : null}
+        {percent !== null ? <Ring percent={percent} size={64} color="primary" label={t('home.cycleSpent', { percent })} /> : null}
       </View>
       {s ? (
         <AppText variant="caption" color="textMuted">
@@ -65,13 +59,12 @@ export function SafeToSpendCard({ dashboard }: Props) {
           {s.spentTodayMinor > 0 ? ` · ${t('home.spentToday', { amount: money(s.spentTodayMinor, currency) })}` : ''}
         </AppText>
       ) : null}
-      {s && dashboard ? <DailyBars dailyMinor={s.dailyMinor} currency={currency} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing(3) },
+  card: { borderRadius: radius.card, padding: spacing(5), gap: spacing(2) },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing(4) },
-  numbers: { flex: 1, gap: spacing(1) },
+  numbers: { flex: 1, gap: spacing(0.5) },
 });

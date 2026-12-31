@@ -6,7 +6,7 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { type ColorTokens, radius, spacing, useTheme } from '@/theme';
+import { type ColorTokens, radius, softShadow, spacing, useTheme } from '@/theme';
 
 type Notice = { key: string; text: string; tone: keyof ColorTokens; action?: { label: string; onPress: () => void } };
 
@@ -66,7 +66,7 @@ export function DashboardNotices({ dashboard }: { dashboard: Dashboard }) {
 }
 
 const styles = StyleSheet.create({
-  notice: { borderRadius: radius.button, borderWidth: 1, padding: spacing(4), gap: spacing(3) },
+  notice: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(3) },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing(3) },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 7 },
   flex: { flex: 1 },

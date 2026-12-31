@@ -8,11 +8,12 @@ export function money(amountMinor: number, currency: string): string {
   return formatMoney({ amountMinor, currency: currency as CurrencyCode }, deviceLocale);
 }
 
-/** The whole part of an amount, rounded down, with digit grouping and no currency: 45075 EGP → "450". */
-export function wholeAmount(amountMinor: number, currency: string): string {
+/** An amount with its decimals and digit grouping but no currency: 45075 EGP → "450.75". */
+export function amountOnly(amountMinor: number, currency: string): string {
   const digits = isCurrencyCode(currency) ? minorDigits(currency as CurrencyCode) : 2;
-  const whole = Math.floor(amountMinor / 10 ** digits);
-  return new Intl.NumberFormat(deviceLocale, { maximumFractionDigits: 0 }).format(whole);
+  return new Intl.NumberFormat(deviceLocale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(
+    amountMinor / 10 ** digits,
+  );
 }
 
 /** "21 Dec 2026" in the device language. */

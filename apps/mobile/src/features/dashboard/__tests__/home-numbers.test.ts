@@ -1,5 +1,6 @@
 import type { Dashboard } from '@masrofy/shared';
 
+import { sharePercent } from '../category-tiles';
 import { lastDays } from '../daily-bars';
 import { cycleSpentPercent } from '../safe-to-spend-card';
 
@@ -35,5 +36,12 @@ describe('lastDays', () => {
     expect(days[12]).toEqual({ date: '2026-12-05', totalMinor: 1200 });
     // A day with more refunds than spending shows as nothing spent.
     expect(days[13]).toEqual({ date: '2026-12-06', totalMinor: 0 });
+  });
+});
+
+describe('sharePercent', () => {
+  it('rounds to whole percent and is 0 when nothing was spent', () => {
+    expect(sharePercent(2240, 5335)).toBe(42);
+    expect(sharePercent(10, 0)).toBe(0);
   });
 });

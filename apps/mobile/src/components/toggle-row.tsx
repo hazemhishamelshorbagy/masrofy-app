@@ -1,6 +1,6 @@
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { radius, spacing, TOUCH_TARGET, useTheme } from '@/theme';
+import { radius, softShadow, spacing, TOUCH_TARGET, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
 
@@ -43,8 +43,8 @@ const styles = StyleSheet.create({
     gap: spacing(3),
     paddingHorizontal: spacing(4),
     paddingVertical: spacing(3),
-    borderRadius: radius.button,
-    borderWidth: 1,
+    borderRadius: radius.card - 4,
+    ...softShadow,
   },
   text: { flex: 1, gap: spacing(0.5) },
 });

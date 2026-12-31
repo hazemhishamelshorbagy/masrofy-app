@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
@@ -12,7 +13,7 @@ import { usePlan } from '@/features/plan/api';
 import { subscriptionSummary } from '@/features/subscriptions/subscriptions';
 import { useTranslation } from '@/i18n';
 import { localDayIso, money, shortDate } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 import { useAuthStore } from '@/store/auth-store';
 
 /** Everything you renew (Netflix, gym, internet…), what it costs a month and a year, and when it renews. */
@@ -33,7 +34,7 @@ export default function SubscriptionsScreen() {
         <EmptyState icon="repeat" title={t('subscriptions.title')} message={t('subscriptions.empty')} />
       ) : (
         <>
-          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <GradientCard>
             <AppText variant="label" color="textMuted">
               {t('subscriptions.perMonth')}
             </AppText>
@@ -41,7 +42,7 @@ export default function SubscriptionsScreen() {
             <AppText variant="caption" color="textMuted">
               {t('subscriptions.perYear', { amount: money(summary.yearlyMinor, currency) })}
             </AppText>
-          </View>
+          </GradientCard>
           {summary.rows.map((row) => (
             <ListRow
               key={row.bill.id}
@@ -75,5 +76,5 @@ export default function SubscriptionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
 });

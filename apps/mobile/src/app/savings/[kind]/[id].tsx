@@ -3,6 +3,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ListRow } from '@/components/list-row';
@@ -14,7 +15,7 @@ import { type PotKind, useContribute, usePotEntries, useRemoveContribution, useS
 import { useTranslation } from '@/i18n';
 import { confirmAsync } from '@/lib/confirm';
 import { money, nowIso, shortDate } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 /** One goal or sinking fund: progress, what to do next, the inflation view and the history. */
 export default function PotScreen() {
@@ -74,7 +75,7 @@ export default function PotScreen() {
   return (
     <Screen edges={['bottom']}>
       <Stack.Screen options={{ title: name }} />
-      <View style={card}>
+      <GradientCard>
         <AppText variant="label" color="textMuted">
           {t('savings.saved')}
         </AppText>
@@ -88,7 +89,7 @@ export default function PotScreen() {
             {line}
           </AppText>
         ))}
-      </View>
+      </GradientCard>
 
       {quick > 0 && doneThisMonth ? (
         <View style={styles.done}>
@@ -179,7 +180,7 @@ export default function PotScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
   row: { flexDirection: 'row', gap: spacing(3) },
   done: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing(2), paddingVertical: spacing(2) },
   flex: { flex: 1 },

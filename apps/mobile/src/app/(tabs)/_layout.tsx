@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTranslation } from '@/i18n';
-import { fonts, spacing, useTheme } from '@/theme';
+import { fonts, softShadow, spacing, useTheme } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -30,7 +30,8 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          borderTopWidth: 0,
+          ...softShadow,
           height: 64 + bottom,
           paddingTop: spacing(1.5),
           paddingBottom: bottom + spacing(1.5),

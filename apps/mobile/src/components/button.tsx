@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { radius, spacing, TOUCH_TARGET, useTheme } from '@/theme';
+import { radius, softShadow, spacing, TOUCH_TARGET, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
 
@@ -30,7 +30,8 @@ export function Button({ label, onPress, variant = 'primary', loading = false, d
       style={({ pressed }) => [
         styles.base,
         { backgroundColor: background, opacity: isDisabled ? 0.6 : pressed ? 0.85 : 1 },
-        variant === 'secondary' && { borderColor: colors.border, borderWidth: 1 },
+        variant === 'primary' && !isDisabled && { ...softShadow, shadowColor: colors.primary, shadowOpacity: 0.25 },
+        variant === 'secondary' && softShadow,
       ]}>
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.primary} />

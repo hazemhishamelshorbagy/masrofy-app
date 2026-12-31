@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
 import { ProgressBar } from '@/components/progress-bar';
@@ -14,7 +15,7 @@ import { gramsText } from '@/features/zakat/grams';
 import { useTranslation } from '@/i18n';
 import { confirmAsync } from '@/lib/confirm';
 import { money, shortDate } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 const day = (date: string) => shortDate(`${date}T12:00:00`);
 
@@ -83,7 +84,7 @@ export default function ZakatScreen() {
 
   return (
     <Screen edges={['bottom']}>
-      <View style={card}>
+      <GradientCard>
         <AppText variant="label" color="textMuted">
           {hero.label}
         </AppText>
@@ -99,7 +100,7 @@ export default function ZakatScreen() {
         {hero.lines.map((line) => (
           <AppText key={line}>{line}</AppText>
         ))}
-      </View>
+      </GradientCard>
 
       {p ? (
         <Button label={t('zakat.pay')} onPress={() => router.push({ pathname: '/zakat/pay', params: { left: String(e.leftMinor) } })} />
@@ -222,7 +223,7 @@ export default function ZakatScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(2) },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },
 });

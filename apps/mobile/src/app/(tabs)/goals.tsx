@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { Button } from '@/components/button';
 import { ListRow } from '@/components/list-row';
 import { QueryStatus } from '@/components/query-status';
@@ -12,7 +13,7 @@ import { useSavings } from '@/features/savings/api';
 import { FundCard, GoalCard } from '@/features/savings/pot-cards';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 const addPlanItem = (kind: 'goals' | 'sinkingFunds' | 'debts') =>
   router.push({ pathname: '/plan/[kind]/[id]', params: { kind, id: 'new' } });
@@ -46,7 +47,7 @@ export default function GoalsScreen() {
         {t('goals.title')}
       </AppText>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <GradientCard>
         <AppText variant="label" color="textMuted">
           {t('savings.totalSaved')}
         </AppText>
@@ -54,7 +55,7 @@ export default function GoalsScreen() {
         <AppText variant="caption" color="textMuted">
           {t('savings.everyMonth', { amount: money(savings.monthlyMinor, c) })}
         </AppText>
-      </View>
+      </GradientCard>
 
       <ListRow
         icon="trending-up"
@@ -120,6 +121,6 @@ export default function GoalsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(1) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(1) },
   section: { gap: spacing(2) },
 });

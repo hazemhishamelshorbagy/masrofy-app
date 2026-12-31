@@ -45,11 +45,11 @@ with inflation, and market chances with honest odds.
 
 Real screenshots from the app (web build, phone size). The data in them is made up for testing.
 
-**The current look, "clean ledger"** (white page, black text, one red number):
+**The current look, "soft gradient"** (lavender page, white cards with soft shadows, purple gradient cards, smooth charts):
 
-| Home | Spending | Chances |
-|:---:|:---:|:---:|
-| <img src="docs/learn/images/design-clean-ledger/1-home.png" width="230" alt="Home in the clean-ledger look: the safe amount in big red numbers, a ring, and 14 daily bars"> | <img src="docs/learn/images/design-clean-ledger/2-spending.png" width="230" alt="Spending overview in the clean-ledger look"> | <img src="docs/learn/images/design-clean-ledger/3-chances.png" width="230" alt="Chances and today's prices in the clean-ledger look"> |
+| Home | Spending | Goals | Accounts |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/learn/images/design-soft-gradient/1-home.png" width="200" alt="Home: safe to spend card, purple total balance card, and a smooth chart of the last 7 days"> | <img src="docs/learn/images/design-soft-gradient/2-spending.png" width="200" alt="Spending: the month's total on a purple gradient card"> | <img src="docs/learn/images/design-soft-gradient/3-goals.png" width="200" alt="Goals: money put aside on a purple gradient card"> | <img src="docs/learn/images/design-soft-gradient/4-accounts.png" width="200" alt="Accounts: total balance on a purple gradient card"> |
 
 Screens from earlier milestones (older look):
 

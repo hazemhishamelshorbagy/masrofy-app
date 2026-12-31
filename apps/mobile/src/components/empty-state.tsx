@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
 
@@ -26,6 +26,6 @@ export function EmptyState({ icon, title, message }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(6), alignItems: 'center', gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(6), alignItems: 'center', gap: spacing(2) },
   center: { textAlign: 'center' },
 });

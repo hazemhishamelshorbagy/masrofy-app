@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 import { monthAfter } from './payoff-text';
 
@@ -44,7 +44,7 @@ export function DebtCard({ debt, currency }: { debt: Debt; currency: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(1) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(1) },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing(2) },
   flex: { flex: 1 },
 });

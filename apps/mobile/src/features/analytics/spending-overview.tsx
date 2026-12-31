@@ -5,13 +5,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { QueryStatus } from '@/components/query-status';
 import { AppText } from '@/components/app-text';
+import { GradientCard } from '@/components/gradient-card';
 import { ListRow } from '@/components/list-row';
 import { useBudget } from '@/features/budgets/api';
 import { BudgetProgress } from '@/features/budgets/budget-progress';
 import { type Category, useCategories } from '@/features/reference/api';
 import { useTranslation } from '@/i18n';
 import { money } from '@/lib/format';
-import { radius, spacing, TOUCH_TARGET, useTheme } from '@/theme';
+import { radius, softShadow, spacing, TOUCH_TARGET, useTheme } from '@/theme';
 
 import { useSpendingAnalytics } from './api';
 import { CategoryBars } from './category-bars';
@@ -69,14 +70,14 @@ export function SpendingOverview() {
         <QueryStatus queries={[analytics]} />
       ) : (
         <>
-          <View style={card}>
+          <GradientCard>
             <AppText variant="label" color="textMuted">
               {t('analytics.spent')}
             </AppText>
             <AppText variant="hero">{money(data.totalMinor, data.baseCurrency)}</AppText>
             {change !== null ? (
               <View style={styles.inline}>
-                <Ionicons name={change > 0 ? 'arrow-up' : change < 0 ? 'arrow-down' : 'remove'} size={14} color={colors.textMuted} />
+                <Ionicons name={change > 0 ? 'arrow-up' : change < 0 ? 'arrow-down' : 'remove'} size={14} color={colors.onPrimary} />
                 <AppText variant="caption" color="textMuted">
                   {t(isCurrent ? 'analytics.vsSameDays' : 'analytics.vsLastMonth', {
                     percent: Math.abs(change),
@@ -91,7 +92,7 @@ export function SpendingOverview() {
                 {t('analytics.income', { amount: money(data.incomeMinor, data.baseCurrency) })}
               </AppText>
             ) : null}
-          </View>
+          </GradientCard>
 
           {data.byCategory.length === 0 ? (
             <AppText color="textMuted">{t('analytics.empty')}</AppText>
@@ -153,6 +154,6 @@ const styles = StyleSheet.create({
   container: { gap: spacing(4) },
   switcher: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   arrow: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(5), gap: spacing(3) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(5), gap: spacing(3) },
   inline: { flexDirection: 'row', alignItems: 'center', gap: spacing(1) },
 });

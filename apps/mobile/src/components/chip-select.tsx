@@ -37,11 +37,11 @@ export function ChipSelect<T extends string>({ label, options, value, onChange, 
               style={[
                 styles.chip,
                 {
-                  backgroundColor: selected ? colors.primary : colors.surface,
-                  borderColor: selected ? colors.primary : colors.border,
+                  backgroundColor: selected ? colors.primary : colors.surfaceMuted,
+                  borderColor: selected ? colors.primary : colors.surfaceMuted,
                 },
               ]}>
-              <AppText variant="label" color={selected ? 'onPrimary' : 'text'}>
+              <AppText variant="label" color={selected ? 'onPrimary' : 'textMuted'}>
                 {option.label}
               </AppText>
             </Pressable>

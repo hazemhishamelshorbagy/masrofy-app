@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { useCategories } from '@/features/reference/api';
 import { useTranslation } from '@/i18n';
-import { radius, spacing, TOUCH_TARGET, useTheme } from '@/theme';
+import { radius, softShadow, spacing, TOUCH_TARGET, useTheme } from '@/theme';
 
 import { useDismissChance } from './api';
 import { CHANCE_ICONS, chanceHref } from './chance-link';
@@ -61,7 +61,7 @@ export function ChanceCard({ chance, currency }: { chance: Chance; currency: str
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(2) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(2) },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing(3) },
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },

@@ -7,7 +7,7 @@ import { Screen } from '@/components/screen';
 import { useTrackRecord } from '@/features/invest/api';
 import { percent, signedPercent } from '@/features/invest/format';
 import { useTranslation } from '@/i18n';
-import { radius, spacing, useTheme } from '@/theme';
+import { radius, softShadow, spacing, useTheme } from '@/theme';
 
 /** How each strategy did on each asset: tested on data it wasn't built on, and live in the app. */
 export default function TrackRecordScreen() {
@@ -54,5 +54,5 @@ export default function TrackRecordScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: spacing(4), gap: spacing(1) },
+  card: { borderRadius: radius.card, ...softShadow, padding: spacing(4), gap: spacing(1) },
 });
