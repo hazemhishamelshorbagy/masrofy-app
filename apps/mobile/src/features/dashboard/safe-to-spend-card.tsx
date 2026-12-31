@@ -36,10 +36,16 @@ export function SafeToSpendCard({ dashboard }: Props) {
             {t('home.safeToSpend')}
           </AppText>
           {s ? (
-            <AppText numberOfLines={1} adjustsFontSizeToFit>
-              <AppText variant="label" color="textMuted">{`${currency} `}</AppText>
-              <AppText variant="display">{amountOnly(s.leftTodayMinor, currency)}</AppText>
-            </AppText>
+            // Two texts side by side (not one text inside another): on a phone, a small text holding a big one
+            // keeps the small line height, so the big number spilled up over the label.
+            <View style={styles.amountRow}>
+              <AppText variant="label" color="textMuted">
+                {currency}
+              </AppText>
+              <AppText variant="display" numberOfLines={1} adjustsFontSizeToFit style={styles.shrink}>
+                {amountOnly(s.leftTodayMinor, currency)}
+              </AppText>
+            </View>
           ) : (
             <AppText variant="display">—</AppText>
           )}
@@ -67,4 +73,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.card, padding: spacing(5), gap: spacing(2) },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing(4) },
   numbers: { flex: 1, gap: spacing(0.5) },
+  amountRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing(1.5) },
+  shrink: { flexShrink: 1 },
 });
